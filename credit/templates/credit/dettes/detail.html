@@ -1,0 +1,397 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ dette.numero }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/dettes.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="dettes-page">
+    <header class="page-heading">
+        <h1>Dette {{ dette.numero }}</h1>
+
+        <p>
+            Dette de {{ client_metier.nom }},
+            datée du {{ dette.date|date:"d/m/Y" }}.
+        </p>
+    </header>
+
+    <!-- Actions de la fiche dette -->
+    <div class="dettes-toolbar">
+        <a
+            class="dettes-button dettes-button-secondary"
+            href="{% url 'credit:dette_liste' %}"
+        >
+            Retour aux dettes
+        </a>
+
+        <a
+            class="dettes-button dettes-button-secondary"
+            href="{% url 'credit:client_detail' client_metier.pk %}"
+        >
+            Voir la fiche client
+        </a>
+        <a
+             class="dettes-button dettes-button-secondary"
+             href="{% url 'credit:dette_telecharger_word' dette.pk %}">
+         Télécharger la fiche Word
+        </a>
+
+        {% if dette.solde > 0 %}
+            <a
+                class="dettes-button"
+                href="{% url 'credit:paiement_creer' %}?dette={{ dette.pk }}"
+            >
+                Enregistrer un encaissement
+            </a>
+        {% endif %}
+
+        {% if client_metier.actif %}
+            <a
+                class="dettes-button dettes-button-secondary"
+                href="{% url 'credit:dette_creer' %}?client={{ client_metier.pk }}"
+            >
+                Ajouter une autre dette
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Situation financière -->
+    <section
+        class="dettes-summary-grid"
+        aria-label="Situation financière de la dette"
+    >
+        <article class="dettes-summary-card">
+            <h2>Montant initial</h2>
+
+            <p class="dettes-summary-value">
+                {{ dette.montant|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+        </article>
+
+        <article class="dettes-summary-card">
+            <h2>Total reçu</h2>
+
+            <p class="dettes-summary-value">
+                {{ dette.total_paye|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="dettes-note">
+                Encaissements validés uniquement.
+            </p>
+        </article>
+
+        <article class="dettes-summary-card">
+            <h2>Solde restant</h2>
+
+            <p class="dettes-summary-value">
+                {{ dette.solde|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            {% if dette.est_soldee %}
+                <span class="dettes-badge dettes-badge-paid">
+                    Soldée
+                </span>
+            {% elif dette.solde < 0 %}
+                <span class="dettes-badge dettes-badge-alert">
+                    Trop-perçu
+                </span>
+            {% else %}
+                <span class="dettes-badge dettes-badge-open">
+                    À recevoir
+                </span>
+            {% endif %}
+        </article>
+    </section>
+
+    <!-- Informations de la dette et du client -->
+    <section
+        class="dettes-panel"
+        aria-labelledby="titre-informations"
+    >
+        <h2 id="titre-informations">
+            Informations de la dette
+        </h2>
+
+        <dl class="dettes-info-grid">
+            <div>
+                <dt>Numéro</dt>
+                <dd>{{ dette.numero }}</dd>
+            </div>
+
+            <div>
+                <dt>Date de la dette</dt>
+                <dd>{{ dette.date|date:"d/m/Y" }}</dd>
+            </div>
+
+            <div>
+                <dt>Client</dt>
+                <dd>
+                    <a href="{% url 'credit:client_detail' client_metier.pk %}">
+                        {{ client_metier.nom }}
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Téléphone</dt>
+                <dd>{{ client_metier.telephone }}</dd>
+            </div>
+
+            <div>
+                <dt>Adresse</dt>
+                <dd>
+                    {{ client_metier.adresse|default:"Non renseignée" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Statut du client</dt>
+                <dd>
+                    {% if client_metier.actif %}
+                        Actif
+                    {% else %}
+                        Inactif
+                    {% endif %}
+                </dd>
+            </div>
+        </dl>
+
+        {% if not client_metier.actif %}
+            <div class="dettes-notice" role="status">
+                <p>
+                    Cette fiche client est inactive.
+                    Sa dette et son historique restent consultables.
+                    Un encaissement reste possible si la dette
+                    possède un solde positif.
+                </p>
+            </div>
+        {% endif %}
+
+        <div class="dettes-description">
+            <h3>Description</h3>
+
+            {% if dette.description %}
+                {{ dette.description|linebreaks }}
+            {% else %}
+                <p>Aucune description renseignée.</p>
+            {% endif %}
+        </div>
+
+        {% if dette.note_interne %}
+            <div class="dettes-description">
+                <h3>Note interne</h3>
+                {{ dette.note_interne|linebreaks }}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Historique des encaissements -->
+    <section
+        class="dettes-panel"
+        aria-labelledby="titre-encaissements"
+    >
+        <header class="dettes-panel-header">
+            <h2 id="titre-encaissements">
+                Historique des encaissements
+            </h2>
+
+            <a
+                class="dettes-button dettes-button-secondary"
+                href="{% url 'credit:paiement_liste' %}?q={{ dette.numero|urlencode }}"
+            >
+                Voir dans la liste des encaissements
+            </a>
+        </header>
+
+        <div class="dettes-table-scroll">
+            <table class="dettes-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Montant</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Référence</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Annulation</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for mouvement in mouvements %}
+                        <tr>
+                            <td class="dettes-nowrap">
+                                <a href="{% url 'credit:paiement_detail' mouvement.pk %}">
+                                    {{ mouvement.numero }}
+                                </a>
+                            </td>
+
+                            <td class="dettes-nowrap">
+                                {{ mouvement.date_paiement|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="dettes-amount">
+                                {{ mouvement.montant|floatformat:"0g" }}
+                                FCFA
+                            </td>
+
+                            <td>
+                                {{ mouvement.get_mode_paiement_display }}
+                            </td>
+
+                            <td>
+                                {{ mouvement.reference|default:"—" }}
+                            </td>
+
+                            <td>
+                                {% if mouvement.statut == "valide" %}
+                                    <span class="dettes-badge dettes-badge-paid">
+                                        Validé
+                                    </span>
+                                {% else %}
+                                    <span class="dettes-badge dettes-badge-alert">
+                                        Annulé
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if mouvement.statut == "annule" %}
+                                    {% if mouvement.annule_le %}
+                                        <span class="dettes-nowrap">
+                                            {{ mouvement.annule_le|date:"d/m/Y H:i" }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if mouvement.motif_annulation %}
+                                        <div>
+                                            {{ mouvement.motif_annulation|linebreaksbr }}
+                                        </div>
+                                    {% elif not mouvement.annule_le %}
+                                        —
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <!-- Liste déroulante des actions -->
+                            <td>
+                                <select
+                                    class="dettes-action-select"
+                                    aria-label="Choisir une action pour l’encaissement {{ mouvement.numero }}"
+                                >
+                                    <option value="" selected>
+                                        Actions…
+                                    </option>
+
+                                    <option
+                                        value="{% url 'credit:paiement_detail' mouvement.pk %}"
+                                    >
+                                        Voir
+                                    </option>
+
+                                    <option
+                                        value="{% url 'credit:paiement_annuler' mouvement.pk %}"
+                                        {% if mouvement.statut != "valide" %}
+                                            disabled
+                                        {% endif %}
+                                    >
+                                        Annuler
+                                    </option>
+                                </select>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="dettes-empty">
+                                Aucun encaissement enregistré
+                                pour cette dette.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="dettes-note">
+            Dans la liste « Actions », choisissez « Voir »
+            pour consulter un encaissement ou « Annuler »
+            pour ouvrir sa page de confirmation.
+            L’annulation nécessite ensuite un motif.
+        </p>
+
+        <p class="dettes-note">
+            Les encaissements annulés restent dans l’historique,
+            mais ne sont pas inclus dans le total reçu.
+        </p>
+
+        {% if dette.solde > 0 %}
+            <div class="dettes-form-actions">
+                <a
+                    class="dettes-button"
+                    href="{% url 'credit:paiement_creer' %}?dette={{ dette.pk }}"
+                >
+                    Enregistrer un encaissement
+                </a>
+            </div>
+        {% elif dette.est_soldee %}
+            <div class="dettes-notice" role="status">
+                <p>
+                    Cette dette est entièrement soldée.
+                    Aucun nouvel encaissement ne peut être ajouté.
+                </p>
+            </div>
+        {% else %}
+            <div class="dettes-notice" role="status">
+                <p>
+                    Cette dette présente un trop-perçu.
+                    Vérifiez les encaissements enregistrés avant
+                    toute correction.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (() => {
+            const listes = document.querySelectorAll(
+                ".dettes-action-select"
+            );
+
+            listes.forEach((liste) => {
+                liste.value = "";
+
+                liste.addEventListener("change", () => {
+                    const destination = liste.value;
+
+                    if (!destination) {
+                        return;
+                    }
+
+                    liste.value = "";
+                    window.location.assign(destination);
+                });
+            });
+
+            window.addEventListener("pageshow", () => {
+                listes.forEach((liste) => {
+                    liste.value = "";
+                });
+            });
+        })();
+    </script>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Désactiver un fournisseur — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/fournisseurs.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="fournisseurs-page">
+    <header class="page-heading">
+        <h1>
+            {% if fournisseur_metier.actif %}
+                Désactiver {{ fournisseur_metier.nom }}
+            {% else %}
+                Fiche inactive — {{ fournisseur_metier.nom }}
+            {% endif %}
+        </h1>
+
+        <p>
+            Confirmation de la désactivation de la fiche fournisseur.
+        </p>
+    </header>
+
+    <div class="fournisseurs-toolbar">
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:fournisseur_detail' fournisseur_metier.pk %}"
+        >
+            Retour à la fiche fournisseur
+        </a>
+    </div>
+
+    <section
+        class="fournisseurs-panel fournisseurs-form-panel"
+        aria-labelledby="titre-desactivation-fournisseur"
+    >
+        <h2 id="titre-desactivation-fournisseur">
+            {% if fournisseur_metier.actif %}
+                Confirmer la désactivation
+            {% else %}
+                Fiche déjà inactive
+            {% endif %}
+        </h2>
+
+        {% if fournisseur_metier.actif %}
+            <div class="fournisseurs-notice" role="status">
+                <p>
+                    La fiche de {{ fournisseur_metier.nom }}
+                    deviendra inactive. Ses coordonnées,
+                    ses dettes et ses règlements seront conservés.
+                    La désactivation n’efface pas les sommes
+                    restant à payer.
+                </p>
+            </div>
+
+            <p class="fournisseurs-note">
+                Cette action ne supprime pas le fournisseur.
+                Sa fiche et son historique resteront consultables.
+            </p>
+
+            <form
+                class="fournisseurs-form"
+                method="post"
+                action="{% url 'credit:fournisseur_desactiver' fournisseur_metier.pk %}"
+            >
+                {% csrf_token %}
+
+                <div class="fournisseurs-form-actions">
+                    <button
+                        class="fournisseurs-button fournisseurs-button-danger"
+                        type="submit"
+                    >
+                        Confirmer la désactivation
+                    </button>
+
+                    <a
+                        class="fournisseurs-button fournisseurs-button-secondary"
+                        href="{% url 'credit:fournisseur_detail' fournisseur_metier.pk %}"
+                    >
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        {% else %}
+            <div class="fournisseurs-notice" role="status">
+                <p>
+                    Cette fiche est déjà inactive.
+                    Ses informations, ses dettes et son
+                    historique restent conservés.
+                </p>
+            </div>
+
+            <div class="fournisseurs-form-actions">
+                <a
+                    class="fournisseurs-button fournisseurs-button-secondary"
+                    href="{% url 'credit:fournisseur_detail' fournisseur_metier.pk %}"
+                >
+                    Retour à la fiche
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

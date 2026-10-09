@@ -1,0 +1,268 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Encaissements clients — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/paiements.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="paiements-page">
+    <header class="page-heading">
+        <h1>Encaissements clients</h1>
+
+        <p>
+            Consultez les paiements reçus et leur historique.
+        </p>
+    </header>
+
+    <div class="paiements-toolbar">
+        <a
+            class="paiements-button"
+            href="{% url 'credit:paiement_creer' %}"
+        >
+            Enregistrer un encaissement
+        </a>
+
+        <a
+            class="paiements-button paiements-button-secondary"
+            href="{% url 'credit:dette_liste' %}"
+        >
+            Voir les dettes clients
+        </a>
+    </div>
+
+    <!-- Recherche et filtres -->
+    <section
+        class="paiements-panel"
+        aria-labelledby="titre-recherche-encaissements"
+    >
+        <h2 id="titre-recherche-encaissements">
+            Rechercher un encaissement
+        </h2>
+
+        <form
+            class="paiements-search"
+            method="get"
+            action="{% url 'credit:paiement_liste' %}"
+        >
+            <div class="paiements-field paiements-search-query">
+                <label for="recherche-paiement">
+                    Client, téléphone, référence ou numéro
+                </label>
+
+                <input
+                    id="recherche-paiement"
+                    class="form-control"
+                    type="search"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Exemple : nom, PAY-000001 ou DET-000001"
+                >
+            </div>
+
+            <div class="paiements-field paiements-search-status">
+                <label for="statut-paiement">
+                    Statut
+                </label>
+
+                <select
+                    id="statut-paiement"
+                    class="form-control"
+                    name="statut"
+                >
+                    <option
+                        value="tous"
+                        {% if statut == "tous" %}selected{% endif %}
+                    >
+                        Tous
+                    </option>
+
+                    <option
+                        value="valide"
+                        {% if statut == "valide" %}selected{% endif %}
+                    >
+                        Validés
+                    </option>
+
+                    <option
+                        value="annule"
+                        {% if statut == "annule" %}selected{% endif %}
+                    >
+                        Annulés
+                    </option>
+                </select>
+            </div>
+
+            <button class="paiements-button" type="submit">
+                Rechercher
+            </button>
+
+            <a
+                class="paiements-button paiements-button-secondary"
+                href="{% url 'credit:paiement_liste' %}"
+            >
+                Réinitialiser
+            </a>
+        </form>
+    </section>
+
+    <!-- Liste des encaissements -->
+    <section
+        class="paiements-panel"
+        aria-labelledby="titre-liste-encaissements"
+    >
+        <header class="paiements-panel-header">
+            <h2 id="titre-liste-encaissements">
+                {% if recherche or statut != "tous" %}
+                    Résultats de recherche
+                {% else %}
+                    Tous les encaissements
+                {% endif %}
+            </h2>
+
+            <p class="paiements-result-count">
+                {{ page_obj.paginator.count }}
+                encaissement{{ page_obj.paginator.count|pluralize }}
+            </p>
+        </header>
+
+        <div class="paiements-table-scroll">
+            <table class="paiements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Client</th>
+                        <th scope="col">Dette</th>
+                        <th scope="col">Montant</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Référence</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for paiement in page_obj %}
+                        <tr>
+                            <td class="paiements-nowrap">
+                                <a href="{% url 'credit:paiement_detail' paiement.pk %}">
+                                    {{ paiement.numero }}
+                                </a>
+                            </td>
+
+                            <td class="paiements-nowrap">
+                                {{ paiement.date_paiement|date:"d/m/Y" }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'credit:client_detail' paiement.dette.client.pk %}">
+                                    {{ paiement.dette.client.nom }}
+                                </a>
+
+                                {% if not paiement.dette.client.actif %}
+                                    <span class="paiements-client-status">
+                                        Client inactif
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="paiements-nowrap">
+                                <a href="{% url 'credit:dette_detail' paiement.dette.pk %}">
+                                    {{ paiement.dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="paiements-amount">
+                                {{ paiement.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td>
+                                {{ paiement.get_mode_paiement_display }}
+                            </td>
+
+                            <td>
+                                {{ paiement.reference|default:"—" }}
+                            </td>
+
+                            <td>
+                                {% if paiement.statut == "valide" %}
+                                    <span class="paiements-badge paiements-badge-valid">
+                                        Validé
+                                    </span>
+                                {% else %}
+                                    <span class="paiements-badge paiements-badge-cancelled">
+                                        Annulé
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    class="paiements-detail-link"
+                                    href="{% url 'credit:paiement_detail' paiement.pk %}"
+                                    aria-label="Voir l’encaissement {{ paiement.numero }}"
+                                >
+                                    Voir
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="9" class="paiements-empty">
+                                {% if recherche or statut != "tous" %}
+                                    Aucun encaissement ne correspond à ces critères.
+                                {% else %}
+                                    Aucun encaissement enregistré.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="paiements-note">
+            Les encaissements annulés restent consultables,
+            mais ne sont pas inclus dans les montants reçus
+            ni dans les indicateurs du tableau de bord.
+        </p>
+
+        <!-- Pagination avec conservation des filtres -->
+        {% if page_obj.has_other_pages %}
+            <nav
+                class="paiements-pagination"
+                aria-label="Pagination des encaissements"
+            >
+                {% if page_obj.has_previous %}
+                    <a
+                        class="paiements-button paiements-button-secondary"
+                        href="?q={{ recherche|urlencode }}&amp;statut={{ statut }}&amp;page={{ page_obj.previous_page_number }}"
+                    >
+                        Précédent
+                    </a>
+                {% endif %}
+
+                <span class="paiements-page-number">
+                    Page {{ page_obj.number }}
+                    sur {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="paiements-button paiements-button-secondary"
+                        href="?q={{ recherche|urlencode }}&amp;statut={{ statut }}&amp;page={{ page_obj.next_page_number }}"
+                    >
+                        Suivant
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

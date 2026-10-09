@@ -1,0 +1,275 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Reçus clients — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/paiements.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="paiements-page">
+    <header class="page-heading">
+        <h1>Reçus clients</h1>
+
+        <p>
+            Consultez les encaissements et téléchargez
+            les reçus Word à remettre à vos clients.
+        </p>
+    </header>
+
+    <div class="paiements-toolbar">
+        <a
+            class="paiements-button paiements-button-secondary"
+            href="{% url 'credit:paiement_liste' %}"
+        >
+            Voir les encaissements
+        </a>
+
+        <a
+            class="paiements-button"
+            href="{% url 'credit:paiement_creer' %}"
+        >
+            Enregistrer un encaissement
+        </a>
+    </div>
+
+    <!-- Recherche et filtre -->
+    <section
+        class="paiements-panel"
+        aria-labelledby="titre-recherche-recus"
+    >
+        <h2 id="titre-recherche-recus">
+            Rechercher un reçu
+        </h2>
+
+        <form
+            class="paiements-search"
+            method="get"
+            action="{% url 'credit:recu_liste' %}"
+        >
+            <div class="paiements-field paiements-search-query">
+                <label for="recu-recherche">
+                    Client, téléphone, numéro ou référence
+                </label>
+
+                <input
+                    type="search"
+                    id="recu-recherche"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Nom, PAY-000001 ou DET-000001"
+                >
+            </div>
+
+            <div class="paiements-field paiements-search-status">
+                <label for="recu-statut">
+                    Statut de l’encaissement
+                </label>
+
+                <select id="recu-statut" name="statut">
+                    <option
+                        value="valide"
+                        {% if statut == "valide" %}selected{% endif %}
+                    >
+                        Validés
+                    </option>
+
+                    <option
+                        value="annule"
+                        {% if statut == "annule" %}selected{% endif %}
+                    >
+                        Annulés
+                    </option>
+
+                    <option
+                        value="tous"
+                        {% if statut == "tous" %}selected{% endif %}
+                    >
+                        Tous
+                    </option>
+                </select>
+            </div>
+
+            <button class="paiements-button" type="submit">
+                Rechercher
+            </button>
+
+            <a
+                class="paiements-button paiements-button-secondary"
+                href="{% url 'credit:recu_liste' %}"
+            >
+                Réinitialiser
+            </a>
+        </form>
+    </section>
+
+    <!-- Liste des reçus -->
+    <section
+        class="paiements-panel"
+        aria-labelledby="titre-liste-recus"
+    >
+        <header class="paiements-panel-header">
+            <h2 id="titre-liste-recus">
+                Encaissements et reçus
+            </h2>
+
+            <p class="paiements-result-count">
+                {{ page_obj.paginator.count }}
+                résultat{{ page_obj.paginator.count|pluralize }}
+            </p>
+        </header>
+
+        <div class="paiements-table-scroll">
+            <table class="paiements-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Encaissement</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Client</th>
+                        <th scope="col">Dette</th>
+                        <th scope="col">Montant reçu</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Reçu Word</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for paiement in page_obj %}
+                        <tr>
+                            <td class="paiements-nowrap">
+                                <a
+                                    class="paiements-detail-link"
+                                    href="{% url 'credit:paiement_detail' paiement.pk %}"
+                                >
+                                    {{ paiement.numero }}
+                                </a>
+                            </td>
+
+                            <td class="paiements-nowrap">
+                                {{ paiement.date_paiement|date:"d/m/Y" }}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{% url 'credit:client_detail' paiement.dette.client.pk %}"
+                                >
+                                    {{ paiement.dette.client.nom }}
+                                </a>
+
+                                {% if not paiement.dette.client.actif %}
+                                    <span class="paiements-client-status">
+                                        Client inactif
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="paiements-nowrap">
+                                <a
+                                    href="{% url 'credit:dette_detail' paiement.dette.pk %}"
+                                >
+                                    {{ paiement.dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="paiements-amount">
+                                {{ paiement.montant|floatformat:"0g" }}
+                                FCFA
+                            </td>
+
+                            <td>
+                                {{ paiement.get_mode_paiement_display }}
+                            </td>
+
+                            <td>
+                                {% if paiement.statut == "valide" %}
+                                    <span
+                                        class="paiements-badge paiements-badge-valid"
+                                    >
+                                        Validé
+                                    </span>
+                                {% else %}
+                                    <span
+                                        class="paiements-badge paiements-badge-cancelled"
+                                    >
+                                        Annulé
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if paiement.statut == "valide" %}
+                                    <a
+                                        class="paiements-button paiements-button-secondary"
+                                        href="{% url 'credit:recu_telecharger_word' paiement.pk %}"
+                                        aria-label="Télécharger le reçu Word de l’encaissement {{ paiement.numero }}"
+                                    >
+                                        Télécharger
+                                    </a>
+                                {% else %}
+                                    <span class="paiements-client-status">
+                                        Indisponible : encaissement annulé
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="paiements-empty">
+                                Aucun encaissement ne correspond
+                                à votre recherche.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="paiements-note">
+            Chaque reçu correspond à un encaissement précis.
+            Le téléchargement est disponible uniquement pour
+            les encaissements validés.
+        </p>
+
+        <p class="paiements-note">
+            Après le téléchargement, vous pouvez transmettre
+            le document Word au client par le canal de votre choix.
+        </p>
+
+        <!-- Pagination avec conservation des filtres -->
+        {% if page_obj.has_other_pages %}
+            <nav
+                class="paiements-pagination"
+                aria-label="Pagination des reçus clients"
+            >
+                {% if page_obj.has_previous %}
+                    <a
+                        class="paiements-button paiements-button-secondary"
+                        href="?q={{ recherche|urlencode }}&amp;statut={{ statut|urlencode }}&amp;page={{ page_obj.previous_page_number }}"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                <span class="paiements-page-number">
+                    Page {{ page_obj.number }}
+                    sur {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="paiements-button paiements-button-secondary"
+                        href="?q={{ recherche|urlencode }}&amp;statut={{ statut|urlencode }}&amp;page={{ page_obj.next_page_number }}"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

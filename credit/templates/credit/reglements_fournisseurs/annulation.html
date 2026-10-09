@@ -1,0 +1,254 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Annuler {{ reglement.numero }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/fournisseurs.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="fournisseurs-page">
+    <header class="page-heading">
+        <h1>Annuler le règlement {{ reglement.numero }}</h1>
+
+        <p>
+            Confirmation de l’annulation d’un règlement
+            versé à {{ fournisseur_metier.nom }}.
+        </p>
+    </header>
+
+    <!-- Navigation -->
+    <div class="fournisseurs-toolbar">
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:reglement_fournisseur_detail' reglement.pk %}"
+        >
+            Retour au règlement
+        </a>
+
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:dette_fournisseur_detail' dette.pk %}"
+        >
+            Voir la dette
+        </a>
+    </div>
+
+    <!-- Résumé du règlement -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-resume"
+    >
+        <header class="fournisseurs-panel-header">
+            <h2 id="titre-resume">
+                Règlement concerné
+            </h2>
+
+            {% if reglement.statut == "valide" %}
+                <span class="fournisseurs-badge fournisseurs-badge-active">
+                    Validé
+                </span>
+            {% elif reglement.statut == "annule" %}
+                <span class="fournisseurs-badge fournisseurs-badge-alert">
+                    Annulé
+                </span>
+            {% else %}
+                <span class="fournisseurs-badge fournisseurs-badge-inactive">
+                    {{ reglement.get_statut_display }}
+                </span>
+            {% endif %}
+        </header>
+
+        <dl class="fournisseurs-info-grid">
+            <div>
+                <dt>Numéro du règlement</dt>
+                <dd>{{ reglement.numero }}</dd>
+            </div>
+
+            <div>
+                <dt>Date du règlement</dt>
+                <dd>
+                    {{ reglement.date_paiement|date:"d/m/Y" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Montant versé</dt>
+                <dd>
+                    {{ reglement.montant|floatformat:"0g" }} FCFA
+                </dd>
+            </div>
+
+            <div>
+                <dt>Mode de paiement</dt>
+                <dd>
+                    {{ reglement.get_mode_paiement_display }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Fournisseur</dt>
+                <dd>
+                    <a href="{% url 'credit:fournisseur_detail' fournisseur_metier.pk %}">
+                        {{ fournisseur_metier.nom }}
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Dette concernée</dt>
+                <dd>
+                    <a href="{% url 'credit:dette_fournisseur_detail' dette.pk %}">
+                        {{ dette.numero }}
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Référence</dt>
+                <dd>
+                    {{ reglement.reference|default:"Non renseignée" }}
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    <!-- Confirmation d'annulation -->
+    <section
+        class="fournisseurs-panel fournisseurs-form-panel"
+        aria-labelledby="titre-annulation"
+    >
+        <h2 id="titre-annulation">
+            {% if reglement.statut == "valide" %}
+                Confirmer l’annulation
+            {% elif reglement.statut == "annule" %}
+                Règlement déjà annulé
+            {% else %}
+                Annulation indisponible
+            {% endif %}
+        </h2>
+
+        {% if reglement.statut == "valide" %}
+            <div class="fournisseurs-notice" role="status">
+                <p>
+                    Ce règlement sera marqué comme annulé.
+                    Son montant ne sera plus inclus dans le total
+                    versé au fournisseur ni dans le montant réglé
+                    sur cette dette. Le solde restant à payer
+                    augmentera du montant de ce règlement.
+                </p>
+            </div>
+
+            <p class="fournisseurs-note">
+                L’annulation ne supprime pas le mouvement
+                et ne réalise aucun remboursement.
+                Le règlement, le motif et la date d’annulation
+                resteront conservés dans l’historique.
+            </p>
+
+            <form
+                class="fournisseurs-form"
+                method="post"
+                action="{% url 'credit:reglement_fournisseur_annuler' reglement.pk %}"
+            >
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="fournisseurs-form-errors" role="alert">
+                        <p>
+                            Le règlement n’a pas été annulé.
+                            Corrigez les erreurs ci-dessous.
+                        </p>
+
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="fournisseurs-field">
+                    <label for="{{ form.motif_annulation.id_for_label }}">
+                        {{ form.motif_annulation.label }} *
+                    </label>
+
+                    {{ form.motif_annulation }}
+                    {{ form.motif_annulation.errors }}
+
+                    <p class="fournisseurs-field-help">
+                        Expliquez la raison de l’annulation.
+                        Le motif est obligatoire et doit contenir
+                        entre 3 et 2 000 caractères.
+                    </p>
+                </div>
+
+                <div class="fournisseurs-form-actions">
+                    <button
+                        class="fournisseurs-button fournisseurs-button-danger"
+                        type="submit"
+                    >
+                        Confirmer l’annulation
+                    </button>
+
+                    <a
+                        class="fournisseurs-button fournisseurs-button-secondary"
+                        href="{% url 'credit:reglement_fournisseur_detail' reglement.pk %}"
+                    >
+                        Conserver le règlement
+                    </a>
+                </div>
+            </form>
+
+        {% elif reglement.statut == "annule" %}
+            <div class="fournisseurs-notice" role="status">
+                <p>
+                    Ce règlement est déjà annulé.
+                    Aucune nouvelle confirmation n’est nécessaire.
+                </p>
+            </div>
+
+            {% if reglement.annule_le %}
+                <p class="fournisseurs-note">
+                    Annulé le
+                    {{ reglement.annule_le|date:"d/m/Y H:i" }}.
+                </p>
+            {% endif %}
+
+            {% if reglement.motif_annulation %}
+                <div class="fournisseurs-description">
+                    <h3>Motif de l’annulation</h3>
+
+                    {{ reglement.motif_annulation|linebreaks }}
+                </div>
+            {% endif %}
+
+            <div class="fournisseurs-form-actions">
+                <a
+                    class="fournisseurs-button fournisseurs-button-secondary"
+                    href="{% url 'credit:reglement_fournisseur_detail' reglement.pk %}"
+                >
+                    Retour au règlement
+                </a>
+            </div>
+
+        {% else %}
+            <div class="fournisseurs-notice" role="status">
+                <p>
+                    Le statut de ce règlement ne permet pas
+                    de proposer une confirmation d’annulation.
+                </p>
+            </div>
+
+            <div class="fournisseurs-form-actions">
+                <a
+                    class="fournisseurs-button fournisseurs-button-secondary"
+                    href="{% url 'credit:reglement_fournisseur_detail' reglement.pk %}"
+                >
+                    Retour au règlement
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

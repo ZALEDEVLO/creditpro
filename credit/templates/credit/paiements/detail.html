@@ -1,0 +1,296 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ paiement.numero }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/paiements.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="paiements-page">
+    <header class="page-heading">
+        <h1>Encaissement {{ paiement.numero }}</h1>
+
+        <p>
+            Paiement de {{ client_metier.nom }}
+            pour la dette {{ dette.numero }}.
+        </p>
+    </header>
+
+    <!-- Actions de l'encaissement -->
+    <div class="paiements-toolbar">
+        <a
+            class="paiements-button paiements-button-secondary"
+            href="{% url 'credit:paiement_liste' %}"
+        >
+            Retour aux encaissements
+        </a>
+
+        <a
+            class="paiements-button paiements-button-secondary"
+            href="{% url 'credit:dette_detail' dette.pk %}"
+        >
+            Voir la dette
+        </a>
+
+        <a
+            class="paiements-button paiements-button-secondary"
+            href="{% url 'credit:client_detail' client_metier.pk %}"
+        >
+            Voir la fiche client
+        </a>
+
+        {% if paiement.statut == "valide" %}
+            <a
+                class="paiements-button paiements-button-secondary"
+                href="{% url 'credit:recu_telecharger_word' paiement.pk %}"
+            >
+                Télécharger le reçu Word
+            </a>
+
+            <a
+                class="paiements-button paiements-button-danger"
+                href="{% url 'credit:paiement_annuler' paiement.pk %}"
+            >
+                Annuler cet encaissement
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Montant et statut -->
+    <section
+        class="paiements-panel"
+        aria-labelledby="titre-resume-encaissement"
+    >
+        <header class="paiements-panel-header">
+            <h2 id="titre-resume-encaissement">
+                Montant de l’encaissement
+            </h2>
+
+            {% if paiement.statut == "valide" %}
+                <span class="paiements-badge paiements-badge-valid">
+                    Validé
+                </span>
+            {% elif paiement.statut == "annule" %}
+                <span class="paiements-badge paiements-badge-cancelled">
+                    Annulé
+                </span>
+            {% else %}
+                <span class="paiements-badge">
+                    {{ paiement.get_statut_display }}
+                </span>
+            {% endif %}
+        </header>
+
+        <p class="paiements-summary-value">
+            {{ paiement.montant|floatformat:"0g" }}
+            <span>FCFA</span>
+        </p>
+
+        <p class="paiements-note">
+            {% if paiement.statut == "valide" %}
+                Ce montant est inclus dans le total reçu
+                pour cette dette.
+            {% elif paiement.statut == "annule" %}
+                Ce montant est conservé dans l’historique,
+                mais n’est plus inclus dans le total reçu.
+            {% else %}
+                Seuls les encaissements validés sont inclus
+                dans le total reçu pour cette dette.
+            {% endif %}
+        </p>
+    </section>
+
+    <!-- Informations du paiement -->
+    <section
+        class="paiements-panel"
+        aria-labelledby="titre-informations-encaissement"
+    >
+        <h2 id="titre-informations-encaissement">
+            Informations de l’encaissement
+        </h2>
+
+        <dl class="paiements-info-grid">
+            <div>
+                <dt>Numéro</dt>
+                <dd>{{ paiement.numero }}</dd>
+            </div>
+
+            <div>
+                <dt>Date du paiement</dt>
+                <dd>
+                    {{ paiement.date_paiement|date:"d/m/Y" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Client</dt>
+                <dd>
+                    <a href="{% url 'credit:client_detail' client_metier.pk %}">
+                        {{ client_metier.nom }}
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Téléphone</dt>
+                <dd>{{ client_metier.telephone }}</dd>
+            </div>
+
+            <div>
+                <dt>Dette concernée</dt>
+                <dd>
+                    <a href="{% url 'credit:dette_detail' dette.pk %}">
+                        {{ dette.numero }}
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Mode de paiement</dt>
+                <dd>
+                    {{ paiement.get_mode_paiement_display }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Référence</dt>
+                <dd>
+                    {{ paiement.reference|default:"Non renseignée" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Enregistré le</dt>
+                <dd>
+                    {{ paiement.cree_le|date:"d/m/Y H:i" }}
+                </dd>
+            </div>
+        </dl>
+
+        {% if not client_metier.actif %}
+            <div class="paiements-notice" role="status">
+                <p>
+                    La fiche de ce client est inactive.
+                    Cet encaissement reste consultable.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if paiement.note_interne %}
+            <div class="paiements-description">
+                <h3>Note interne</h3>
+
+                {{ paiement.note_interne|linebreaks }}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Détails de l'annulation -->
+    {% if paiement.statut == "annule" %}
+        <section
+            class="paiements-panel"
+            aria-labelledby="titre-annulation-encaissement"
+        >
+            <h2 id="titre-annulation-encaissement">
+                Annulation de l’encaissement
+            </h2>
+
+            <dl class="paiements-info-grid">
+                <div>
+                    <dt>Annulé le</dt>
+                    <dd>
+                        {% if paiement.annule_le %}
+                            {{ paiement.annule_le|date:"d/m/Y H:i" }}
+                        {% else %}
+                            Non renseigné
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="paiements-description">
+                <h3>Motif de l’annulation</h3>
+
+                {% if paiement.motif_annulation %}
+                    {{ paiement.motif_annulation|linebreaks }}
+                {% else %}
+                    <p>Aucun motif renseigné.</p>
+                {% endif %}
+            </div>
+
+            <div class="paiements-notice" role="status">
+                <p>
+                    Le reçu Word est indisponible pour cet
+                    encaissement annulé.
+                </p>
+
+                <p>
+                    Si un reçu a été téléchargé avant l’annulation,
+                    il ne doit plus être utilisé comme justificatif
+                    d’un paiement validé.
+                </p>
+            </div>
+
+            <p class="paiements-note">
+                L’encaissement annulé reste dans l’historique.
+                Il n’est pas supprimé. Cette annulation dans
+                l’application n’effectue aucun remboursement.
+            </p>
+        </section>
+    {% endif %}
+
+    <!-- Situation actuelle de la dette -->
+    <section
+        class="paiements-panel"
+        aria-labelledby="titre-situation-dette"
+    >
+        <h2 id="titre-situation-dette">
+            Situation actuelle de la dette
+        </h2>
+
+        <dl class="paiements-info-grid">
+            <div>
+                <dt>Montant initial</dt>
+                <dd>
+                    {{ dette.montant|floatformat:"0g" }} FCFA
+                </dd>
+            </div>
+
+            <div>
+                <dt>Total reçu validé</dt>
+                <dd>
+                    {{ dette.total_paye|floatformat:"0g" }} FCFA
+                </dd>
+            </div>
+
+            <div>
+                <dt>Solde restant</dt>
+                <dd>
+                    {{ dette.solde|floatformat:"0g" }} FCFA
+                </dd>
+            </div>
+        </dl>
+
+        <p class="paiements-note">
+            Ces montants représentent l’état actuel de la dette,
+            et non son état au moment de cet encaissement.
+        </p>
+
+        {% if dette.solde > 0 %}
+            <div class="paiements-form-actions">
+                <a
+                    class="paiements-button"
+                    href="{% url 'credit:paiement_creer' %}?dette={{ dette.pk }}"
+                >
+                    Enregistrer un autre encaissement
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

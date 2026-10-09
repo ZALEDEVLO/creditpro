@@ -1,0 +1,27 @@
+{% extends "credit/base.html" %}
+
+{% block title %}Désactiver un client — CréditPro{% endblock %}
+
+{% block content %}
+    <h2>Désactiver {{ client_metier.nom }}</h2>
+
+    {% if client_metier.actif %}
+        <p>
+            La fiche deviendra inactive. Ses dettes, encaissements
+            et informations seront conservés.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Confirmer la désactivation</button>
+            <a href="{% url 'credit:client_detail' client_metier.pk %}">
+                Annuler
+            </a>
+        </form>
+    {% else %}
+        <p>Cette fiche est déjà inactive.</p>
+        <a href="{% url 'credit:client_detail' client_metier.pk %}">
+            Retour à la fiche
+        </a>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ titre }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/fournisseurs.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="fournisseurs-page">
+    <header class="page-heading">
+        <h1>{{ titre }}</h1>
+
+        <p>
+            Renseignez les coordonnées du fournisseur
+            et les informations utiles à votre espace.
+        </p>
+    </header>
+
+    <div class="fournisseurs-toolbar">
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:fournisseur_liste' %}"
+        >
+            Retour aux fournisseurs
+        </a>
+    </div>
+
+    <section
+        class="fournisseurs-panel fournisseurs-form-panel"
+        aria-labelledby="titre-formulaire"
+    >
+        <h2 id="titre-formulaire">
+            Informations du fournisseur
+        </h2>
+
+        <p class="fournisseurs-note">
+            Les champs marqués d’un astérisque (*) sont obligatoires.
+        </p>
+
+        <form
+            class="fournisseurs-form"
+            method="post"
+        >
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="fournisseurs-form-errors" role="alert">
+                    <p>
+                        La fiche fournisseur n’a pas été enregistrée.
+                        Corrigez les erreurs ci-dessous.
+                    </p>
+
+                    {{ form.non_field_errors }}
+
+                    {% for hidden in form.hidden_fields %}
+                        {{ hidden.errors }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+            {% endfor %}
+
+            {% for field in form.visible_fields %}
+                <div class="fournisseurs-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}{% if field.field.required %} *{% endif %}
+                    </label>
+
+                    {{ field }}
+                    {{ field.errors }}
+
+                    {% if field.help_text %}
+                        <div class="fournisseurs-field-help">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <p class="fournisseurs-note">
+                Ce formulaire enregistre uniquement la fiche fournisseur.
+                Aucune dette ni aucun règlement n’est créé à cette étape.
+            </p>
+
+            <div class="fournisseurs-form-actions">
+                <button
+                    class="fournisseurs-button"
+                    type="submit"
+                >
+                    Enregistrer la fiche
+                </button>
+
+                <a
+                    class="fournisseurs-button fournisseurs-button-secondary"
+                    href="{% url 'credit:fournisseur_liste' %}"
+                >
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

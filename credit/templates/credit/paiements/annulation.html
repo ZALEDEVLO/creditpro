@@ -1,0 +1,152 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Annuler {{ paiement.numero }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/paiements.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="paiements-page">
+    <header class="page-heading">
+        <h1>Annuler l’encaissement {{ paiement.numero }}</h1>
+
+        <p>
+            Vérifiez les informations et indiquez un motif
+            avant de confirmer l’annulation.
+        </p>
+    </header>
+
+    <div class="paiements-toolbar">
+        <a
+            class="paiements-button paiements-button-secondary"
+            href="{% url 'credit:paiement_detail' paiement.pk %}"
+        >
+            Retour à l’encaissement
+        </a>
+    </div>
+
+    <section
+        class="paiements-panel paiements-form-panel"
+        aria-labelledby="titre-confirmation-annulation"
+    >
+        <h2 id="titre-confirmation-annulation">
+            Confirmation d’annulation
+        </h2>
+
+        <!-- Récapitulatif du mouvement concerné -->
+        <dl class="paiements-info-grid">
+            <div>
+                <dt>Encaissement</dt>
+                <dd>{{ paiement.numero }}</dd>
+            </div>
+
+            <div>
+                <dt>Montant</dt>
+                <dd>
+                    {{ paiement.montant|floatformat:"0g" }} FCFA
+                </dd>
+            </div>
+
+            <div>
+                <dt>Client</dt>
+                <dd>{{ client_metier.nom }}</dd>
+            </div>
+
+            <div>
+                <dt>Dette concernée</dt>
+                <dd>
+                    <a href="{% url 'credit:dette_detail' dette.pk %}">
+                        {{ dette.numero }}
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Date du paiement</dt>
+                <dd>
+                    {{ paiement.date_paiement|date:"d/m/Y" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Mode de paiement</dt>
+                <dd>
+                    {{ paiement.get_mode_paiement_display }}
+                </dd>
+            </div>
+        </dl>
+
+        <div class="paiements-notice">
+            <p>
+                Après confirmation, cet encaissement sera marqué
+                comme annulé. Il restera visible dans l’historique,
+                mais son montant ne sera plus inclus dans le total
+                reçu. Le solde restant de la dette augmentera
+                du montant de cet encaissement.
+            </p>
+        </div>
+
+        <p class="paiements-note">
+            Cette opération corrige les données de l’application.
+            Elle n’effectue aucun remboursement ni aucune
+            annulation auprès d’un prestataire de paiement.
+        </p>
+
+        <!-- Formulaire de confirmation -->
+        <form
+            class="paiements-form"
+            method="post"
+            action="{% url 'credit:paiement_annuler' paiement.pk %}"
+        >
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="paiements-form-errors" role="alert">
+                    <p>
+                        L’annulation n’a pas été enregistrée.
+                        Corrigez les erreurs ci-dessous.
+                    </p>
+
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="paiements-field">
+                <label for="{{ form.motif_annulation.id_for_label }}">
+                    {{ form.motif_annulation.label }} *
+                </label>
+
+                {{ form.motif_annulation }}
+                {{ form.motif_annulation.errors }}
+
+                <p class="paiements-field-help">
+                    Motif obligatoire, entre 3 et 2 000 caractères.
+                    Exemple : paiement enregistré deux fois
+                    ou attribué à la mauvaise dette.
+                </p>
+            </div>
+
+            <div class="paiements-form-actions">
+                <button
+                    class="paiements-button paiements-button-danger"
+                    type="submit"
+                >
+                    Confirmer l’annulation
+                </button>
+
+                <a
+                    class="paiements-button paiements-button-secondary"
+                    href="{% url 'credit:paiement_detail' paiement.pk %}"
+                >
+                    Conserver l’encaissement
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

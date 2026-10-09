@@ -1,0 +1,374 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ fournisseur_metier.nom }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/fournisseurs.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="fournisseurs-page">
+    <header class="page-heading">
+        <h1>{{ fournisseur_metier.nom }}</h1>
+
+        <p>
+            Coordonnées, situation financière et historique
+            du fournisseur.
+        </p>
+    </header>
+
+    <!-- Actions de la fiche fournisseur -->
+    <div class="fournisseurs-toolbar">
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:fournisseur_liste' %}"
+        >
+            Retour aux fournisseurs
+        </a>
+
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:fournisseur_modifier' fournisseur_metier.pk %}"
+        >
+            Modifier les coordonnées
+        </a>
+
+        {% if fournisseur_metier.actif %}
+            <a
+                class="fournisseurs-button"
+                href="{% url 'credit:dette_fournisseur_creer' %}?fournisseur={{ fournisseur_metier.pk }}"
+            >
+                Ajouter une dette
+            </a>
+
+            <a
+                class="fournisseurs-button fournisseurs-button-danger"
+                href="{% url 'credit:fournisseur_desactiver' fournisseur_metier.pk %}"
+            >
+                Désactiver la fiche
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Coordonnées du fournisseur -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-coordonnees"
+    >
+        <header class="fournisseurs-panel-header">
+            <h2 id="titre-coordonnees">
+                Coordonnées du fournisseur
+            </h2>
+
+            {% if fournisseur_metier.actif %}
+                <span class="fournisseurs-badge fournisseurs-badge-active">
+                    Actif
+                </span>
+            {% else %}
+                <span class="fournisseurs-badge fournisseurs-badge-inactive">
+                    Inactif
+                </span>
+            {% endif %}
+        </header>
+
+        <dl class="fournisseurs-info-grid">
+            <div>
+                <dt>Nom</dt>
+                <dd>{{ fournisseur_metier.nom }}</dd>
+            </div>
+
+            <div>
+                <dt>Téléphone</dt>
+                <dd>{{ fournisseur_metier.telephone }}</dd>
+            </div>
+
+            <div>
+                <dt>Adresse</dt>
+                <dd>
+                    {{ fournisseur_metier.adresse|default:"Non renseignée" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Fiche créée le</dt>
+                <dd>
+                    {{ fournisseur_metier.cree_le|date:"d/m/Y" }}
+                </dd>
+            </div>
+        </dl>
+
+        {% if not fournisseur_metier.actif %}
+            <div class="fournisseurs-notice" role="status">
+                <p>
+                    Cette fiche est inactive.
+                    Les dettes et l’historique restent consultables.
+                    L’ajout de nouvelles dettes à une fiche inactive
+                    n’est pas autorisé.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if fournisseur_metier.note_interne %}
+            <div class="fournisseurs-description">
+                <h3>Note interne</h3>
+
+                {{ fournisseur_metier.note_interne|linebreaks }}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Situation financière -->
+    <section
+        class="fournisseurs-summary-grid"
+        aria-label="Situation financière du fournisseur"
+    >
+        <article class="fournisseurs-summary-card">
+            <h2>Total des dettes</h2>
+
+            <p class="fournisseurs-summary-value">
+                {{ fournisseur_metier.total_dettes|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="fournisseurs-note">
+                Somme des montants initiaux dus à ce fournisseur.
+            </p>
+        </article>
+
+        <article class="fournisseurs-summary-card">
+            <h2>Total versé</h2>
+
+            <p class="fournisseurs-summary-value">
+                {{ fournisseur_metier.total_verse|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="fournisseurs-note">
+                Règlements validés uniquement.
+            </p>
+        </article>
+
+        <article class="fournisseurs-summary-card">
+            <h2>Reste à payer</h2>
+
+            <p class="fournisseurs-summary-value">
+                {{ fournisseur_metier.reste_a_payer|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="fournisseurs-note">
+                Total des dettes moins total versé.
+                Un montant négatif indique un excédent versé.
+            </p>
+        </article>
+    </section>
+
+    <!-- Dettes envers le fournisseur -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-dettes-fournisseur"
+    >
+        <header class="fournisseurs-panel-header">
+            <h2 id="titre-dettes-fournisseur">
+                Dettes envers ce fournisseur
+            </h2>
+
+            {% if fournisseur_metier.actif %}
+                <a
+                    class="fournisseurs-button"
+                    href="{% url 'credit:dette_fournisseur_creer' %}?fournisseur={{ fournisseur_metier.pk }}"
+                >
+                    Ajouter une dette
+                </a>
+            {% endif %}
+        </header>
+
+        <div class="fournisseurs-table-scroll">
+            <table class="fournisseurs-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Montant initial</th>
+                        <th scope="col">Versé</th>
+                        <th scope="col">Solde</th>
+                        <th scope="col">État</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for dette in dettes %}
+                        <tr>
+                            <td class="fournisseurs-nowrap">
+                                <a
+                                    class="fournisseurs-detail-link"
+                                    href="{% url 'credit:dette_fournisseur_detail' dette.pk %}"
+                                    aria-label="Voir la dette {{ dette.numero }}"
+                                >
+                                    {{ dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                {{ dette.date|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ dette.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ dette.total_paye|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ dette.solde|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td>
+                                {% if dette.est_soldee %}
+                                    <span class="fournisseurs-badge fournisseurs-badge-active">
+                                        Soldée
+                                    </span>
+                                {% elif dette.solde < 0 %}
+                                    <span class="fournisseurs-badge fournisseurs-badge-alert">
+                                        Excédent versé
+                                    </span>
+                                {% else %}
+                                    <span class="fournisseurs-badge fournisseurs-badge-open">
+                                        À payer
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="fournisseurs-empty">
+                                Aucune dette enregistrée
+                                envers ce fournisseur.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="fournisseurs-note">
+            Cliquez sur le numéro d’une dette pour consulter
+            son détail et son historique de règlements.
+            Les montants versés comprennent uniquement
+            les règlements validés.
+        </p>
+    </section>
+
+    <!-- Historique des règlements -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-reglements-fournisseur"
+    >
+        <header class="fournisseurs-panel-header">
+            <h2 id="titre-reglements-fournisseur">
+                Historique des règlements
+            </h2>
+        </header>
+
+        <div class="fournisseurs-table-scroll">
+            <table class="fournisseurs-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Dette</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Montant</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Annulation</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for mouvement in mouvements %}
+                        <tr>
+                            <td class="fournisseurs-nowrap">
+                                {{ mouvement.numero }}
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                <a
+                                    class="fournisseurs-detail-link"
+                                    href="{% url 'credit:dette_fournisseur_detail' mouvement.dette_id %}"
+                                    aria-label="Voir la dette {{ mouvement.dette.numero }}"
+                                >
+                                    {{ mouvement.dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                {{ mouvement.date_paiement|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ mouvement.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td>
+                                {{ mouvement.get_mode_paiement_display }}
+                            </td>
+
+                            <td>
+                                {% if mouvement.statut == "valide" %}
+                                    <span class="fournisseurs-badge fournisseurs-badge-active">
+                                        Validé
+                                    </span>
+                                {% elif mouvement.statut == "annule" %}
+                                    <span class="fournisseurs-badge fournisseurs-badge-alert">
+                                        Annulé
+                                    </span>
+                                {% else %}
+                                    {{ mouvement.get_statut_display }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if mouvement.statut == "annule" %}
+                                    {% if mouvement.annule_le %}
+                                        <span class="fournisseurs-nowrap">
+                                            {{ mouvement.annule_le|date:"d/m/Y H:i" }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if mouvement.motif_annulation %}
+                                        <div>
+                                            {{ mouvement.motif_annulation|linebreaksbr }}
+                                        </div>
+                                    {% elif not mouvement.annule_le %}
+                                        —
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="fournisseurs-empty">
+                                Aucun règlement enregistré
+                                pour ce fournisseur.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="fournisseurs-note">
+            Les règlements annulés restent visibles dans
+            l’historique, mais ne sont pas inclus dans le total versé.
+        </p>
+    </section>
+</div>
+{% endblock %}

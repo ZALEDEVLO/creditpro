@@ -1,0 +1,29 @@
+﻿# Environnements virtuels
+.venv/
+venv/
+
+# Fichiers Python generes
+__pycache__/
+*.py[cod]
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Base de donnees locale
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
+
+# Journaux
+*.log
+
+# Fichiers collectes et fichiers utilisateurs
+/staticfiles/
+/media/
+
+# Fichiers Windows
+Thumbs.db
+Desktop.ini

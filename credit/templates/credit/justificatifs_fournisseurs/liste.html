@@ -1,0 +1,356 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Justificatifs fournisseurs — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/fournisseurs.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="fournisseurs-page fournisseurs-section justificatifs-page">
+    <header class="page-heading">
+        <h1>Justificatifs fournisseurs</h1>
+
+        <p>
+            Consultez les règlements fournisseurs et téléchargez
+            leurs documents Word.
+        </p>
+    </header>
+
+    <!-- Actions de la page -->
+    <div class="fournisseurs-toolbar">
+        <a
+            class="fournisseurs-button"
+            href="{% url 'credit:reglement_fournisseur_creer' %}"
+        >
+            Régler un fournisseur
+        </a>
+
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:reglement_fournisseur_liste' %}"
+        >
+            Voir les règlements
+        </a>
+
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:dette_fournisseur_liste' %}"
+        >
+            Voir les dettes fournisseurs
+        </a>
+    </div>
+
+    <!-- Recherche et filtre de statut -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-recherche"
+    >
+        <h2 id="titre-recherche">
+            Rechercher un justificatif
+        </h2>
+
+        <form
+            class="fournisseurs-search"
+            method="get"
+            action="{% url 'credit:justificatif_fournisseur_liste' %}"
+        >
+            <div class="fournisseurs-field fournisseurs-search-query">
+                <label for="recherche-justificatif">
+                    Fournisseur, règlement, dette ou référence
+                </label>
+
+                <input
+                    id="recherche-justificatif"
+                    class="form-control"
+                    type="search"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Nom, téléphone, REG-000001, DF-000001…"
+                >
+            </div>
+
+            <div class="fournisseurs-field fournisseurs-search-status">
+                <label for="statut-justificatif">
+                    Statut du règlement
+                </label>
+
+                <select
+                    id="statut-justificatif"
+                    class="form-control"
+                    name="statut"
+                >
+                    <option
+                        value="tous"
+                        {% if statut == "tous" %}selected{% endif %}
+                    >
+                        Tous
+                    </option>
+
+                    <option
+                        value="valide"
+                        {% if statut == "valide" %}selected{% endif %}
+                    >
+                        Validés
+                    </option>
+
+                    <option
+                        value="annule"
+                        {% if statut == "annule" %}selected{% endif %}
+                    >
+                        Annulés
+                    </option>
+                </select>
+            </div>
+
+            <button
+                class="fournisseurs-button"
+                type="submit"
+            >
+                Rechercher
+            </button>
+
+            <a
+                class="fournisseurs-button fournisseurs-button-secondary"
+                href="{% url 'credit:justificatif_fournisseur_liste' %}"
+            >
+                Réinitialiser
+            </a>
+        </form>
+    </section>
+
+    <!-- Documents disponibles -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-justificatifs"
+    >
+        <header class="fournisseurs-panel-header">
+            <h2 id="titre-justificatifs">
+                Documents disponibles
+            </h2>
+
+            <p class="fournisseurs-result-count">
+                {{ page_obj.paginator.count }}
+                règlement{{ page_obj.paginator.count|pluralize }}
+                trouvé{{ page_obj.paginator.count|pluralize }}.
+            </p>
+        </header>
+
+        <!-- Tableau avec conteneur de défilement horizontal -->
+        <div class="fournisseurs-table-scroll">
+            <table class="fournisseurs-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Règlement</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Fournisseur</th>
+                        <th scope="col">Dette</th>
+
+                        <th scope="col" class="fournisseurs-amount">
+                            Montant
+                        </th>
+
+                        <th scope="col">Mode</th>
+
+                        <th scope="col" class="fournisseurs-status-column">
+                            Statut
+                        </th>
+
+                        <th scope="col" class="fournisseurs-actions-column">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reglement in page_obj %}
+                        <tr>
+                            <td class="fournisseurs-nowrap">
+                                <a
+                                    href="{% url 'credit:reglement_fournisseur_detail' reglement.pk %}"
+                                >
+                                    {{ reglement.numero }}
+                                </a>
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                {{ reglement.date_paiement|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="fournisseurs-name">
+                                <a
+                                    href="{% url 'credit:fournisseur_detail' reglement.dette.fournisseur.pk %}"
+                                >
+                                    {{ reglement.dette.fournisseur.nom }}
+                                </a>
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                <a
+                                    href="{% url 'credit:dette_fournisseur_detail' reglement.dette.pk %}"
+                                >
+                                    {{ reglement.dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ reglement.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                {{ reglement.get_mode_paiement_display }}
+                            </td>
+
+                            <td class="fournisseurs-status-column">
+                                {% if reglement.statut == "valide" %}
+                                    <span
+                                        class="fournisseurs-badge fournisseurs-badge-active"
+                                    >
+                                        Validé
+                                    </span>
+                                {% elif reglement.statut == "annule" %}
+                                    <span
+                                        class="fournisseurs-badge fournisseurs-badge-alert"
+                                    >
+                                        Annulé
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Liste déroulante des actions -->
+                            <td class="fournisseurs-actions-column">
+                                <select
+                                    class="fournisseurs-action-select"
+                                    aria-label="Choisir une action pour le règlement {{ reglement.numero }}"
+                                >
+                                    <option value="" selected>
+                                        Actions…
+                                    </option>
+
+                                    <option
+                                        value="{% url 'credit:reglement_fournisseur_detail' reglement.pk %}"
+                                    >
+                                        Voir
+                                    </option>
+
+                                    <option
+                                        value="{% url 'credit:reglement_fournisseur_word' reglement.pk %}"
+                                    >
+                                        Justificatif Word
+                                    </option>
+                                </select>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td
+                                colspan="8"
+                                class="fournisseurs-empty"
+                            >
+                                {% if recherche or statut != "tous" %}
+                                    Aucun règlement ne correspond
+                                    à votre recherche.
+                                {% else %}
+                                    Aucun justificatif fournisseur
+                                    disponible pour le moment.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="fournisseurs-note">
+            Si toutes les colonnes ne sont pas visibles,
+            faites défiler le tableau horizontalement
+            pour consulter les informations à droite.
+        </p>
+
+        <p class="fournisseurs-note">
+            Dans la liste « Actions », choisissez « Voir »
+            pour consulter le règlement ou « Justificatif Word »
+            pour télécharger son document.
+        </p>
+
+        <p class="fournisseurs-note">
+            Les documents des règlements annulés portent la mention
+            « ANNULÉ ». Ils ne doivent pas être utilisés comme
+            justificatifs de règlements validés.
+        </p>
+
+        <p class="fournisseurs-note">
+            Les fiches Word des dettes restent disponibles
+            depuis le détail de chaque dette fournisseur.
+        </p>
+
+        <!-- Pagination avec conservation de la recherche et du filtre -->
+        {% if page_obj.has_other_pages %}
+            <nav
+                class="fournisseurs-pagination"
+                aria-label="Pagination des justificatifs fournisseurs"
+            >
+                {% if page_obj.has_previous %}
+                    <a
+                        class="fournisseurs-button fournisseurs-button-secondary"
+                        href="?q={{ recherche|urlencode }}&amp;statut={{ statut|urlencode }}&amp;page={{ page_obj.previous_page_number }}"
+                        rel="prev"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                <span class="fournisseurs-page-number">
+                    Page {{ page_obj.number }}
+                    sur {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="fournisseurs-button fournisseurs-button-secondary"
+                        href="?q={{ recherche|urlencode }}&amp;statut={{ statut|urlencode }}&amp;page={{ page_obj.next_page_number }}"
+                        rel="next"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (() => {
+            const listes = document.querySelectorAll(
+                ".justificatifs-page .fournisseurs-action-select"
+            );
+
+            listes.forEach((liste) => {
+                liste.value = "";
+
+                liste.addEventListener("change", () => {
+                    const destination = liste.value;
+
+                    if (!destination) {
+                        return;
+                    }
+
+                    liste.value = "";
+                    window.location.assign(destination);
+                });
+            });
+
+            window.addEventListener("pageshow", () => {
+                listes.forEach((liste) => {
+                    liste.value = "";
+                });
+            });
+        })();
+    </script>
+{% endblock %}

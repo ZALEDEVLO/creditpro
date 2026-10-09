@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion propriétaire — CréditPro</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/authentification.css' %}"
+    >
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-card" aria-labelledby="titre-connexion">
+            <!-- Marque -->
+            <div class="auth-brand">
+                <span class="auth-brand-mark" aria-hidden="true">CP</span>
+
+                <div>
+                    <h1>CréditPro</h1>
+                    <p class="auth-brand-caption">Espace propriétaire</p>
+                </div>
+            </div>
+
+            <!-- Présentation du parcours de connexion -->
+            <header class="auth-header">
+                <h2 id="titre-connexion">Connexion propriétaire</h2>
+
+                <p>
+                    Saisissez vos identifiants.
+                    Un code envoyé par email vous permettra ensuite
+                    d'accéder à votre espace.
+                </p>
+            </header>
+
+            <form
+                class="auth-form"
+                method="post"
+                action="{% url 'credit:connexion' %}"
+            >
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="auth-alert" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="auth-field{% if form.username.errors %} auth-field--invalid{% endif %}">
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+
+                    {% if form.username.errors %}
+                        <div class="auth-errors" role="alert">
+                            {{ form.username.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="auth-field{% if form.password.errors %} auth-field--invalid{% endif %}">
+                    {{ form.password.label_tag }}
+                    {{ form.password }}
+
+                    {% if form.password.errors %}
+                        <div class="auth-errors" role="alert">
+                            {{ form.password.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <button class="auth-button" type="submit">
+                    Continuer
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Pas encore de compte ?
+                <a href="{% url 'credit:inscription' %}">
+                    Créer mon compte
+                </a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,224 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Dettes fournisseurs — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/dettes.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="dettes-page">
+    <header class="page-heading">
+        <h1>Dettes fournisseurs</h1>
+
+        <p>
+            Consultez vos dettes envers les fournisseurs
+            et leur solde restant à payer.
+        </p>
+    </header>
+
+    <div class="dettes-toolbar">
+        <a
+            class="dettes-button"
+            href="{% url 'credit:dette_fournisseur_creer' %}"
+        >
+            Ajouter une dette
+        </a>
+
+        <a
+            class="dettes-button dettes-button-secondary"
+            href="{% url 'credit:fournisseur_liste' %}"
+        >
+            Liste des fournisseurs
+        </a>
+    </div>
+
+    <section class="dettes-panel" aria-labelledby="titre-recherche">
+        <h2 id="titre-recherche">Rechercher une dette</h2>
+
+        <form
+            class="dettes-search"
+            method="get"
+            action="{% url 'credit:dette_fournisseur_liste' %}"
+        >
+            <div class="dettes-field">
+                <label for="recherche-dette">
+                    Fournisseur, téléphone, description ou numéro de dette
+                </label>
+
+                <input
+                    id="recherche-dette"
+                    class="form-control"
+                    type="search"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Exemple : DF-000001 ou nom du fournisseur"
+                >
+            </div>
+
+            <button class="dettes-button" type="submit">
+                Rechercher
+            </button>
+
+            {% if recherche %}
+                <a
+                    class="dettes-button dettes-button-secondary"
+                    href="{% url 'credit:dette_fournisseur_liste' %}"
+                >
+                    Réinitialiser
+                </a>
+            {% endif %}
+        </form>
+    </section>
+
+    <section class="dettes-panel" aria-labelledby="titre-liste">
+        <header class="dettes-panel-header">
+            <h2 id="titre-liste">
+                {% if recherche %}
+                    Résultats de recherche
+                {% else %}
+                    Toutes les dettes fournisseurs
+                {% endif %}
+            </h2>
+
+            <p class="dettes-result-count">
+                {{ page_obj.paginator.count }}
+                dette{{ page_obj.paginator.count|pluralize }}
+            </p>
+        </header>
+
+        <div class="dettes-table-scroll">
+            <table class="dettes-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Fournisseur</th>
+                        <th scope="col">Montant initial</th>
+                        <th scope="col">Versé</th>
+                        <th scope="col">Solde</th>
+                        <th scope="col">État</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for dette in page_obj %}
+                        <tr>
+                            <td class="dettes-nowrap">
+                                <a href="{% url 'credit:dette_fournisseur_detail' dette.pk %}">
+                                    {{ dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="dettes-nowrap">
+                                {{ dette.date|date:"d/m/Y" }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'credit:fournisseur_detail' dette.fournisseur.pk %}">
+                                    {{ dette.fournisseur.nom }}
+                                </a>
+
+                                {% if not dette.fournisseur.actif %}
+                                    <span class="dettes-client-status">
+                                        Fournisseur inactif
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="dettes-amount">
+                                {{ dette.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="dettes-amount">
+                                {{ dette.total_paye|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="dettes-amount">
+                                {{ dette.solde|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td>
+                                {% if dette.est_soldee %}
+                                    <span class="dettes-badge dettes-badge-paid">
+                                        Soldée
+                                    </span>
+                                {% elif dette.solde < 0 %}
+                                    <span class="dettes-badge dettes-badge-alert">
+                                        Trop-versé
+                                    </span>
+                                {% else %}
+                                    <span class="dettes-badge dettes-badge-open">
+                                        À payer
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    class="dettes-detail-link"
+                                    href="{% url 'credit:dette_fournisseur_detail' dette.pk %}"
+                                    aria-label="Voir la dette {{ dette.numero }}"
+                                >
+                                    Voir
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="dettes-empty">
+                                {% if recherche %}
+                                    Aucune dette ne correspond à votre recherche.
+                                {% else %}
+                                    Aucune dette fournisseur enregistrée.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="dettes-note">
+            Les montants versés comprennent uniquement les
+            règlements validés. Les dettes des fournisseurs
+            inactifs restent consultables.
+        </p>
+
+        {% if page_obj.has_other_pages %}
+            <nav
+                class="dettes-pagination"
+                aria-label="Pagination des dettes fournisseurs"
+            >
+                {% if page_obj.has_previous %}
+                    <a
+                        class="dettes-button dettes-button-secondary"
+                        href="?page={{ page_obj.previous_page_number }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                <span class="dettes-page-number">
+                    Page {{ page_obj.number }}
+                    sur {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="dettes-button dettes-button-secondary"
+                        href="?page={{ page_obj.next_page_number }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

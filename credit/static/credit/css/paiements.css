@@ -1,0 +1,512 @@
+/* ==================================================
+   ENCAISSEMENTS CLIENTS — STRUCTURE
+   Les variables communes sont définies dans commun.css.
+   ================================================== */
+.paiements-page {
+    min-width: 0;
+}
+
+.paiements-page .page-heading {
+    margin-bottom: 28px;
+}
+
+.paiements-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+
+/* ==================================================
+   BOUTONS ET LIENS
+   ================================================== */
+.paiements-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 18px;
+    color: var(--white);
+    background: var(--teal-dark);
+    border: 1px solid var(--teal-dark);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.paiements-button:not(:disabled):hover {
+    filter: brightness(0.92);
+}
+
+.paiements-button-secondary {
+    color: var(--text);
+    background: var(--white);
+    border-color: var(--border);
+}
+
+.paiements-button-secondary:hover {
+    background: #f5f8fc;
+}
+
+.paiements-button-danger {
+    color: #b42318;
+    background: #fff2f0;
+    border-color: #f4c4be;
+}
+
+.paiements-button-danger:hover {
+    background: #ffe5e0;
+}
+
+.paiements-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.paiements-detail-link {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   PANNEAUX
+   ================================================== */
+.paiements-panel {
+    min-width: 0;
+    padding: 24px;
+    margin-bottom: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 5px 20px rgb(9 40 82 / 3%);
+}
+
+.paiements-panel > h2,
+.paiements-panel-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.paiements-panel > h2 {
+    margin-bottom: 20px;
+}
+
+.paiements-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.paiements-result-count {
+    margin: 0;
+    padding: 5px 12px;
+    color: var(--muted);
+    background: #f5f8fc;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.paiements-note {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   RECHERCHE ET FILTRES
+   ================================================== */
+.paiements-search {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.paiements-search .paiements-field {
+    margin: 0;
+}
+
+.paiements-search-query {
+    flex: 1 1 320px;
+}
+
+.paiements-search-status {
+    flex: 0 1 160px;
+}
+
+
+/* ==================================================
+   FORMULAIRES ET CHAMPS
+   ================================================== */
+.paiements-form-panel {
+    max-width: 900px;
+}
+
+.paiements-form {
+    margin-top: 24px;
+}
+
+.paiements-field {
+    min-width: 0;
+    margin-bottom: 22px;
+}
+
+.paiements-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.paiements-page .form-control,
+.paiements-field input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.paiements-field select,
+.paiements-field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 12px;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid #bcc9d9;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.paiements-field input::placeholder,
+.paiements-field textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.paiements-field textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.paiements-field input[aria-invalid="true"],
+.paiements-field select[aria-invalid="true"],
+.paiements-field textarea[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.paiements-field-help {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.paiements-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.paiements-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+
+/* ==================================================
+   ERREURS ET INFORMATIONS
+   ================================================== */
+.paiements-form-errors {
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    color: #b42318;
+    background: #fff2f0;
+    border: 1px solid #f4c4be;
+    border-radius: 10px;
+}
+
+.paiements-form-errors p {
+    margin: 0;
+}
+
+.paiements-page .errorlist {
+    padding-left: 20px;
+    margin: 8px 0 0;
+    color: #b42318;
+    font-size: 13px;
+}
+
+.paiements-notice {
+    padding: 16px;
+    margin: 20px 0;
+    color: var(--text);
+    background: #fff8e8;
+    border: 1px solid #f0d89c;
+    border-radius: 10px;
+}
+
+.paiements-notice p {
+    margin: 0;
+}
+
+.paiements-notice .paiements-button {
+    margin-top: 12px;
+}
+
+
+/* ==================================================
+   TABLEAU DES ENCAISSEMENTS
+   ================================================== */
+.paiements-table-scroll {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.paiements-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.paiements-table th,
+.paiements-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.paiements-table th {
+    color: var(--muted);
+    background: #f5f8fc;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.paiements-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.paiements-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.paiements-table td {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.paiements-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.paiements-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.paiements-nowrap {
+    white-space: nowrap;
+}
+
+.paiements-table .paiements-amount {
+    color: var(--teal-dark);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.paiements-client-status {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.paiements-table .paiements-empty {
+    padding: 34px 16px;
+    color: var(--muted);
+    text-align: center;
+}
+
+
+/* ==================================================
+   BADGES DE STATUT
+   ================================================== */
+.paiements-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.paiements-badge-valid {
+    color: #166534;
+    background: #e8f7ee;
+}
+
+.paiements-badge-cancelled {
+    color: #b42318;
+    background: #fff2f0;
+}
+
+
+/* ==================================================
+   PAGINATION
+   ================================================== */
+.paiements-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.paiements-page-number {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ==================================================
+   DÉTAIL — MONTANT DE L'ENCAISSEMENT
+   ================================================== */
+.paiements-summary-value {
+    margin: 0;
+    color: var(--teal-dark);
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 750;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.paiements-summary-value span {
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   DÉTAIL ET ANNULATION — INFORMATIONS
+   ================================================== */
+.paiements-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+    margin: 0;
+}
+
+.paiements-info-grid > div {
+    min-width: 0;
+}
+
+.paiements-info-grid dt {
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.paiements-info-grid dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.paiements-description {
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.paiements-description h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.paiements-description p {
+    margin: 0 0 12px;
+}
+
+.paiements-description p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==================================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ================================================== */
+@media (max-width: 680px) {
+    .paiements-panel {
+        padding: 18px;
+    }
+
+    .paiements-panel > h2,
+    .paiements-panel-header h2 {
+        font-size: 18px;
+    }
+
+    .paiements-toolbar,
+    .paiements-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .paiements-toolbar .paiements-button,
+    .paiements-form-actions .paiements-button {
+        width: 100%;
+    }
+
+    .paiements-search {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .paiements-search-query,
+    .paiements-search-status {
+        flex: initial;
+        width: 100%;
+    }
+
+    .paiements-search .paiements-button {
+        width: 100%;
+    }
+
+    .paiements-form-grid,
+    .paiements-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .paiements-form-grid {
+        gap: 0;
+    }
+
+    .paiements-table th,
+    .paiements-table td {
+        padding: 12px 10px;
+    }
+
+    .paiements-summary-value {
+        font-size: 32px;
+    }
+}

@@ -1,0 +1,917 @@
+/* ==================================================
+   VARIABLES COMMUNES
+   ================================================== */
+:root {
+    --navy: #092852;
+    --navy-dark: #061e40;
+
+    --teal: #0bb5c2;
+    --teal-dark: #087d87;
+
+    --orange: #ff8524;
+    --orange-dark: #a94700;
+
+    --background: #f1f5fa;
+    --white: #ffffff;
+    --text: #102c50;
+    --muted: #5c6c83;
+    --border: #e3eaf2;
+
+    --sidebar-width: 280px;
+    --radius: 16px;
+}
+
+
+/* ==================================================
+   BASE DES PAGES
+   ================================================== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background: var(--background);
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+a,
+summary {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: #0865be;
+    text-underline-offset: 3px;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.25;
+}
+
+:focus-visible {
+    outline: 3px solid #ffbd59;
+    outline-offset: 4px;
+}
+
+
+/* ==================================================
+   LIEN D'ACCÈS AU CONTENU
+   ================================================== */
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 100;
+    padding: 12px 18px;
+    color: var(--navy);
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgb(9 40 82 / 12%);
+}
+
+.skip-link:focus {
+    top: 16px;
+}
+
+
+/* ==================================================
+   MENU LATÉRAL
+   ================================================== */
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-width);
+    padding: 28px 16px 20px;
+    overflow-y: auto;
+    color: var(--white);
+    background: linear-gradient(
+        160deg,
+        var(--navy),
+        var(--navy-dark)
+    );
+    border-right: 1px solid rgb(255 255 255 / 5%);
+}
+
+.sidebar > nav {
+    margin-bottom: 24px;
+}
+
+
+/* ==================================================
+   LOGO CRÉDITPRO
+   ================================================== */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    margin-bottom: 32px;
+    color: var(--white);
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+.brand-accent {
+    color: var(--teal);
+}
+
+.brand-mark {
+    display: flex;
+    align-items: flex-end;
+    flex-shrink: 0;
+    gap: 4px;
+    height: 34px;
+}
+
+.brand-mark span {
+    width: 8px;
+    background: var(--teal);
+    border-radius: 3px 3px 0 0;
+}
+
+.brand-mark span:nth-child(1) {
+    height: 16px;
+}
+
+.brand-mark span:nth-child(2) {
+    height: 25px;
+}
+
+.brand-mark span:nth-child(3) {
+    height: 34px;
+}
+
+
+/* ==================================================
+   ICÔNES DE NAVIGATION
+   ================================================== */
+.nav-icon,
+.nav-group-icon,
+.nav-item-icon {
+    display: block;
+    flex-shrink: 0;
+}
+
+.nav-icon {
+    width: 21px;
+    height: 21px;
+}
+
+.nav-group-icon {
+    width: 20px;
+    height: 20px;
+    color: #80dce3;
+}
+
+.nav-item-icon {
+    width: 18px;
+    height: 18px;
+    color: #80dce3;
+}
+
+.nav-item-label {
+    min-width: 0;
+    line-height: 1.45;
+}
+
+
+/* ==================================================
+   LIEN DU TABLEAU DE BORD
+   ================================================== */
+.nav-dashboard {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    color: var(--white);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nav-dashboard:hover,
+.nav-dashboard.is-active {
+    background: var(--teal-dark);
+}
+
+
+/* ==================================================
+   GROUPES CLIENTS ET FOURNISSEURS
+   ================================================== */
+.nav-group {
+    margin-bottom: 18px;
+}
+
+.nav-group summary {
+    position: relative;
+    padding: 12px 34px 12px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+
+.nav-group summary::-webkit-details-marker {
+    display: none;
+}
+
+.nav-group summary::after {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    width: 7px;
+    height: 7px;
+    content: "";
+    border-right: 1.5px solid #b5c7dc;
+    border-bottom: 1.5px solid #b5c7dc;
+    transform: translateY(-65%) rotate(45deg);
+}
+
+.nav-group:not([open]) summary::after {
+    transform: translateY(-50%) rotate(-45deg);
+}
+
+.nav-group summary:hover {
+    background: rgb(255 255 255 / 7%);
+}
+
+.nav-group-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* ==================================================
+   SOUS-MENUS AVEC ICÔNES
+   ================================================== */
+.nav-submenu {
+    display: grid;
+    gap: 4px;
+    margin: 6px 0 0;
+    padding-left: 8px;
+}
+
+.nav-submenu > a,
+.nav-submenu > span {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 42px;
+    padding: 10px 12px;
+    color: #e5edf7;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.nav-submenu > a:hover,
+.nav-submenu > a.is-current {
+    color: var(--white);
+    background: rgb(255 255 255 / 10%);
+}
+
+.nav-submenu > a:hover .nav-item-icon,
+.nav-submenu > a.is-current .nav-item-icon {
+    color: var(--teal);
+}
+
+
+/* Fonctionnalités non encore disponibles */
+.nav-unavailable {
+    opacity: 0.65;
+}
+
+.nav-unavailable small {
+    display: block;
+    margin-top: 2px;
+    font-size: 10px;
+}
+
+
+/* ==================================================
+   DÉCONNEXION
+   ================================================== */
+.logout-form {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 15%);
+}
+
+.logout-form button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 16px;
+    color: var(--white);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.logout-form button:hover {
+    background: rgb(255 255 255 / 10%);
+}
+
+.logout-form .nav-item-icon {
+    width: 20px;
+    height: 20px;
+}
+
+
+/* ==================================================
+   STRUCTURE DE L'ESPACE PROPRIÉTAIRE
+   ================================================== */
+.workspace {
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+}
+
+.workspace-main {
+    max-width: 1700px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 28px 32px 40px;
+}
+
+
+/* ==================================================
+   EN-TÊTE ENTREPRISE ET PROPRIÉTAIRE
+   ================================================== */
+.workspace-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    min-height: 118px;
+    padding: 22px 32px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 3px 16px rgb(9 40 82 / 3%);
+}
+
+
+/* Identité de l'entreprise */
+.company-profile {
+    display: flex;
+    align-items: center;
+    flex: 1 1 280px;
+    gap: 14px;
+    min-width: 0;
+}
+
+.company-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    color: var(--teal-dark);
+    background: #eaf8f9;
+    border: 1px solid #d5eef0;
+    border-radius: 14px;
+}
+
+.company-icon svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+}
+
+.company-details {
+    min-width: 0;
+}
+
+.company-label,
+.company-name,
+.company-subtitle {
+    display: block;
+}
+
+.company-label {
+    margin-bottom: 3px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.company-name {
+    color: var(--navy);
+    font-size: clamp(20px, 1.8vw, 28px);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+}
+
+.company-subtitle {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Compatibilité avec les anciens templates. */
+.activity-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ==================================================
+   IDENTITÉ DU PROPRIÉTAIRE
+   ================================================== */
+.owner-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    min-width: 0;
+    margin-left: auto;
+}
+
+.owner-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.owner-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    color: var(--white);
+    background: var(--teal-dark);
+    border: 4px solid #d7f0f2;
+    border-radius: 50%;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.owner-details {
+    min-width: 0;
+    max-width: 240px;
+}
+
+.owner-name,
+.owner-role {
+    display: block;
+}
+
+.owner-name {
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.owner-role {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* ==================================================
+   BOUTON DU FUTUR ESPACE PERSONNEL
+   ================================================== */
+.owner-space-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 9px;
+    min-height: 46px;
+    padding: 9px 14px;
+    color: var(--navy);
+    background: var(--white);
+    border: 1px solid #cad7e6;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+.owner-space-icon {
+    display: block;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--teal-dark);
+}
+
+.owner-space-text {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.owner-space-status {
+    display: inline-block;
+    padding: 3px 6px;
+    color: var(--muted);
+    background: #edf2f7;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.owner-space-button:disabled {
+    color: #52667e;
+    background: #f8fafc;
+    cursor: not-allowed;
+}
+
+.owner-space-button:not(:disabled):hover {
+    color: var(--teal-dark);
+    background: #f0fafb;
+    border-color: var(--teal-dark);
+}
+
+
+/* ==================================================
+   TITRES ET ERREURS COMMUNS
+   ================================================== */
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 3vw, 40px);
+}
+
+.page-heading p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.errorlist {
+    color: #b42318;
+}
+
+
+/* ==================================================
+   SECTION FOURNISSEURS — STRUCTURE DES TABLEAUX
+
+   Cible les templates portant fournisseurs-section.
+   Les pages clients ne sont pas ciblées.
+   ================================================== */
+.fournisseurs-section {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fournisseurs-section .fournisseurs-panel,
+.fournisseurs-section .dettes-panel {
+    min-width: 0;
+}
+
+
+/* Conteneur de défilement horizontal */
+.fournisseurs-section .fournisseurs-table-scroll,
+.fournisseurs-section .dettes-table-scroll {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+
+/* Tableau : largeur adaptée aux valeurs */
+.fournisseurs-section .fournisseurs-table,
+.fournisseurs-section .dettes-table {
+    display: table;
+    width: 100%;
+    min-width: 960px;
+    table-layout: auto;
+    border-collapse: collapse;
+}
+
+
+/* En-têtes et cellules : aucune coupure des valeurs */
+.fournisseurs-section .fournisseurs-table th,
+.fournisseurs-section .fournisseurs-table td,
+.fournisseurs-section .dettes-table th,
+.fournisseurs-section .dettes-table td {
+    padding: 14px 12px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+
+/* Liens présents dans les cellules */
+.fournisseurs-section .fournisseurs-table td a,
+.fournisseurs-section .dettes-table td a {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+
+/* Montants : alignement de l'en-tête et de la valeur */
+.fournisseurs-section .fournisseurs-table th.fournisseurs-amount,
+.fournisseurs-section .fournisseurs-table td.fournisseurs-amount,
+.fournisseurs-section .dettes-table th.dettes-amount,
+.fournisseurs-section .dettes-table td.dettes-amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Colonnes de statut */
+.fournisseurs-section .fournisseurs-table th.fournisseurs-status-column,
+.fournisseurs-section .fournisseurs-table td.fournisseurs-status-column,
+.fournisseurs-section .dettes-table th.fournisseurs-status-column,
+.fournisseurs-section .dettes-table td.fournisseurs-status-column {
+    text-align: center;
+}
+
+
+/* Badges de statut */
+.fournisseurs-section .fournisseurs-table .fournisseurs-badge,
+.fournisseurs-section .dettes-table .dettes-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+
+/* Mention du fournisseur inactif à côté de son nom */
+.fournisseurs-section .dettes-table .fournisseurs-inline-status {
+    display: inline-block;
+    margin: 0 0 0 8px;
+    white-space: nowrap;
+}
+
+
+/* Colonne contenant un menu d'actions */
+.fournisseurs-section .fournisseurs-table th.fournisseurs-actions-column,
+.fournisseurs-section .fournisseurs-table td.fournisseurs-actions-column {
+    width: 180px;
+    min-width: 180px;
+}
+
+
+/* Dimensions communes des menus d'actions */
+.fournisseurs-section .fournisseurs-action-select,
+.fournisseurs-section .dettes-action-select {
+    box-sizing: border-box;
+    display: block;
+    width: 180px;
+    min-width: 180px;
+    max-width: none;
+    min-height: 44px;
+    margin: 0;
+    font-family: inherit;
+}
+
+
+/* Message de liste vide */
+.fournisseurs-section .fournisseurs-table td[colspan],
+.fournisseurs-section .dettes-table td[colspan] {
+    padding: 34px 16px;
+    color: var(--muted);
+    white-space: normal;
+    text-align: center;
+}
+
+
+/* ==================================================
+   ADAPTATION AUX ÉCRANS INTERMÉDIAIRES
+   ================================================== */
+@media (max-width: 1100px) {
+    .workspace-header {
+        gap: 20px;
+        padding: 20px 24px;
+    }
+
+    .workspace-main {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+
+    .owner-header-actions {
+        gap: 14px;
+    }
+
+    .company-name {
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 900px) {
+    :root {
+        --sidebar-width: 230px;
+    }
+
+    .sidebar {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .brand {
+        gap: 10px;
+        padding: 0 10px;
+        font-size: 25px;
+    }
+
+    .nav-dashboard {
+        padding-right: 12px;
+        padding-left: 12px;
+        font-size: 13px;
+    }
+
+    .nav-submenu {
+        padding-left: 0;
+    }
+
+    .nav-submenu > a,
+    .nav-submenu > span {
+        gap: 9px;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .workspace-main {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .workspace-header {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .company-profile {
+        flex-basis: 100%;
+    }
+
+    .owner-header-actions {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+    }
+}
+
+
+/* ==================================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ================================================== */
+@media (max-width: 680px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        padding: 20px 18px;
+    }
+
+    .brand {
+        margin-bottom: 20px;
+        font-size: 28px;
+    }
+
+    .sidebar > nav {
+        margin-bottom: 16px;
+    }
+
+    .nav-dashboard {
+        font-size: 14px;
+    }
+
+    .nav-submenu {
+        padding-left: 8px;
+    }
+
+    .nav-submenu > a,
+    .nav-submenu > span {
+        gap: 11px;
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .logout-form {
+        margin-top: 16px;
+    }
+
+    .workspace {
+        margin-left: 0;
+    }
+
+    .workspace-header {
+        min-height: auto;
+        gap: 20px;
+        padding: 20px 16px;
+    }
+
+    .company-profile {
+        gap: 12px;
+    }
+
+    .company-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+    }
+
+    .company-name {
+        font-size: 22px;
+    }
+
+    .company-subtitle {
+        font-size: 11px;
+    }
+
+    .owner-header-actions {
+        gap: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+    }
+
+    .owner-avatar {
+        width: 44px;
+        height: 44px;
+        font-size: 17px;
+    }
+
+    .owner-name {
+        font-size: 14px;
+    }
+
+    .owner-space-button {
+        min-height: 44px;
+        padding: 9px 12px;
+    }
+
+    .workspace-main {
+        padding: 24px 16px 32px;
+    }
+
+    .fournisseurs-section .fournisseurs-table th,
+    .fournisseurs-section .fournisseurs-table td,
+    .fournisseurs-section .dettes-table th,
+    .fournisseurs-section .dettes-table td {
+        padding: 12px 10px;
+    }
+}
+
+@media (max-width: 420px) {
+    .owner-header-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .owner-space-button {
+        width: 100%;
+    }
+}

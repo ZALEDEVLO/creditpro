@@ -1,0 +1,164 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ titre }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/dettes.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="dettes-page">
+    <header class="page-heading">
+        <h1>{{ titre }}</h1>
+
+        <p>
+            Enregistrez une nouvelle dette envers un fournisseur actif
+            de votre espace.
+        </p>
+    </header>
+
+    <div class="dettes-toolbar">
+        <a
+            class="dettes-button dettes-button-secondary"
+            href="{% url 'credit:dette_fournisseur_liste' %}"
+        >
+            Retour aux dettes fournisseurs
+        </a>
+    </div>
+
+    <section
+        class="dettes-panel dettes-form-panel"
+        aria-labelledby="titre-formulaire"
+    >
+        <h2 id="titre-formulaire">Informations de la dette</h2>
+
+        {% if not form.fields.fournisseur.queryset.exists %}
+            <div class="dettes-notice" role="status">
+                <p>
+                    Aucun fournisseur actif n’est disponible.
+                    Ajoutez un fournisseur avant de créer une dette.
+                </p>
+
+                <a
+                    class="dettes-button"
+                    href="{% url 'credit:fournisseur_creer' %}"
+                >
+                    Ajouter un fournisseur
+                </a>
+            </div>
+        {% else %}
+            <p class="dettes-note">
+                Les champs marqués d’un astérisque (*) sont obligatoires.
+            </p>
+
+            <form
+                class="dettes-form"
+                method="post"
+                action="{% url 'credit:dette_fournisseur_creer' %}"
+            >
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="dettes-form-errors" role="alert">
+                        <p>
+                            La dette n’a pas été enregistrée.
+                            Corrigez les erreurs ci-dessous.
+                        </p>
+
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="dettes-field">
+                    <label for="{{ form.fournisseur.id_for_label }}">
+                        {{ form.fournisseur.label }} *
+                    </label>
+
+                    {{ form.fournisseur }}
+                    {{ form.fournisseur.errors }}
+
+                    <p class="dettes-field-help">
+                        Seuls les fournisseurs actifs de votre espace
+                        sont proposés.
+                    </p>
+                </div>
+
+                <div class="dettes-form-grid">
+                    <div class="dettes-field">
+                        <label for="{{ form.date.id_for_label }}">
+                            {{ form.date.label }} *
+                        </label>
+
+                        {{ form.date }}
+                        {{ form.date.errors }}
+                    </div>
+
+                    <div class="dettes-field">
+                        <label for="{{ form.montant.id_for_label }}">
+                            {{ form.montant.label }} *
+                        </label>
+
+                        {{ form.montant }}
+                        {{ form.montant.errors }}
+
+                        <p class="dettes-field-help">
+                            Montant en FCFA, sans décimales,
+                            au minimum 1 FCFA.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="dettes-field">
+                    <label for="{{ form.description.id_for_label }}">
+                        {{ form.description.label }}
+                    </label>
+
+                    {{ form.description }}
+                    {{ form.description.errors }}
+
+                    <p class="dettes-field-help">
+                        Exemple : achat à crédit de riz, d’huile
+                        ou de marchandises auprès du fournisseur.
+                    </p>
+                </div>
+
+                <div class="dettes-field">
+                    <label for="{{ form.note_interne.id_for_label }}">
+                        {{ form.note_interne.label }}
+                    </label>
+
+                    {{ form.note_interne }}
+                    {{ form.note_interne.errors }}
+
+                    <p class="dettes-field-help">
+                        Informations internes facultatives.
+                    </p>
+                </div>
+
+                <p class="dettes-note">
+                    Ce formulaire enregistre uniquement la dette
+                    envers le fournisseur.
+                    Aucun règlement n’est créé à cette étape.
+                </p>
+
+                <div class="dettes-form-actions">
+                    <button class="dettes-button" type="submit">
+                        Enregistrer la dette
+                    </button>
+
+                    <a
+                        class="dettes-button dettes-button-secondary"
+                        href="{% url 'credit:dette_fournisseur_liste' %}"
+                    >
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inscription propriétaire — CréditPro</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/authentification.css' %}"
+    >
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section
+            class="auth-card auth-card--wide"
+            aria-labelledby="titre-inscription"
+        >
+            <!-- Marque -->
+            <div class="auth-brand">
+                <span class="auth-brand-mark" aria-hidden="true">CP</span>
+
+                <div>
+                    <h1>CréditPro</h1>
+                    <p class="auth-brand-caption">Espace propriétaire</p>
+                </div>
+            </div>
+
+            <!-- Présentation du parcours d'inscription -->
+            <header class="auth-header">
+                <h2 id="titre-inscription">
+                    Créer mon compte propriétaire
+                </h2>
+
+                <p>
+                    Après la création de votre compte, vous devrez
+                    valider votre adresse email avec un code.
+                </p>
+            </header>
+
+            <form
+                class="auth-form"
+                method="post"
+                action="{% url 'credit:inscription' %}"
+            >
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="auth-alert" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <!-- Conservation de tous les champs du formulaire -->
+                {% for field in form %}
+                    {% if field.is_hidden %}
+                        {{ field }}
+
+                        {% if field.errors %}
+                            <div class="auth-alert" role="alert">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="auth-field{% if field.errors %} auth-field--invalid{% endif %}">
+                            {{ field.label_tag }}
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <div
+                                    class="auth-help"
+                                    {% if field.auto_id %}
+                                        id="{{ field.auto_id }}_helptext"
+                                    {% endif %}
+                                >
+                                    {{ field.help_text }}
+                                </div>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <div class="auth-errors" role="alert">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <button class="auth-button" type="submit">
+                    Créer mon compte
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Déjà inscrit ?
+                <a href="{% url 'credit:connexion' %}">
+                    Me connecter
+                </a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

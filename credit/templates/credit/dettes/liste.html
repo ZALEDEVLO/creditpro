@@ -1,0 +1,222 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Dettes clients — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/dettes.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="dettes-page">
+    <header class="page-heading">
+        <h1>Dettes clients</h1>
+        <p>
+            Consultez les dettes de vos clients et leur solde.
+        </p>
+    </header>
+
+    <div class="dettes-toolbar">
+        <a
+            class="dettes-button"
+            href="{% url 'credit:dette_creer' %}"
+        >
+            Ajouter une dette
+        </a>
+
+        <a
+            class="dettes-button dettes-button-secondary"
+            href="{% url 'credit:client_liste' %}"
+        >
+            Liste des clients
+        </a>
+    </div>
+
+    <section class="dettes-panel" aria-labelledby="titre-recherche">
+        <h2 id="titre-recherche">Rechercher une dette</h2>
+
+        <form
+            class="dettes-search"
+            method="get"
+            action="{% url 'credit:dette_liste' %}"
+        >
+            <div class="dettes-field">
+                <label for="recherche-dette">
+                    Client, téléphone, description ou numéro de dette
+                </label>
+
+                <input
+                    id="recherche-dette"
+                    class="form-control"
+                    type="search"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Exemple : DET-000001 ou nom du client"
+                >
+            </div>
+
+            <button class="dettes-button" type="submit">
+                Rechercher
+            </button>
+
+            {% if recherche %}
+                <a
+                    class="dettes-button dettes-button-secondary"
+                    href="{% url 'credit:dette_liste' %}"
+                >
+                    Réinitialiser
+                </a>
+            {% endif %}
+        </form>
+    </section>
+
+    <section class="dettes-panel" aria-labelledby="titre-liste">
+        <header class="dettes-panel-header">
+            <h2 id="titre-liste">
+                {% if recherche %}
+                    Résultats de recherche
+                {% else %}
+                    Toutes les dettes clients
+                {% endif %}
+            </h2>
+
+            <p class="dettes-result-count">
+                {{ page_obj.paginator.count }}
+                dette{{ page_obj.paginator.count|pluralize }}
+            </p>
+        </header>
+
+        <div class="dettes-table-scroll">
+            <table class="dettes-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Client</th>
+                        <th scope="col">Montant initial</th>
+                        <th scope="col">Reçu</th>
+                        <th scope="col">Solde</th>
+                        <th scope="col">État</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for dette in page_obj %}
+                        <tr>
+                            <td class="dettes-nowrap">
+                                <a href="{% url 'credit:dette_detail' dette.pk %}">
+                                    {{ dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="dettes-nowrap">
+                                {{ dette.date|date:"d/m/Y" }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'credit:client_detail' dette.client.pk %}">
+                                    {{ dette.client.nom }}
+                                </a>
+
+                                {% if not dette.client.actif %}
+                                    <span class="dettes-client-status">
+                                        Client inactif
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="dettes-amount">
+                                {{ dette.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="dettes-amount">
+                                {{ dette.total_paye|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="dettes-amount">
+                                {{ dette.solde|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td>
+                                {% if dette.est_soldee %}
+                                    <span class="dettes-badge dettes-badge-paid">
+                                        Soldée
+                                    </span>
+                                {% elif dette.solde < 0 %}
+                                    <span class="dettes-badge dettes-badge-alert">
+                                        Trop-perçu
+                                    </span>
+                                {% else %}
+                                    <span class="dettes-badge dettes-badge-open">
+                                        À recevoir
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    class="dettes-detail-link"
+                                    href="{% url 'credit:dette_detail' dette.pk %}"
+                                    aria-label="Voir la dette {{ dette.numero }}"
+                                >
+                                    Voir
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="dettes-empty">
+                                {% if recherche %}
+                                    Aucune dette ne correspond à votre recherche.
+                                {% else %}
+                                    Aucune dette client enregistrée.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="dettes-note">
+            Les montants reçus comprennent uniquement les
+            encaissements validés. Les dettes des clients
+            inactifs restent consultables.
+        </p>
+
+        {% if page_obj.has_other_pages %}
+            <nav
+                class="dettes-pagination"
+                aria-label="Pagination des dettes clients"
+            >
+                {% if page_obj.has_previous %}
+                    <a
+                        class="dettes-button dettes-button-secondary"
+                        href="?page={{ page_obj.previous_page_number }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                <span class="dettes-page-number">
+                    Page {{ page_obj.number }}
+                    sur {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="dettes-button dettes-button-secondary"
+                        href="?page={{ page_obj.next_page_number }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

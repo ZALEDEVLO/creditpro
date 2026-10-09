@@ -1,0 +1,387 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Règlements fournisseurs — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/fournisseurs.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="fournisseurs-page fournisseurs-section">
+    <header class="page-heading">
+        <h1>Règlements fournisseurs</h1>
+
+        <p>
+            Consultez les montants versés à vos fournisseurs
+            et l’historique des règlements.
+        </p>
+    </header>
+
+    <!-- Actions principales -->
+    <div class="fournisseurs-toolbar">
+        <a
+            class="fournisseurs-button"
+            href="{% url 'credit:reglement_fournisseur_creer' %}"
+        >
+            Enregistrer un règlement
+        </a>
+
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:dette_fournisseur_liste' %}"
+        >
+            Dettes fournisseurs
+        </a>
+
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:fournisseur_liste' %}"
+        >
+            Liste des fournisseurs
+        </a>
+    </div>
+
+    <!-- Recherche et filtre de statut -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-recherche"
+    >
+        <h2 id="titre-recherche">
+            Rechercher un règlement
+        </h2>
+
+        <form
+            class="fournisseurs-search"
+            method="get"
+            action="{% url 'credit:reglement_fournisseur_liste' %}"
+        >
+            <div class="fournisseurs-field fournisseurs-search-query">
+                <label for="recherche-reglement">
+                    Fournisseur, téléphone, référence
+                    ou numéro de règlement ou de dette
+                </label>
+
+                <input
+                    id="recherche-reglement"
+                    class="form-control"
+                    type="search"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Exemple : REG-000001, DF-000001 ou Diop"
+                >
+            </div>
+
+            <div class="fournisseurs-field fournisseurs-search-status">
+                <label for="statut-reglement">
+                    Statut
+                </label>
+
+                <select
+                    id="statut-reglement"
+                    class="form-control"
+                    name="statut"
+                >
+                    <option
+                        value="tous"
+                        {% if statut == "tous" %}selected{% endif %}
+                    >
+                        Tous
+                    </option>
+
+                    <option
+                        value="valide"
+                        {% if statut == "valide" %}selected{% endif %}
+                    >
+                        Validés
+                    </option>
+
+                    <option
+                        value="annule"
+                        {% if statut == "annule" %}selected{% endif %}
+                    >
+                        Annulés
+                    </option>
+                </select>
+            </div>
+
+            <button
+                class="fournisseurs-button"
+                type="submit"
+            >
+                Rechercher
+            </button>
+
+            {% if recherche or statut != "tous" %}
+                <a
+                    class="fournisseurs-button fournisseurs-button-secondary"
+                    href="{% url 'credit:reglement_fournisseur_liste' %}"
+                >
+                    Réinitialiser
+                </a>
+            {% endif %}
+        </form>
+    </section>
+
+    <!-- Liste des règlements -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-liste"
+    >
+        <header class="fournisseurs-panel-header">
+            <h2 id="titre-liste">
+                {% if recherche %}
+                    Résultats de recherche
+                {% elif statut == "valide" %}
+                    Règlements validés
+                {% elif statut == "annule" %}
+                    Règlements annulés
+                {% else %}
+                    Tous les règlements fournisseurs
+                {% endif %}
+            </h2>
+
+            <p class="fournisseurs-result-count">
+                {{ page_obj.paginator.count }}
+                règlement{{ page_obj.paginator.count|pluralize }}
+            </p>
+        </header>
+
+        <!-- Tableau avec défilement horizontal -->
+        <div class="fournisseurs-table-scroll">
+            <table class="fournisseurs-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Fournisseur</th>
+                        <th scope="col">Dette</th>
+
+                        <th scope="col" class="fournisseurs-amount">
+                            Montant versé
+                        </th>
+
+                        <th scope="col">Mode</th>
+                        <th scope="col">Référence</th>
+
+                        <th scope="col" class="fournisseurs-status-column">
+                            Statut
+                        </th>
+
+                        <th scope="col" class="fournisseurs-actions-column">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reglement in page_obj %}
+                        <tr>
+                            <td class="fournisseurs-nowrap">
+                                <a
+                                    class="fournisseurs-detail-link"
+                                    href="{% url 'credit:reglement_fournisseur_detail' reglement.pk %}"
+                                >
+                                    {{ reglement.numero }}
+                                </a>
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                {{ reglement.date_paiement|date:"d/m/Y" }}
+                            </td>
+
+                            <!-- Nom du fournisseur sur une seule ligne -->
+                            <td class="fournisseurs-nowrap">
+                                <a
+                                    class="fournisseurs-name"
+                                    href="{% url 'credit:fournisseur_detail' reglement.dette.fournisseur.pk %}"
+                                >
+                                    {{ reglement.dette.fournisseur.nom }}
+                                </a>
+
+                                {% if not reglement.dette.fournisseur.actif %}
+                                    <span
+                                        class="fournisseurs-badge fournisseurs-badge-inactive"
+                                    >
+                                        Fournisseur inactif
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                <a
+                                    class="fournisseurs-detail-link"
+                                    href="{% url 'credit:dette_fournisseur_detail' reglement.dette_id %}"
+                                >
+                                    {{ reglement.dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ reglement.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                {{ reglement.get_mode_paiement_display }}
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                {{ reglement.reference|default:"—" }}
+                            </td>
+
+                            <td class="fournisseurs-status-column">
+                                {% if reglement.statut == "valide" %}
+                                    <span
+                                        class="fournisseurs-badge fournisseurs-badge-active"
+                                    >
+                                        Validé
+                                    </span>
+                                {% elif reglement.statut == "annule" %}
+                                    <span
+                                        class="fournisseurs-badge fournisseurs-badge-alert"
+                                    >
+                                        Annulé
+                                    </span>
+                                {% else %}
+                                    {{ reglement.get_statut_display }}
+                                {% endif %}
+                            </td>
+
+                            <!-- Menu déroulant des actions -->
+                            <td class="fournisseurs-actions-column">
+                                <select
+                                    class="fournisseurs-action-select"
+                                    aria-label="Choisir une action pour le règlement {{ reglement.numero }}"
+                                >
+                                    <option value="" selected>
+                                        Actions…
+                                    </option>
+
+                                    <option
+                                        value="{% url 'credit:reglement_fournisseur_detail' reglement.pk %}"
+                                    >
+                                        Voir
+                                    </option>
+
+                                    <option
+                                        value="{% url 'credit:reglement_fournisseur_annuler' reglement.pk %}"
+                                        {% if reglement.statut != "valide" %}
+                                            disabled
+                                        {% endif %}
+                                    >
+                                        Annuler
+                                    </option>
+                                </select>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td
+                                colspan="9"
+                                class="fournisseurs-empty"
+                            >
+                                {% if recherche %}
+                                    Aucun règlement ne correspond
+                                    à votre recherche et au statut sélectionné.
+                                {% elif statut == "valide" %}
+                                    Aucun règlement validé à afficher.
+                                {% elif statut == "annule" %}
+                                    Aucun règlement annulé à afficher.
+                                {% else %}
+                                    Aucun règlement fournisseur enregistré.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="fournisseurs-note">
+            Si toutes les colonnes ne sont pas visibles,
+            faites défiler le tableau horizontalement
+            pour consulter les informations à droite.
+        </p>
+
+        <p class="fournisseurs-note">
+            Les règlements annulés restent consultables dans
+            l’historique, mais ne sont pas inclus dans le total versé
+            ni dans le calcul des montants réglés sur les dettes.
+        </p>
+
+        <p class="fournisseurs-note">
+            Dans la liste « Actions », choisissez « Voir »
+            pour consulter un règlement ou « Annuler »
+            pour ouvrir sa page de confirmation.
+            L’annulation nécessite ensuite un motif et une validation.
+        </p>
+
+        <!-- Pagination avec conservation de la recherche et du statut -->
+        {% if page_obj.has_other_pages %}
+            <nav
+                class="fournisseurs-pagination"
+                aria-label="Pagination des règlements fournisseurs"
+            >
+                {% if page_obj.has_previous %}
+                    <a
+                        class="fournisseurs-button fournisseurs-button-secondary"
+                        href="?page={{ page_obj.previous_page_number }}&amp;statut={{ statut|urlencode }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                        rel="prev"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                <span class="fournisseurs-page-number">
+                    Page {{ page_obj.number }}
+                    sur {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="fournisseurs-button fournisseurs-button-secondary"
+                        href="?page={{ page_obj.next_page_number }}&amp;statut={{ statut|urlencode }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                        rel="next"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (() => {
+            const listes = document.querySelectorAll(
+                ".fournisseurs-section .fournisseurs-action-select"
+            );
+
+            listes.forEach((liste) => {
+                liste.value = "";
+
+                liste.addEventListener("change", () => {
+                    const destination = liste.value;
+
+                    if (!destination) {
+                        return;
+                    }
+
+                    liste.value = "";
+                    window.location.assign(destination);
+                });
+            });
+
+            window.addEventListener("pageshow", () => {
+                listes.forEach((liste) => {
+                    liste.value = "";
+                });
+            });
+        })();
+    </script>
+{% endblock %}

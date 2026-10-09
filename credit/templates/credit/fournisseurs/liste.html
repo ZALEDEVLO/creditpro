@@ -1,0 +1,284 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Fournisseurs — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/fournisseurs.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="fournisseurs-page fournisseurs-section">
+    <header class="page-heading">
+        <h1>Fournisseurs</h1>
+
+        <p>
+            Consultez les coordonnées de vos fournisseurs
+            et leur situation financière.
+        </p>
+    </header>
+
+    <div class="fournisseurs-toolbar">
+        <a
+            class="fournisseurs-button"
+            href="{% url 'credit:fournisseur_creer' %}"
+        >
+            Ajouter un fournisseur
+        </a>
+    </div>
+
+    <!-- Recherche et filtre de statut -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-recherche"
+    >
+        <h2 id="titre-recherche">
+            Rechercher un fournisseur
+        </h2>
+
+        <form
+            class="fournisseurs-search"
+            method="get"
+            action="{% url 'credit:fournisseur_liste' %}"
+        >
+            <div class="fournisseurs-field fournisseurs-search-query">
+                <label for="recherche-fournisseur">
+                    Nom ou téléphone du fournisseur
+                </label>
+
+                <input
+                    id="recherche-fournisseur"
+                    class="form-control"
+                    type="search"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Exemple : Diop ou numéro de téléphone"
+                >
+            </div>
+
+            <div class="fournisseurs-field fournisseurs-search-status">
+                <label for="statut-fournisseur">
+                    Statut
+                </label>
+
+                <select
+                    id="statut-fournisseur"
+                    class="form-control"
+                    name="statut"
+                >
+                    <option
+                        value="tous"
+                        {% if statut == "tous" %}selected{% endif %}
+                    >
+                        Tous
+                    </option>
+
+                    <option
+                        value="actifs"
+                        {% if statut == "actifs" %}selected{% endif %}
+                    >
+                        Actifs
+                    </option>
+
+                    <option
+                        value="inactifs"
+                        {% if statut == "inactifs" %}selected{% endif %}
+                    >
+                        Inactifs
+                    </option>
+                </select>
+            </div>
+
+            <button
+                class="fournisseurs-button"
+                type="submit"
+            >
+                Rechercher
+            </button>
+
+            {% if recherche or statut != "tous" %}
+                <a
+                    class="fournisseurs-button fournisseurs-button-secondary"
+                    href="{% url 'credit:fournisseur_liste' %}"
+                >
+                    Réinitialiser
+                </a>
+            {% endif %}
+        </form>
+    </section>
+
+    <!-- Liste des fournisseurs -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-liste"
+    >
+        <header class="fournisseurs-panel-header">
+            <h2 id="titre-liste">
+                {% if recherche %}
+                    Résultats de recherche
+                {% elif statut == "actifs" %}
+                    Fournisseurs actifs
+                {% elif statut == "inactifs" %}
+                    Fournisseurs inactifs
+                {% else %}
+                    Liste des fournisseurs
+                {% endif %}
+            </h2>
+
+            <p class="fournisseurs-result-count">
+                {{ page_obj.paginator.count }}
+                fournisseur{{ page_obj.paginator.count|pluralize }}
+            </p>
+        </header>
+
+        <!-- Tableau avec défilement horizontal -->
+        <div class="fournisseurs-table-scroll">
+            <table class="fournisseurs-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Téléphone</th>
+                        <th scope="col">Adresse</th>
+                        <th scope="col" class="fournisseurs-amount">
+                            Total des dettes
+                        </th>
+                        <th scope="col" class="fournisseurs-amount">
+                            Total versé
+                        </th>
+                        <th scope="col" class="fournisseurs-amount">
+                            Reste à payer
+                        </th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for fournisseur in page_obj %}
+                        <tr>
+                            <td class="fournisseurs-name">
+                                <a
+                                    href="{% url 'credit:fournisseur_detail' fournisseur.pk %}"
+                                >
+                                    {{ fournisseur.nom }}
+                                </a>
+                            </td>
+
+                            <td class="fournisseurs-nowrap">
+                                {{ fournisseur.telephone }}
+                            </td>
+
+                            <td>
+                                {{ fournisseur.adresse|default:"Non renseignée" }}
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ fournisseur.total_dettes|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ fournisseur.total_verse|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="fournisseurs-amount">
+                                {{ fournisseur.reste_a_payer|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td>
+                                {% if fournisseur.actif %}
+                                    <span
+                                        class="fournisseurs-badge fournisseurs-badge-active"
+                                    >
+                                        Actif
+                                    </span>
+                                {% else %}
+                                    <span
+                                        class="fournisseurs-badge fournisseurs-badge-inactive"
+                                    >
+                                        Inactif
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    class="fournisseurs-detail-link"
+                                    href="{% url 'credit:fournisseur_detail' fournisseur.pk %}"
+                                    aria-label="Voir la fiche de {{ fournisseur.nom }}"
+                                >
+                                    Voir
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td
+                                colspan="8"
+                                class="fournisseurs-empty"
+                            >
+                                {% if recherche %}
+                                    Aucun fournisseur ne correspond
+                                    à votre recherche et au statut sélectionné.
+                                {% elif statut == "actifs" %}
+                                    Aucun fournisseur actif à afficher.
+                                {% elif statut == "inactifs" %}
+                                    Aucun fournisseur inactif à afficher.
+                                {% else %}
+                                    Aucun fournisseur enregistré.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="fournisseurs-note">
+            Si toutes les colonnes ne sont pas visibles,
+            faites défiler le tableau horizontalement
+            pour consulter les informations à droite.
+        </p>
+
+        <p class="fournisseurs-note">
+            Le total versé comprend uniquement les règlements validés.
+            Les règlements annulés ne sont pas inclus dans ce total.
+        </p>
+
+        <!-- Pagination : conservation de la recherche et du statut -->
+        {% if page_obj.has_other_pages %}
+            <nav
+                class="fournisseurs-pagination"
+                aria-label="Pagination des fournisseurs"
+            >
+                {% if page_obj.has_previous %}
+                    <a
+                        class="fournisseurs-button fournisseurs-button-secondary"
+                        href="?page={{ page_obj.previous_page_number }}&amp;statut={{ statut|urlencode }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                        rel="prev"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                <span class="fournisseurs-page-number">
+                    Page {{ page_obj.number }}
+                    sur {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="fournisseurs-button fournisseurs-button-secondary"
+                        href="?page={{ page_obj.next_page_number }}&amp;statut={{ statut|urlencode }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                        rel="next"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

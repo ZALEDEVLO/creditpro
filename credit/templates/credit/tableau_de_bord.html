@@ -1,0 +1,389 @@
+{% extends "credit/base.html" %}
+{% load static l10n %}
+
+{% block title %}Tableau de bord — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/tableau_de_bord.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Symboles utilisés uniquement sur cette page -->
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="0"
+        height="0"
+        aria-hidden="true"
+        focusable="false"
+        style="position: absolute;"
+    >
+        <defs>
+            <symbol id="dashboard-person" viewBox="0 0 24 24">
+                <circle cx="12" cy="7" r="4"></circle>
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2z"></path>
+            </symbol>
+
+            <symbol id="dashboard-wallet" viewBox="0 0 24 24">
+                <rect
+                    x="3"
+                    y="5"
+                    width="18"
+                    height="15"
+                    rx="2"
+                ></rect>
+                <path d="M3 9h18"></path>
+                <path d="M16 13h5v4h-5z"></path>
+            </symbol>
+
+            <symbol id="dashboard-download" viewBox="0 0 24 24">
+                <path d="M12 3v12"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <path d="M4 15v6h16v-6"></path>
+            </symbol>
+
+            <symbol id="dashboard-upload" viewBox="0 0 24 24">
+                <path d="M12 15V3"></path>
+                <path d="m7 8 5-5 5 5"></path>
+                <path d="M4 15v6h16v-6"></path>
+            </symbol>
+
+            <symbol id="dashboard-truck" viewBox="0 0 24 24">
+                <path d="M2 5h12v13H2z"></path>
+                <path d="M14 9h4l4 4v5h-8"></path>
+                <circle cx="6" cy="18" r="2"></circle>
+                <circle cx="18" cy="18" r="2"></circle>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- Titre et compteurs des fiches -->
+    <header class="page-heading">
+        <h1>Tableau de bord</h1>
+
+        <p>Vue d’ensemble des dettes et des paiements.</p>
+
+        <p class="dashboard-intro">
+            Bienvenue, {{ proprietaire.nom }}.
+        </p>
+
+        <div class="dashboard-counts">
+            <span class="dashboard-count">
+                Clients : {{ nombre_clients }}
+            </span>
+
+            <span class="dashboard-count">
+                Fournisseurs : {{ nombre_fournisseurs }}
+            </span>
+        </div>
+    </header>
+
+    <!-- Indicateurs financiers -->
+    <section class="stats-grid" aria-label="Indicateurs financiers">
+        <article class="stat-card">
+            <span class="stat-icon" aria-hidden="true">
+                <svg
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    focusable="false"
+                >
+                    <use href="#dashboard-person"></use>
+                </svg>
+            </span>
+
+            <h2>Reste à recevoir</h2>
+
+            <p class="stat-value">
+                <span>{{ reste_a_recevoir|floatformat:"0g" }}</span>
+                <span class="currency">FCFA</span>
+            </p>
+
+            <p class="stat-description">
+                Dettes clients moins encaissements validés.
+            </p>
+        </article>
+
+        <article class="stat-card orange">
+            <span class="stat-icon" aria-hidden="true">
+                <svg
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    focusable="false"
+                >
+                    <use href="#dashboard-person"></use>
+                </svg>
+            </span>
+
+            <h2>Reste à payer</h2>
+
+            <p class="stat-value">
+                <span>{{ reste_a_payer|floatformat:"0g" }}</span>
+                <span class="currency">FCFA</span>
+            </p>
+
+            <p class="stat-description">
+                Dettes fournisseurs moins règlements validés.
+            </p>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon" aria-hidden="true">
+                <svg
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    focusable="false"
+                >
+                    <use href="#dashboard-wallet"></use>
+                </svg>
+            </span>
+
+            <h2>Encaissements du mois</h2>
+
+            <p class="stat-value">
+                <span>{{ encaissements_du_mois|floatformat:"0g" }}</span>
+                <span class="currency">FCFA</span>
+            </p>
+
+            <p class="stat-description">
+                {{ mois_reference|date:"F Y" }} — mouvements validés.
+            </p>
+        </article>
+
+        <article class="stat-card orange">
+            <span class="stat-icon" aria-hidden="true">
+                <svg
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    focusable="false"
+                >
+                    <use href="#dashboard-wallet"></use>
+                </svg>
+            </span>
+
+            <h2>Règlements du mois</h2>
+
+            <p class="stat-value">
+                <span>{{ reglements_du_mois|floatformat:"0g" }}</span>
+                <span class="currency">FCFA</span>
+            </p>
+
+            <p class="stat-description">
+                {{ mois_reference|date:"F Y" }} — mouvements validés.
+            </p>
+        </article>
+    </section>
+
+    <!-- Actions rapides -->
+    <section class="actions-grid" aria-label="Actions rapides">
+        <!-- Encaissement client disponible -->
+        <a
+            class="action-button"
+            href="{% url 'credit:paiement_creer' %}"
+            style="text-decoration: none;"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <use href="#dashboard-download"></use>
+            </svg>
+
+            <span>
+                <span class="action-label">
+                    Encaisser un paiement
+                </span>
+
+                <span class="action-status">
+                    Enregistrer un encaissement client
+                </span>
+            </span>
+        </a>
+
+        <!-- Règlement fournisseur disponible -->
+        <a
+            class="action-button orange"
+            href="{% url 'credit:reglement_fournisseur_creer' %}"
+            style="text-decoration: none;"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <use href="#dashboard-upload"></use>
+            </svg>
+
+            <span>
+                <span class="action-label">
+                    Régler un fournisseur
+                </span>
+
+                <span class="action-status">
+                    Enregistrer un règlement fournisseur
+                </span>
+            </span>
+        </a>
+    </section>
+
+    <!-- Derniers mouvements validés -->
+    <div class="recent-grid">
+        <section class="panel" aria-labelledby="titre-encaissements">
+            <header class="panel-header">
+                <div class="panel-title">
+                    <span class="panel-icon" aria-hidden="true">
+                        <svg
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            focusable="false"
+                        >
+                            <use href="#dashboard-person"></use>
+                        </svg>
+                    </span>
+
+                    <h2 id="titre-encaissements">
+                        Derniers encaissements clients
+                    </h2>
+                </div>
+            </header>
+
+            <div class="table-scroll">
+                <table class="movements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Client</th>
+                            <th scope="col">Montant</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for paiement in derniers_encaissements %}
+                            <tr>
+                                <td class="movement-date">
+                                    {{ paiement.date_paiement|date:"d/m/Y" }}
+                                </td>
+
+                                <td class="movement-name">
+                                    <a
+                                        href="{% url 'credit:client_detail' paiement.dette.client.pk %}"
+                                    >
+                                        {{ paiement.dette.client.nom }}
+                                    </a>
+                                </td>
+
+                                <td class="amount">
+                                    {{ paiement.montant|floatformat:"0g" }}
+                                    FCFA
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="empty-state">
+                                    Aucun encaissement validé pour le moment.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="panel-note">
+                Jusqu’à cinq mouvements validés, toutes périodes confondues.
+            </p>
+        </section>
+
+        <section class="panel" aria-labelledby="titre-reglements">
+            <header class="panel-header">
+                <div class="panel-title">
+                    <span class="panel-icon orange" aria-hidden="true">
+                        <svg
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            focusable="false"
+                        >
+                            <use href="#dashboard-truck"></use>
+                        </svg>
+                    </span>
+
+                    <h2 id="titre-reglements">
+                        Derniers règlements fournisseurs
+                    </h2>
+                </div>
+            </header>
+
+            <div class="table-scroll">
+                <table class="movements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Fournisseur</th>
+                            <th scope="col">Montant</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for reglement in derniers_reglements %}
+                            <tr>
+                                <td class="movement-date">
+                                    {{ reglement.date_paiement|date:"d/m/Y" }}
+                                </td>
+
+                                <td class="movement-name">
+                                    {{ reglement.dette.fournisseur.nom }}
+                                </td>
+
+                                <td class="amount orange">
+                                    {{ reglement.montant|floatformat:"0g" }}
+                                    FCFA
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="empty-state">
+                                    Aucun règlement validé pour le moment.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="panel-note">
+                Jusqu’à cinq mouvements validés, toutes périodes confondues.
+            </p>
+        </section>
+    </div>
+</div>
+{% endblock %}

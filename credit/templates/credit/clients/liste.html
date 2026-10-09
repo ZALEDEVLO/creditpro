@@ -1,0 +1,233 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Mes clients — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/clients.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="clients-page">
+    <header class="page-heading">
+        <h1>Mes clients</h1>
+
+        <p>
+            Consultez et gérez les fiches clients de votre espace.
+        </p>
+    </header>
+
+    <div class="clients-toolbar">
+        <a
+            class="clients-button"
+            href="{% url 'credit:client_creer' %}"
+        >
+            Ajouter un client
+        </a>
+    </div>
+
+    <!-- Recherche et suggestions de noms -->
+    <section
+        class="clients-panel"
+        aria-labelledby="titre-recherche-clients"
+    >
+        <h2 id="titre-recherche-clients">
+            Rechercher un client
+        </h2>
+
+        <form
+            class="clients-search"
+            method="get"
+            action="{% url 'credit:client_liste' %}"
+        >
+            <div class="clients-field clients-search-query">
+                <label for="recherche">
+                    Nom ou téléphone
+                </label>
+
+                <input
+                    id="recherche"
+                    class="form-control"
+                    type="search"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Saisissez un nom ou un téléphone"
+                    autocomplete="off"
+                    list="suggestions-clients"
+                    data-suggestions-url="{% url 'credit:client_suggestions' %}"
+                >
+
+                <datalist id="suggestions-clients"></datalist>
+            </div>
+
+            <div class="clients-field clients-search-status">
+                <label for="statut">
+                    Statut
+                </label>
+
+                <select
+                    id="statut"
+                    class="form-control"
+                    name="statut"
+                >
+                    <option
+                        value="tous"
+                        {% if statut == "tous" %}selected{% endif %}
+                    >
+                        Tous
+                    </option>
+
+                    <option
+                        value="actifs"
+                        {% if statut == "actifs" %}selected{% endif %}
+                    >
+                        Actifs
+                    </option>
+
+                    <option
+                        value="inactifs"
+                        {% if statut == "inactifs" %}selected{% endif %}
+                    >
+                        Inactifs
+                    </option>
+                </select>
+            </div>
+
+            <button class="clients-button" type="submit">
+                Rechercher
+            </button>
+
+            <a
+                class="clients-button clients-button-secondary"
+                href="{% url 'credit:client_liste' %}"
+            >
+                Réinitialiser
+            </a>
+        </form>
+    </section>
+
+    <!-- Liste des clients -->
+    <section
+        class="clients-panel"
+        aria-labelledby="titre-liste-clients"
+    >
+        <header class="clients-panel-header">
+            <h2 id="titre-liste-clients">
+                {% if recherche or statut != "tous" %}
+                    Résultats de recherche
+                {% else %}
+                    Tous les clients
+                {% endif %}
+            </h2>
+
+            <p class="clients-result-count">
+                {{ page_obj.paginator.count }}
+                résultat{{ page_obj.paginator.count|pluralize }}
+            </p>
+        </header>
+
+        <div class="clients-table-scroll">
+            <table class="clients-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Téléphone</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Fiche</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for client_metier in page_obj %}
+                        <tr>
+                            <td class="clients-name">
+                                <a href="{% url 'credit:client_detail' client_metier.pk %}">
+                                    {{ client_metier.nom }}
+                                </a>
+                            </td>
+
+                            <td>
+                                {{ client_metier.telephone }}
+                            </td>
+
+                            <td>
+                                {% if client_metier.actif %}
+                                    <span class="clients-badge clients-badge-active">
+                                        Actif
+                                    </span>
+                                {% else %}
+                                    <span class="clients-badge clients-badge-inactive">
+                                        Inactif
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    class="clients-detail-link"
+                                    href="{% url 'credit:client_detail' client_metier.pk %}"
+                                    aria-label="Consulter la fiche de {{ client_metier.nom }}"
+                                >
+                                    Consulter
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="clients-empty">
+                                {% if recherche or statut != "tous" %}
+                                    Aucun client ne correspond à ces critères.
+                                {% else %}
+                                    Aucun client enregistré.
+                                    Ajoutez votre premier client.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination avec conservation des filtres -->
+        {% if page_obj.has_other_pages %}
+            <nav
+                class="clients-pagination"
+                aria-label="Pagination des clients"
+            >
+                {% if page_obj.has_previous %}
+                    <a
+                        class="clients-button clients-button-secondary"
+                        href="?q={{ recherche|urlencode }}&amp;statut={{ statut }}&amp;page={{ page_obj.previous_page_number }}"
+                    >
+                        Précédent
+                    </a>
+                {% endif %}
+
+                <span class="clients-page-number">
+                    Page {{ page_obj.number }}
+                    sur {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="clients-button clients-button-secondary"
+                        href="?q={{ recherche|urlencode }}&amp;statut={{ statut }}&amp;page={{ page_obj.next_page_number }}"
+                    >
+                        Suivant
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script
+        src="{% static 'credit/js/clients_recherche.js' %}"
+        defer
+    ></script>
+{% endblock %}

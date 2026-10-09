@@ -1,0 +1,223 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ titre }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/paiements.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="paiements-page">
+    <header class="page-heading">
+        <h1>{{ titre }}</h1>
+
+        <p>
+            Enregistrez un paiement reçu pour une dette client
+            de votre espace.
+        </p>
+    </header>
+
+    <div class="paiements-toolbar">
+        <a
+            class="paiements-button paiements-button-secondary"
+            href="{% url 'credit:paiement_liste' %}"
+        >
+            Retour aux encaissements
+        </a>
+
+        <a
+            class="paiements-button paiements-button-secondary"
+            href="{% url 'credit:dette_liste' %}"
+        >
+            Voir les dettes clients
+        </a>
+    </div>
+
+    <section
+        class="paiements-panel paiements-form-panel"
+        aria-labelledby="titre-formulaire-encaissement"
+    >
+        <h2 id="titre-formulaire-encaissement">
+            Informations de l’encaissement
+        </h2>
+
+        {% if form.errors %}
+            <div class="paiements-form-errors" role="alert">
+                <p>
+                    L’encaissement n’a pas été enregistré.
+                    Corrigez les erreurs indiquées.
+                </p>
+
+                {{ form.non_field_errors }}
+
+                {% for hidden in form.hidden_fields %}
+                    {{ hidden.errors }}
+                {% endfor %}
+
+                {% if not form.fields.dette.queryset.exists %}
+                    {% for field in form.visible_fields %}
+                        {% if field.errors %}
+                            <div>
+                                <p>{{ field.label }} :</p>
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if not form.fields.dette.queryset.exists %}
+            <div class="paiements-notice" role="status">
+                <p>
+                    Aucune dette client n’est actuellement disponible
+                    dans votre espace. Ajoutez une dette avant
+                    d’enregistrer un encaissement.
+                </p>
+
+                <a
+                    class="paiements-button"
+                    href="{% url 'credit:dette_creer' %}"
+                >
+                    Ajouter une dette
+                </a>
+            </div>
+        {% else %}
+            <p class="paiements-note">
+                Les champs marqués d’un astérisque (*) sont obligatoires.
+            </p>
+
+            <form
+                class="paiements-form"
+                method="post"
+                action="{% url 'credit:paiement_creer' %}"
+            >
+                {% csrf_token %}
+
+                {% for hidden in form.hidden_fields %}
+                    {{ hidden }}
+                {% endfor %}
+
+                <div class="paiements-field">
+                    <label for="{{ form.dette.id_for_label }}">
+                        {{ form.dette.label }}
+                        {% if form.dette.field.required %} *{% endif %}
+                    </label>
+
+                    {{ form.dette }}
+                    {{ form.dette.errors }}
+
+                    <p class="paiements-field-help">
+                        Sélectionnez la dette à laquelle rattacher
+                        ce paiement. Une dette soldée ne peut pas
+                        recevoir de nouvel encaissement.
+                        Les dettes des clients inactifs restent payables
+                        lorsqu’un solde reste à encaisser.
+                    </p>
+                </div>
+
+                <div class="paiements-form-grid">
+                    <div class="paiements-field">
+                        <label for="{{ form.date_paiement.id_for_label }}">
+                            {{ form.date_paiement.label }}
+                            {% if form.date_paiement.field.required %} *{% endif %}
+                        </label>
+
+                        {{ form.date_paiement }}
+                        {{ form.date_paiement.errors }}
+
+                        <p class="paiements-field-help">
+                            Date à laquelle le paiement a été reçu.
+                        </p>
+                    </div>
+
+                    <div class="paiements-field">
+                        <label for="{{ form.montant.id_for_label }}">
+                            {{ form.montant.label }}
+                            {% if form.montant.field.required %} *{% endif %}
+                        </label>
+
+                        {{ form.montant }}
+                        {{ form.montant.errors }}
+
+                        <p class="paiements-field-help">
+                            Montant en FCFA, sans décimales,
+                            au minimum 1 FCFA et sans dépasser
+                            le solde restant de la dette.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="paiements-form-grid">
+                    <div class="paiements-field">
+                        <label for="{{ form.mode_paiement.id_for_label }}">
+                            {{ form.mode_paiement.label }}
+                            {% if form.mode_paiement.field.required %} *{% endif %}
+                        </label>
+
+                        {{ form.mode_paiement }}
+                        {{ form.mode_paiement.errors }}
+                    </div>
+
+                    <div class="paiements-field">
+                        <label for="{{ form.reference.id_for_label }}">
+                            {{ form.reference.label }}
+                            {% if form.reference.field.required %} *{% endif %}
+                        </label>
+
+                        {{ form.reference }}
+                        {{ form.reference.errors }}
+
+                        <p class="paiements-field-help">
+                            Référence de transaction, de virement
+                            ou de chèque, si disponible.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="paiements-field">
+                    <label for="{{ form.note_interne.id_for_label }}">
+                        {{ form.note_interne.label }}
+                        {% if form.note_interne.field.required %} *{% endif %}
+                    </label>
+
+                    {{ form.note_interne }}
+                    {{ form.note_interne.errors }}
+
+                    <p class="paiements-field-help">
+                        Informations internes facultatives.
+                    </p>
+                </div>
+
+                <div class="paiements-notice">
+                    <p>
+                        L’enregistrement créera un encaissement validé.
+                        Son montant sera inclus dans le total reçu
+                        et déduit du solde de la dette.
+                    </p>
+                </div>
+
+                <div class="paiements-form-actions">
+                    <button
+                        class="paiements-button"
+                        type="submit"
+                    >
+                        Enregistrer l’encaissement
+                    </button>
+
+                    <a
+                        class="paiements-button paiements-button-secondary"
+                        href="{% url 'credit:paiement_liste' %}"
+                    >
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,561 @@
+/* ==================================================
+   CLIENTS — STRUCTURE
+   Les variables communes sont définies dans commun.css.
+   ================================================== */
+.clients-page {
+    min-width: 0;
+}
+
+.clients-page .page-heading {
+    margin-bottom: 28px;
+}
+
+.clients-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+
+/* ==================================================
+   BOUTONS ET LIENS
+   ================================================== */
+.clients-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 18px;
+    color: var(--white);
+    background: var(--teal-dark);
+    border: 1px solid var(--teal-dark);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.clients-button:not(:disabled):hover {
+    filter: brightness(0.92);
+}
+
+.clients-button-secondary {
+    color: var(--text);
+    background: var(--white);
+    border-color: var(--border);
+}
+
+.clients-button-secondary:hover {
+    background: #f5f8fc;
+}
+
+.clients-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.clients-detail-link {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   PANNEAUX
+   ================================================== */
+.clients-panel {
+    min-width: 0;
+    padding: 24px;
+    margin-bottom: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 5px 20px rgb(9 40 82 / 3%);
+}
+
+.clients-panel > h2,
+.clients-panel-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.clients-panel > h2 {
+    margin-bottom: 20px;
+}
+
+.clients-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.clients-result-count {
+    margin: 0;
+    padding: 5px 12px;
+    color: var(--muted);
+    background: #f5f8fc;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.clients-note {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   RECHERCHE ET FILTRES
+   ================================================== */
+.clients-search {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.clients-search .clients-field {
+    margin: 0;
+}
+
+.clients-search-query {
+    flex: 1 1 280px;
+}
+
+.clients-search-status {
+    flex: 0 1 160px;
+}
+
+
+/* ==================================================
+   FORMULAIRE ET CHAMPS
+   ================================================== */
+.clients-form-panel {
+    max-width: 900px;
+}
+
+.clients-form {
+    margin-top: 24px;
+}
+
+.clients-field {
+    min-width: 0;
+    margin-bottom: 22px;
+}
+
+.clients-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Champs de recherche et champs générés par ClientForm. */
+.clients-page .form-control,
+.clients-field input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.clients-field select,
+.clients-field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 12px;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid #bcc9d9;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.clients-field input::placeholder,
+.clients-field textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.clients-field textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.clients-field input[type="checkbox"],
+.clients-field input[type="radio"] {
+    width: auto;
+    margin: 0 8px 0 0;
+    accent-color: var(--teal-dark);
+}
+
+.clients-field input[aria-invalid="true"],
+.clients-field select[aria-invalid="true"],
+.clients-field textarea[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.clients-field-help {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.clients-field-help p {
+    margin: 0;
+}
+
+.clients-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+
+/* ==================================================
+   ERREURS ET INFORMATIONS
+   ================================================== */
+.clients-form-errors {
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    color: #b42318;
+    background: #fff2f0;
+    border: 1px solid #f4c4be;
+    border-radius: 10px;
+}
+
+.clients-form-errors p {
+    margin: 0;
+}
+
+.clients-page .errorlist {
+    padding-left: 20px;
+    margin: 8px 0 0;
+    color: #b42318;
+    font-size: 13px;
+}
+
+.clients-notice {
+    padding: 16px;
+    margin: 20px 0;
+    color: var(--text);
+    background: #fff8e8;
+    border: 1px solid #f0d89c;
+    border-radius: 10px;
+}
+
+.clients-notice p {
+    margin: 0;
+}
+
+
+/* ==================================================
+   TABLEAU DES CLIENTS
+   ================================================== */
+.clients-table-scroll {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.clients-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.clients-table th,
+.clients-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.clients-table th {
+    color: var(--muted);
+    background: #f5f8fc;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.clients-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.clients-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.clients-table td {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.clients-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.clients-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.clients-name {
+    font-weight: 600;
+}
+
+.clients-table .clients-empty {
+    padding: 34px 16px;
+    color: var(--muted);
+    text-align: center;
+}
+
+
+/* ==================================================
+   BADGES DE STATUT
+   ================================================== */
+.clients-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.clients-badge-active {
+    color: #166534;
+    background: #e8f7ee;
+}
+
+.clients-badge-inactive {
+    color: var(--muted);
+    background: #edf1f6;
+}
+
+
+/* ==================================================
+   PAGINATION
+   ================================================== */
+.clients-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.clients-page-number {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ==================================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ================================================== */
+@media (max-width: 680px) {
+    .clients-panel {
+        padding: 18px;
+    }
+
+    .clients-panel > h2,
+    .clients-panel-header h2 {
+        font-size: 18px;
+    }
+
+    .clients-toolbar,
+    .clients-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .clients-toolbar .clients-button,
+    .clients-form-actions .clients-button {
+        width: 100%;
+    }
+
+    .clients-search {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .clients-search-query,
+    .clients-search-status {
+        flex: initial;
+        width: 100%;
+    }
+
+    .clients-search .clients-button {
+        width: 100%;
+    }
+
+    .clients-table th,
+    .clients-table td {
+        padding: 12px 10px;
+    }
+}
+
+/* ==================================================
+   FICHE CLIENT — ACTION DE DÉSACTIVATION
+   ================================================== */
+.clients-button-danger {
+    color: #b42318;
+    background: #fff2f0;
+    border-color: #f4c4be;
+}
+
+.clients-button-danger:hover {
+    background: #ffe5e0;
+}
+
+
+/* ==================================================
+   FICHE CLIENT — COORDONNÉES
+   ================================================== */
+.clients-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+    margin: 0;
+}
+
+.clients-info-grid > div {
+    min-width: 0;
+}
+
+.clients-info-grid dt {
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.clients-info-grid dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.clients-description {
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.clients-description h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.clients-description p {
+    margin: 0 0 12px;
+}
+
+.clients-description p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==================================================
+   FICHE CLIENT — SITUATION FINANCIÈRE
+   ================================================== */
+.clients-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.clients-summary-card {
+    min-width: 0;
+    padding: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 5px 20px rgb(9 40 82 / 3%);
+}
+
+.clients-summary-card h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.clients-summary-value {
+    margin: 0;
+    color: var(--teal-dark);
+    font-size: clamp(24px, 2.3vw, 34px);
+    font-weight: 750;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.clients-summary-value span {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   FICHE CLIENT — MONTANTS ET ÉTATS DES DETTES
+   ================================================== */
+.clients-nowrap {
+    white-space: nowrap;
+}
+
+.clients-table .clients-amount {
+    color: var(--teal-dark);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.clients-badge-open {
+    color: var(--orange-dark);
+    background: #fff0e3;
+}
+
+.clients-badge-alert {
+    color: #b42318;
+    background: #fff2f0;
+}
+
+
+/* ==================================================
+   FICHE CLIENT — PETITS ÉCRANS
+   ================================================== */
+@media (max-width: 1000px) {
+    .clients-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .clients-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .clients-summary-card {
+        padding: 18px;
+    }
+
+    .clients-summary-value {
+        font-size: 30px;
+    }
+}

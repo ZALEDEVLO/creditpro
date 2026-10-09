@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vérification email — CréditPro</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/authentification.css' %}"
+    >
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section
+            class="auth-card"
+            aria-labelledby="titre-verification"
+        >
+            <!-- Marque -->
+            <div class="auth-brand">
+                <span class="auth-brand-mark" aria-hidden="true">CP</span>
+
+                <div>
+                    <h1>CréditPro</h1>
+                    <p class="auth-brand-caption">Espace propriétaire</p>
+                </div>
+            </div>
+
+            <!-- Texte adapté à l'inscription ou à la connexion -->
+            <header class="auth-header">
+                <h2 id="titre-verification">
+                    Vérification par email
+                </h2>
+
+                {% if usage == "inscription" %}
+                    <p>
+                        Validez votre adresse email pour terminer
+                        votre inscription et accéder à votre espace.
+                    </p>
+                {% else %}
+                    <p>
+                        Validez le code pour terminer votre connexion.
+                    </p>
+                {% endif %}
+            </header>
+
+            {% if erreur_envoi %}
+                <div
+                    class="auth-alert auth-alert--spaced"
+                    role="alert"
+                >
+                    <p>{{ erreur_envoi }}</p>
+                </div>
+            {% endif %}
+
+            {% if code_envoye %}
+                <div class="auth-info">
+                    <p>
+                        Adresse destinataire :
+                        <span class="auth-email">{{ email }}</span>.
+                        Saisissez le code à six chiffres reçu par email.
+                    </p>
+
+                    <p>
+                        Le code est valable cinq minutes.
+                        Un nouveau code remplace le précédent.
+                    </p>
+                </div>
+
+                <!-- Validation du code -->
+                <form
+                    class="auth-form"
+                    method="post"
+                    action="{% url 'credit:verification_email' %}"
+                >
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="auth-alert" role="alert">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="auth-field auth-field--code{% if form.code.errors %} auth-field--invalid{% endif %}">
+                        {{ form.code.label_tag }}
+                        {{ form.code }}
+
+                        {% if form.code.errors %}
+                            <div class="auth-errors" role="alert">
+                                {{ form.code.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button class="auth-button" type="submit">
+                        Valider et accéder à mon espace
+                    </button>
+                </form>
+            {% else %}
+                <div class="auth-info">
+                    <p>
+                        Aucun code n'est actuellement disponible pour
+                        cette demande. Vous pouvez demander un nouvel envoi
+                        à l'adresse
+                        <span class="auth-email">{{ email }}</span>.
+                    </p>
+                </div>
+            {% endif %}
+
+            <hr class="auth-separator">
+
+            <!-- Renvoi du code : formulaire POST distinct -->
+            <div class="auth-resend">
+                <p>
+                    Si vous ne trouvez pas le message,
+                    vérifiez aussi votre dossier de courriers indésirables.
+                </p>
+
+                <p>
+                    Attendez au moins 60 secondes après la dernière demande
+                    avant de demander un nouveau code.
+                </p>
+
+                <form
+                    method="post"
+                    action="{% url 'credit:renvoyer_code_email' %}"
+                >
+                    {% csrf_token %}
+
+                    <button
+                        class="auth-button auth-button--secondary"
+                        type="submit"
+                    >
+                        Demander un nouveau code
+                    </button>
+                </form>
+            </div>
+
+            <p class="auth-footer">
+                <a href="{% url 'credit:connexion' %}">
+                    Revenir à la connexion
+                </a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

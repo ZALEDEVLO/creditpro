@@ -1,0 +1,356 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ client_metier.nom }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/clients.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="clients-page">
+    <header class="page-heading">
+        <h1>{{ client_metier.nom }}</h1>
+        <p>
+            Coordonnées, situation financière et historique du client.
+        </p>
+    </header>
+
+    <div class="clients-toolbar">
+        <a
+            class="clients-button clients-button-secondary"
+            href="{% url 'credit:client_liste' %}"
+        >
+            Retour aux clients
+        </a>
+
+        <a
+            class="clients-button clients-button-secondary"
+            href="{% url 'credit:client_modifier' client_metier.pk %}"
+        >
+            Modifier les coordonnées
+        </a>
+
+        {% if client_metier.actif %}
+            <a
+                class="clients-button"
+                href="{% url 'credit:dette_creer' %}?client={{ client_metier.pk }}"
+            >
+                Ajouter une dette
+            </a>
+
+            <a
+                class="clients-button clients-button-danger"
+                href="{% url 'credit:client_desactiver' client_metier.pk %}"
+            >
+                Désactiver la fiche
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Coordonnées du client -->
+    <section
+        class="clients-panel"
+        aria-labelledby="titre-coordonnees"
+    >
+        <header class="clients-panel-header">
+            <h2 id="titre-coordonnees">Coordonnées du client</h2>
+
+            {% if client_metier.actif %}
+                <span class="clients-badge clients-badge-active">
+                    Actif
+                </span>
+            {% else %}
+                <span class="clients-badge clients-badge-inactive">
+                    Inactif
+                </span>
+            {% endif %}
+        </header>
+
+        <dl class="clients-info-grid">
+            <div>
+                <dt>Nom</dt>
+                <dd>{{ client_metier.nom }}</dd>
+            </div>
+
+            <div>
+                <dt>Téléphone</dt>
+                <dd>{{ client_metier.telephone }}</dd>
+            </div>
+
+            <div>
+                <dt>Adresse</dt>
+                <dd>
+                    {{ client_metier.adresse|default:"Non renseignée" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Fiche créée le</dt>
+                <dd>
+                    {{ client_metier.cree_le|date:"d/m/Y" }}
+                </dd>
+            </div>
+        </dl>
+
+        {% if not client_metier.actif %}
+            <div class="clients-notice" role="status">
+                <p>
+                    Cette fiche est inactive. Les dettes et
+                    l’historique restent consultables.
+                    Vous ne pouvez pas lui ajouter une nouvelle dette.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if client_metier.note_interne %}
+            <div class="clients-description">
+                <h3>Note interne</h3>
+                {{ client_metier.note_interne|linebreaks }}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Situation financière -->
+    <section
+        class="clients-summary-grid"
+        aria-label="Situation financière du client"
+    >
+        <article class="clients-summary-card">
+            <h2>Total des dettes</h2>
+
+            <p class="clients-summary-value">
+                {{ client_metier.total_dettes|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="clients-note">
+                Somme des montants initiaux.
+            </p>
+        </article>
+
+        <article class="clients-summary-card">
+            <h2>Total reçu</h2>
+
+            <p class="clients-summary-value">
+                {{ client_metier.total_recu|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="clients-note">
+                Encaissements validés uniquement.
+            </p>
+        </article>
+
+        <article class="clients-summary-card">
+            <h2>Reste à recevoir</h2>
+
+            <p class="clients-summary-value">
+                {{ client_metier.reste_a_recevoir|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="clients-note">
+                Total des dettes moins total reçu.
+            </p>
+        </article>
+    </section>
+
+    <!-- Dettes du client -->
+    <section
+        class="clients-panel"
+        aria-labelledby="titre-dettes-client"
+    >
+        <header class="clients-panel-header">
+            <h2 id="titre-dettes-client">Dettes du client</h2>
+
+            {% if client_metier.actif %}
+                <a
+                    class="clients-button"
+                    href="{% url 'credit:dette_creer' %}?client={{ client_metier.pk }}"
+                >
+                    Ajouter une dette
+                </a>
+            {% endif %}
+        </header>
+
+        <div class="clients-table-scroll">
+            <table class="clients-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Montant initial</th>
+                        <th scope="col">Reçu</th>
+                        <th scope="col">Solde</th>
+                        <th scope="col">État</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for dette in dettes %}
+                        <tr>
+                            <td class="clients-nowrap">
+                                <a href="{% url 'credit:dette_detail' dette.pk %}">
+                                    {{ dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="clients-nowrap">
+                                {{ dette.date|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="clients-amount">
+                                {{ dette.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="clients-amount">
+                                {{ dette.total_paye|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td class="clients-amount">
+                                {{ dette.solde|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td>
+                                {% if dette.est_soldee %}
+                                    <span class="clients-badge clients-badge-active">
+                                        Soldée
+                                    </span>
+                                {% elif dette.solde < 0 %}
+                                    <span class="clients-badge clients-badge-alert">
+                                        Trop-perçu
+                                    </span>
+                                {% else %}
+                                    <span class="clients-badge clients-badge-open">
+                                        À recevoir
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    class="clients-detail-link"
+                                    href="{% url 'credit:dette_detail' dette.pk %}"
+                                    aria-label="Voir la dette {{ dette.numero }}"
+                                >
+                                    Voir
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="clients-empty">
+                                Aucune dette enregistrée pour ce client.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Historique des encaissements -->
+    <section
+        class="clients-panel"
+        aria-labelledby="titre-encaissements-client"
+    >
+        <header class="clients-panel-header">
+            <h2 id="titre-encaissements-client">
+                Historique des encaissements
+            </h2>
+        </header>
+
+        <div class="clients-table-scroll">
+            <table class="clients-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Dette</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Montant</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Annulation</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for mouvement in mouvements %}
+                        <tr>
+                            <td class="clients-nowrap">
+                                {{ mouvement.numero }}
+                            </td>
+
+                            <td class="clients-nowrap">
+                                <a href="{% url 'credit:dette_detail' mouvement.dette.pk %}">
+                                    {{ mouvement.dette.numero }}
+                                </a>
+                            </td>
+
+                            <td class="clients-nowrap">
+                                {{ mouvement.date_paiement|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="clients-amount">
+                                {{ mouvement.montant|floatformat:"0g" }} FCFA
+                            </td>
+
+                            <td>
+                                {{ mouvement.get_mode_paiement_display }}
+                            </td>
+
+                            <td>
+                                {% if mouvement.statut == "valide" %}
+                                    <span class="clients-badge clients-badge-active">
+                                        Validé
+                                    </span>
+                                {% else %}
+                                    <span class="clients-badge clients-badge-alert">
+                                        Annulé
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if mouvement.statut == "annule" %}
+                                    {% if mouvement.annule_le %}
+                                        <span class="clients-nowrap">
+                                            {{ mouvement.annule_le|date:"d/m/Y H:i" }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if mouvement.motif_annulation %}
+                                        <div>
+                                            {{ mouvement.motif_annulation|linebreaksbr }}
+                                        </div>
+                                    {% elif not mouvement.annule_le %}
+                                        —
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="clients-empty">
+                                Aucun encaissement enregistré pour ce client.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="clients-note">
+            Les encaissements annulés restent visibles dans
+            l’historique, mais ne sont pas inclus dans le total reçu.
+        </p>
+    </section>
+</div>
+{% endblock %}

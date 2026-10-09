@@ -1,0 +1,581 @@
+/* ==================================================
+   DETTES CLIENTS ET FOURNISSEURS — STRUCTURE
+
+   Les variables sont définies dans commun.css.
+   Les règles communes aux tableaux fournisseurs
+   ciblent uniquement la classe fournisseurs-section.
+   ================================================== */
+.dettes-page {
+    min-width: 0;
+}
+
+.dettes-page .page-heading {
+    margin-bottom: 28px;
+}
+
+.dettes-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+
+/* ==================================================
+   BOUTONS ET LIENS
+   ================================================== */
+.dettes-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 18px;
+    color: var(--white);
+    background: var(--teal-dark);
+    border: 1px solid var(--teal-dark);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.dettes-button:not(:disabled):hover {
+    filter: brightness(0.92);
+}
+
+.dettes-button-secondary {
+    color: var(--text);
+    background: var(--white);
+    border-color: var(--border);
+}
+
+.dettes-button-secondary:hover {
+    background: #f5f8fc;
+}
+
+.dettes-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.dettes-detail-link {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   PANNEAUX
+   ================================================== */
+.dettes-panel {
+    min-width: 0;
+    padding: 24px;
+    margin-bottom: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 5px 20px rgb(9 40 82 / 3%);
+}
+
+.dettes-panel > h2,
+.dettes-panel-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.dettes-panel > h2 {
+    margin-bottom: 20px;
+}
+
+.dettes-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.dettes-result-count {
+    margin: 0;
+    padding: 5px 12px;
+    color: var(--muted);
+    background: #f5f8fc;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.dettes-note {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   RECHERCHE
+   ================================================== */
+.dettes-search {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dettes-search .dettes-field {
+    flex: 1 1 320px;
+    margin: 0;
+}
+
+
+/* ==================================================
+   FORMULAIRE
+   ================================================== */
+.dettes-form-panel {
+    max-width: 900px;
+}
+
+.dettes-form {
+    margin-top: 24px;
+}
+
+.dettes-field {
+    min-width: 0;
+    margin-bottom: 22px;
+}
+
+.dettes-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dettes-page .form-control {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 12px;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid #bcc9d9;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.dettes-page .form-control::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.dettes-page textarea.form-control {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.dettes-page .form-control[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.dettes-field-help {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.dettes-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.dettes-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.dettes-form-errors {
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    color: #b42318;
+    background: #fff2f0;
+    border: 1px solid #f4c4be;
+    border-radius: 10px;
+}
+
+.dettes-form-errors p {
+    margin: 0;
+}
+
+.dettes-page .errorlist {
+    padding-left: 20px;
+    margin: 8px 0 0;
+    color: #b42318;
+    font-size: 13px;
+}
+
+.dettes-notice {
+    padding: 16px;
+    margin: 20px 0;
+    color: var(--text);
+    background: #fff8e8;
+    border: 1px solid #f0d89c;
+    border-radius: 10px;
+}
+
+.dettes-notice p {
+    margin: 0;
+}
+
+.dettes-notice .dettes-button {
+    margin-top: 12px;
+}
+
+
+/* ==================================================
+   TABLEAUX — PRÉSENTATION GÉNÉRALE
+
+   Sur les pages fournisseurs-section, commun.css
+   gère le défilement horizontal, les valeurs sans
+   coupure et l'alignement des colonnes.
+   ================================================== */
+.dettes-table-scroll {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.dettes-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dettes-table th,
+.dettes-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.dettes-table th {
+    color: var(--muted);
+    background: #f5f8fc;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dettes-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.dettes-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.dettes-table td {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.dettes-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.dettes-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.dettes-nowrap {
+    white-space: nowrap;
+}
+
+/* Style existant des montants. */
+.dettes-table .dettes-amount {
+    color: var(--teal-dark);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Les en-têtes fournisseurs gardent le style des titres.
+   L'alignement à droite reste défini dans commun.css. */
+.fournisseurs-section .dettes-table th.dettes-amount {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.dettes-client-status {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.dettes-table .dettes-empty {
+    padding: 34px 16px;
+    color: var(--muted);
+    text-align: center;
+}
+
+
+/* ==================================================
+   BADGES
+   ================================================== */
+.dettes-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.dettes-badge-paid {
+    color: #166534;
+    background: #e8f7ee;
+}
+
+.dettes-badge-open {
+    color: var(--orange-dark);
+    background: #fff0e3;
+}
+
+.dettes-badge-alert {
+    color: #b42318;
+    background: #fff2f0;
+}
+
+
+/* ==================================================
+   PAGINATION DES LIGNES
+   ================================================== */
+.dettes-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.dettes-page-number {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ==================================================
+   DÉTAIL — SITUATION FINANCIÈRE
+   ================================================== */
+.dettes-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.dettes-summary-card {
+    min-width: 0;
+    padding: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 5px 20px rgb(9 40 82 / 3%);
+}
+
+.dettes-summary-card h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.dettes-summary-value {
+    margin: 0;
+    color: var(--teal-dark);
+    font-size: clamp(24px, 2.3vw, 34px);
+    font-weight: 750;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.dettes-summary-value span {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.dettes-summary-card .dettes-badge {
+    margin-top: 14px;
+}
+
+
+/* ==================================================
+   DÉTAIL — INFORMATIONS
+   ================================================== */
+.dettes-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+    margin: 0;
+}
+
+.dettes-info-grid > div {
+    min-width: 0;
+}
+
+.dettes-info-grid dt {
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.dettes-info-grid dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.dettes-description {
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.dettes-description h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.dettes-description p {
+    margin: 0 0 12px;
+}
+
+.dettes-description p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==================================================
+   DETTES — LISTE DÉROULANTE DES ACTIONS
+
+   Le sélecteur reste de faible spécificité pour que
+   les dimensions fournisseurs de commun.css
+   puissent s'appliquer sans règle supplémentaire.
+   ================================================== */
+.dettes-action-select {
+    display: block;
+    width: 140px;
+    min-height: 44px;
+    padding: 10px 12px;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid #bcc9d9;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.dettes-action-select:hover {
+    border-color: var(--teal-dark);
+    background-color: #f5f8fc;
+}
+
+.dettes-action-select:focus-visible {
+    border-color: var(--teal-dark);
+    outline: 3px solid #ffbd59;
+    outline-offset: 3px;
+}
+
+.dettes-action-select option {
+    color: var(--text);
+    background: var(--white);
+    font-weight: 400;
+}
+
+.dettes-action-select option:disabled {
+    color: var(--muted);
+}
+
+
+/* ==================================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ================================================== */
+@media (max-width: 1000px) {
+    .dettes-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .dettes-panel,
+    .dettes-summary-card {
+        padding: 18px;
+    }
+
+    .dettes-panel > h2,
+    .dettes-panel-header h2 {
+        font-size: 18px;
+    }
+
+    .dettes-form-grid,
+    .dettes-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dettes-form-grid {
+        gap: 0;
+    }
+
+    .dettes-toolbar,
+    .dettes-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dettes-toolbar .dettes-button,
+    .dettes-form-actions .dettes-button {
+        width: 100%;
+    }
+
+    .dettes-search {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dettes-search .dettes-field {
+        flex: initial;
+        width: 100%;
+    }
+
+    .dettes-search .dettes-button {
+        width: 100%;
+    }
+
+    .dettes-table th,
+    .dettes-table td {
+        padding: 12px 10px;
+    }
+
+    .dettes-summary-value {
+        font-size: 30px;
+    }
+}

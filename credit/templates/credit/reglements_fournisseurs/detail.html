@@ -1,0 +1,283 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ reglement.numero }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/fournisseurs.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="fournisseurs-page">
+    <header class="page-heading">
+        <h1>Règlement fournisseur {{ reglement.numero }}</h1>
+
+        <p>
+            Versement à {{ fournisseur_metier.nom }},
+            daté du {{ reglement.date_paiement|date:"d/m/Y" }},
+            pour la dette {{ dette.numero }}.
+        </p>
+    </header>
+
+    <!-- Actions du règlement -->
+    <div class="fournisseurs-toolbar">
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:reglement_fournisseur_liste' %}"
+        >
+            Retour aux règlements fournisseurs
+        </a>
+
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:dette_fournisseur_detail' dette.pk %}"
+        >
+            Voir la dette
+        </a>
+
+        <a
+            class="fournisseurs-button fournisseurs-button-secondary"
+            href="{% url 'credit:fournisseur_detail' fournisseur_metier.pk %}"
+        >
+            Voir la fiche fournisseur
+        </a>
+
+        {% if reglement.statut == "valide" %}
+            <a
+                class="fournisseurs-button fournisseurs-button-secondary"
+                href="{% url 'credit:reglement_fournisseur_word' reglement.pk %}"
+            >
+                Télécharger le justificatif Word
+            </a>
+        {% elif reglement.statut == "annule" %}
+            <a
+                class="fournisseurs-button fournisseurs-button-secondary"
+                href="{% url 'credit:reglement_fournisseur_word' reglement.pk %}"
+            >
+                Télécharger le document d’annulation Word
+            </a>
+        {% endif %}
+
+        {% if reglement.statut == "valide" %}
+            <a
+                class="fournisseurs-button fournisseurs-button-danger"
+                href="{% url 'credit:reglement_fournisseur_annuler' reglement.pk %}"
+            >
+                Annuler le règlement
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Informations du règlement -->
+    <section
+        class="fournisseurs-panel"
+        aria-labelledby="titre-reglement"
+    >
+        <header class="fournisseurs-panel-header">
+            <h2 id="titre-reglement">
+                Informations du règlement
+            </h2>
+
+            {% if reglement.statut == "valide" %}
+                <span class="fournisseurs-badge fournisseurs-badge-active">
+                    Validé
+                </span>
+            {% elif reglement.statut == "annule" %}
+                <span class="fournisseurs-badge fournisseurs-badge-alert">
+                    Annulé
+                </span>
+            {% else %}
+                <span class="fournisseurs-badge fournisseurs-badge-inactive">
+                    {{ reglement.get_statut_display }}
+                </span>
+            {% endif %}
+        </header>
+
+        <dl class="fournisseurs-info-grid">
+            <div>
+                <dt>Numéro du règlement</dt>
+                <dd>{{ reglement.numero }}</dd>
+            </div>
+
+            <div>
+                <dt>Date du règlement</dt>
+                <dd>
+                    {{ reglement.date_paiement|date:"d/m/Y" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Montant versé</dt>
+                <dd>
+                    {{ reglement.montant|floatformat:"0g" }} FCFA
+                </dd>
+            </div>
+
+            <div>
+                <dt>Mode de paiement</dt>
+                <dd>
+                    {{ reglement.get_mode_paiement_display }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Référence</dt>
+                <dd>
+                    {{ reglement.reference|default:"Non renseignée" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Enregistré le</dt>
+                <dd>
+                    {{ reglement.cree_le|date:"d/m/Y H:i" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Dette concernée</dt>
+                <dd>
+                    <a href="{% url 'credit:dette_fournisseur_detail' dette.pk %}">
+                        {{ dette.numero }}
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Fournisseur</dt>
+                <dd>
+                    <a href="{% url 'credit:fournisseur_detail' fournisseur_metier.pk %}">
+                        {{ fournisseur_metier.nom }}
+                    </a>
+                </dd>
+            </div>
+        </dl>
+
+        {% if reglement.note_interne %}
+            <div class="fournisseurs-description">
+                <h3>Note interne</h3>
+
+                {{ reglement.note_interne|linebreaks }}
+            </div>
+        {% endif %}
+
+        {% if reglement.statut == "annule" %}
+            <div class="fournisseurs-notice" role="status">
+                <p>
+                    Ce règlement est annulé.
+                    Son montant n’est plus inclus dans le total versé
+                    ni dans le calcul du solde de la dette.
+                    Le mouvement reste conservé dans l’historique.
+                </p>
+
+                <p>
+                    Le document Word téléchargeable porte la mention
+                    « ANNULÉ ». Il ne doit pas être utilisé comme
+                    justificatif d’un règlement validé.
+                </p>
+            </div>
+
+            <div class="fournisseurs-description">
+                <h3>Informations d’annulation</h3>
+
+                <dl class="fournisseurs-info-grid">
+                    <div>
+                        <dt>Annulé le</dt>
+                        <dd>
+                            {% if reglement.annule_le %}
+                                {{ reglement.annule_le|date:"d/m/Y H:i" }}
+                            {% else %}
+                                Non renseigné
+                            {% endif %}
+                        </dd>
+                    </div>
+                </dl>
+
+                <h3>Motif de l’annulation</h3>
+
+                {% if reglement.motif_annulation %}
+                    {{ reglement.motif_annulation|linebreaks }}
+                {% else %}
+                    <p>Aucun motif renseigné.</p>
+                {% endif %}
+            </div>
+        {% elif reglement.statut == "valide" %}
+            <p class="fournisseurs-note">
+                Ce règlement validé est inclus dans le total versé
+                au fournisseur et dans le montant réglé sur cette dette.
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- Situation actuelle de la dette -->
+    <section
+        class="fournisseurs-summary-grid"
+        aria-label="Situation financière actuelle de la dette"
+    >
+        <article class="fournisseurs-summary-card">
+            <h2>Montant initial de la dette</h2>
+
+            <p class="fournisseurs-summary-value">
+                {{ dette.montant|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+        </article>
+
+        <article class="fournisseurs-summary-card">
+            <h2>Total réglé sur la dette</h2>
+
+            <p class="fournisseurs-summary-value">
+                {{ dette.total_paye|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="fournisseurs-note">
+                Tous les règlements validés de cette dette,
+                pas uniquement le règlement affiché.
+            </p>
+        </article>
+
+        <article class="fournisseurs-summary-card">
+            <h2>Solde restant à payer</h2>
+
+            <p class="fournisseurs-summary-value">
+                {{ dette.solde|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            {% if dette.est_soldee %}
+                <span class="fournisseurs-badge fournisseurs-badge-active">
+                    Soldée
+                </span>
+            {% elif dette.solde < 0 %}
+                <span class="fournisseurs-badge fournisseurs-badge-alert">
+                    Excédent versé
+                </span>
+            {% else %}
+                <span class="fournisseurs-badge fournisseurs-badge-open">
+                    À payer
+                </span>
+            {% endif %}
+        </article>
+    </section>
+
+    <p class="fournisseurs-note">
+        Ces montants représentent la situation actuelle de la dette,
+        et non une photographie de son solde à la date du règlement.
+    </p>
+
+    {% if dette.solde > 0 %}
+        <div class="fournisseurs-form-actions">
+            <a
+                class="fournisseurs-button"
+                href="{% url 'credit:reglement_fournisseur_creer' %}?dette={{ dette.pk }}"
+            >
+                Enregistrer un autre règlement
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

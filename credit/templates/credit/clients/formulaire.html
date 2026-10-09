@@ -1,0 +1,134 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ titre }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/clients.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="clients-page">
+    <header class="page-heading">
+        <h1>{{ titre }}</h1>
+
+        <p>
+            {% if client_metier %}
+                Modifiez les informations de cette fiche client.
+            {% else %}
+                Enregistrez un nouveau client dans votre espace.
+            {% endif %}
+        </p>
+    </header>
+
+    <div class="clients-toolbar">
+        {% if client_metier %}
+            <a
+                class="clients-button clients-button-secondary"
+                href="{% url 'credit:client_detail' client_metier.pk %}"
+            >
+                Retour à la fiche client
+            </a>
+        {% else %}
+            <a
+                class="clients-button clients-button-secondary"
+                href="{% url 'credit:client_liste' %}"
+            >
+                Retour aux clients
+            </a>
+        {% endif %}
+    </div>
+
+    <section
+        class="clients-panel clients-form-panel"
+        aria-labelledby="titre-formulaire-client"
+    >
+        <h2 id="titre-formulaire-client">
+            Informations du client
+        </h2>
+
+        {% if client_metier and not client_metier.actif %}
+            <div class="clients-notice" role="status">
+                <p>
+                    Cette fiche est inactive. La modification
+                    de ses coordonnées ne la réactivera pas.
+                </p>
+            </div>
+        {% endif %}
+
+        <p class="clients-note">
+            Les champs marqués d’un astérisque (*) sont obligatoires.
+        </p>
+
+        <form class="clients-form" method="post">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="clients-form-errors" role="alert">
+                    <p>
+                        La fiche n’a pas été enregistrée.
+                        Corrigez les erreurs ci-dessous.
+                    </p>
+
+                    {{ form.non_field_errors }}
+
+                    {% for hidden in form.hidden_fields %}
+                        {{ hidden.errors }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+            {% endfor %}
+
+            {% for field in form.visible_fields %}
+                <div class="clients-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}*{% endif %}
+                    </label>
+
+                    {{ field }}
+                    {{ field.errors }}
+
+                    {% if field.help_text %}
+                        <div class="clients-field-help">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="clients-form-actions">
+                <button class="clients-button" type="submit">
+                    {% if client_metier %}
+                        Enregistrer les modifications
+                    {% else %}
+                        Enregistrer le client
+                    {% endif %}
+                </button>
+
+                {% if client_metier %}
+                    <a
+                        class="clients-button clients-button-secondary"
+                        href="{% url 'credit:client_detail' client_metier.pk %}"
+                    >
+                        Annuler
+                    </a>
+                {% else %}
+                    <a
+                        class="clients-button clients-button-secondary"
+                        href="{% url 'credit:client_liste' %}"
+                    >
+                        Annuler
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

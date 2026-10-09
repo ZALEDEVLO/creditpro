@@ -1,0 +1,407 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ dette.numero }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/dettes.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="dettes-page">
+    <header class="page-heading">
+        <h1>Dette fournisseur {{ dette.numero }}</h1>
+
+        <p>
+            Dette envers {{ fournisseur_metier.nom }},
+            datée du {{ dette.date|date:"d/m/Y" }}.
+        </p>
+    </header>
+
+    <!-- Actions de la fiche dette -->
+    <div class="dettes-toolbar">
+        <a
+            class="dettes-button dettes-button-secondary"
+            href="{% url 'credit:dette_fournisseur_liste' %}"
+        >
+            Retour aux dettes fournisseurs
+        </a>
+
+        <a
+            class="dettes-button dettes-button-secondary"
+            href="{% url 'credit:fournisseur_detail' fournisseur_metier.pk %}"
+        >
+            Voir la fiche fournisseur
+        </a>
+
+        <a
+            class="dettes-button dettes-button-secondary"
+            href="{% url 'credit:dette_fournisseur_word' dette.pk %}"
+        >
+            Télécharger la fiche Word
+        </a>
+
+        {% if dette.solde > 0 %}
+            <a
+                class="dettes-button"
+                href="{% url 'credit:reglement_fournisseur_creer' %}?dette={{ dette.pk }}"
+            >
+                Enregistrer un règlement
+            </a>
+        {% endif %}
+
+        {% if fournisseur_metier.actif %}
+            <a
+                class="dettes-button dettes-button-secondary"
+                href="{% url 'credit:dette_fournisseur_creer' %}?fournisseur={{ fournisseur_metier.pk }}"
+            >
+                Ajouter une autre dette
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Situation financière -->
+    <section
+        class="dettes-summary-grid"
+        aria-label="Situation financière de la dette fournisseur"
+    >
+        <article class="dettes-summary-card">
+            <h2>Montant initial</h2>
+
+            <p class="dettes-summary-value">
+                {{ dette.montant|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+        </article>
+
+        <article class="dettes-summary-card">
+            <h2>Total versé</h2>
+
+            <p class="dettes-summary-value">
+                {{ dette.total_paye|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            <p class="dettes-note">
+                Règlements validés uniquement.
+            </p>
+        </article>
+
+        <article class="dettes-summary-card">
+            <h2>Solde restant à payer</h2>
+
+            <p class="dettes-summary-value">
+                {{ dette.solde|floatformat:"0g" }}
+                <span>FCFA</span>
+            </p>
+
+            {% if dette.est_soldee %}
+                <span class="dettes-badge dettes-badge-paid">
+                    Soldée
+                </span>
+            {% elif dette.solde < 0 %}
+                <span class="dettes-badge dettes-badge-alert">
+                    Trop-versé
+                </span>
+            {% else %}
+                <span class="dettes-badge dettes-badge-open">
+                    À payer
+                </span>
+            {% endif %}
+        </article>
+    </section>
+
+    <!-- Informations de la dette et du fournisseur -->
+    <section
+        class="dettes-panel"
+        aria-labelledby="titre-informations"
+    >
+        <h2 id="titre-informations">
+            Informations de la dette
+        </h2>
+
+        <dl class="dettes-info-grid">
+            <div>
+                <dt>Numéro</dt>
+                <dd>{{ dette.numero }}</dd>
+            </div>
+
+            <div>
+                <dt>Date de la dette</dt>
+                <dd>{{ dette.date|date:"d/m/Y" }}</dd>
+            </div>
+
+            <div>
+                <dt>Fournisseur</dt>
+                <dd>
+                    <a href="{% url 'credit:fournisseur_detail' fournisseur_metier.pk %}">
+                        {{ fournisseur_metier.nom }}
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Téléphone</dt>
+                <dd>{{ fournisseur_metier.telephone }}</dd>
+            </div>
+
+            <div>
+                <dt>Adresse</dt>
+                <dd>
+                    {{ fournisseur_metier.adresse|default:"Non renseignée" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Statut du fournisseur</dt>
+                <dd>
+                    {% if fournisseur_metier.actif %}
+                        Actif
+                    {% else %}
+                        Inactif
+                    {% endif %}
+                </dd>
+            </div>
+        </dl>
+
+        {% if not fournisseur_metier.actif %}
+            <div class="dettes-notice" role="status">
+                <p>
+                    Cette fiche fournisseur est inactive.
+                    Sa dette et son historique restent consultables.
+                    Aucune nouvelle dette ne peut être créée
+                    pour ce fournisseur tant que sa fiche est inactive.
+                    Un règlement reste possible si cette dette
+                    possède un solde positif.
+                </p>
+            </div>
+        {% endif %}
+
+        <div class="dettes-description">
+            <h3>Description</h3>
+
+            {% if dette.description %}
+                {{ dette.description|linebreaks }}
+            {% else %}
+                <p>Aucune description renseignée.</p>
+            {% endif %}
+        </div>
+
+        {% if dette.note_interne %}
+            <div class="dettes-description">
+                <h3>Note interne</h3>
+
+                {{ dette.note_interne|linebreaks }}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Historique des règlements -->
+    <section
+        class="dettes-panel"
+        aria-labelledby="titre-reglements"
+    >
+        <header class="dettes-panel-header">
+            <h2 id="titre-reglements">
+                Historique des règlements
+            </h2>
+
+            <a
+                class="dettes-button dettes-button-secondary"
+                href="{% url 'credit:reglement_fournisseur_liste' %}?q={{ dette.numero|urlencode }}"
+            >
+                Voir dans la liste des règlements
+            </a>
+        </header>
+
+        <div class="dettes-table-scroll">
+            <table class="dettes-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Numéro</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Montant</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Référence</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Annulation</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for mouvement in mouvements %}
+                        <tr>
+                            <td class="dettes-nowrap">
+                                <a
+                                    class="dettes-detail-link"
+                                    href="{% url 'credit:reglement_fournisseur_detail' mouvement.pk %}"
+                                >
+                                    {{ mouvement.numero }}
+                                </a>
+                            </td>
+
+                            <td class="dettes-nowrap">
+                                {{ mouvement.date_paiement|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="dettes-amount">
+                                {{ mouvement.montant|floatformat:"0g" }}
+                                FCFA
+                            </td>
+
+                            <td class="dettes-nowrap">
+                                {{ mouvement.get_mode_paiement_display }}
+                            </td>
+
+                            <td>
+                                {{ mouvement.reference|default:"—" }}
+                            </td>
+
+                            <td>
+                                {% if mouvement.statut == "valide" %}
+                                    <span class="dettes-badge dettes-badge-paid">
+                                        Validé
+                                    </span>
+                                {% elif mouvement.statut == "annule" %}
+                                    <span class="dettes-badge dettes-badge-alert">
+                                        Annulé
+                                    </span>
+                                {% else %}
+                                    {{ mouvement.get_statut_display }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if mouvement.statut == "annule" %}
+                                    {% if mouvement.annule_le %}
+                                        <span class="dettes-nowrap">
+                                            {{ mouvement.annule_le|date:"d/m/Y H:i" }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if mouvement.motif_annulation %}
+                                        <div>
+                                            {{ mouvement.motif_annulation|linebreaksbr }}
+                                        </div>
+                                    {% elif not mouvement.annule_le %}
+                                        —
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <!-- Liste déroulante des actions -->
+                            <td>
+                                <select
+                                    class="dettes-action-select"
+                                    aria-label="Choisir une action pour le règlement {{ mouvement.numero }}"
+                                >
+                                    <option value="" selected>
+                                        Actions…
+                                    </option>
+
+                                    <option
+                                        value="{% url 'credit:reglement_fournisseur_detail' mouvement.pk %}"
+                                    >
+                                        Voir
+                                    </option>
+
+                                    <option
+                                        value="{% url 'credit:reglement_fournisseur_annuler' mouvement.pk %}"
+                                        {% if mouvement.statut != "valide" %}
+                                            disabled
+                                        {% endif %}
+                                    >
+                                        Annuler
+                                    </option>
+                                </select>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="dettes-empty">
+                                Aucun règlement enregistré
+                                pour cette dette.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="dettes-note">
+            Dans la liste « Actions », choisissez « Voir »
+            pour consulter un règlement ou « Annuler »
+            pour ouvrir sa page de confirmation.
+            L’annulation nécessite ensuite un motif et une validation.
+        </p>
+
+        <p class="dettes-note">
+            Les règlements annulés restent dans l’historique,
+            mais ne sont pas inclus dans le total versé.
+        </p>
+
+        {% if dette.solde > 0 %}
+            <div class="dettes-form-actions">
+                <a
+                    class="dettes-button"
+                    href="{% url 'credit:reglement_fournisseur_creer' %}?dette={{ dette.pk }}"
+                >
+                    Enregistrer un règlement
+                </a>
+            </div>
+        {% elif dette.est_soldee %}
+            <div class="dettes-notice" role="status">
+                <p>
+                    Cette dette est entièrement soldée.
+                    Aucun nouveau règlement ne peut être ajouté.
+                </p>
+            </div>
+        {% else %}
+            <div class="dettes-notice" role="status">
+                <p>
+                    Cette dette présente un trop-versé.
+                    Vérifiez les règlements enregistrés avant
+                    toute correction.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (() => {
+            const listes = document.querySelectorAll(
+                ".dettes-action-select"
+            );
+
+            listes.forEach((liste) => {
+                liste.value = "";
+
+                liste.addEventListener("change", () => {
+                    const destination = liste.value;
+
+                    if (!destination) {
+                        return;
+                    }
+
+                    liste.value = "";
+                    window.location.assign(destination);
+                });
+            });
+
+            window.addEventListener("pageshow", () => {
+                listes.forEach((liste) => {
+                    liste.value = "";
+                });
+            });
+        })();
+    </script>
+{% endblock %}

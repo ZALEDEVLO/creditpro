@@ -1,0 +1,603 @@
+/* ==================================================
+   FOURNISSEURS — STRUCTURE
+   Les variables et les règles communes aux tableaux
+   fournisseurs sont définies dans commun.css.
+   ================================================== */
+.fournisseurs-page {
+    min-width: 0;
+}
+
+.fournisseurs-page .page-heading {
+    margin-bottom: 28px;
+}
+
+.fournisseurs-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+
+/* ==================================================
+   BOUTONS ET LIENS
+   ================================================== */
+.fournisseurs-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 18px;
+    color: var(--white);
+    background: var(--teal-dark);
+    border: 1px solid var(--teal-dark);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.fournisseurs-button:not(:disabled):hover {
+    filter: brightness(0.92);
+}
+
+.fournisseurs-button-secondary {
+    color: var(--text);
+    background: var(--white);
+    border-color: var(--border);
+}
+
+.fournisseurs-button-secondary:hover {
+    background: #f5f8fc;
+}
+
+.fournisseurs-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.fournisseurs-detail-link {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.fournisseurs-button-danger {
+    color: #b42318;
+    background: #fff2f0;
+    border-color: #f4c4be;
+}
+
+.fournisseurs-button-danger:hover {
+    background: #ffe5e0;
+}
+
+
+/* ==================================================
+   PANNEAUX
+   ================================================== */
+.fournisseurs-panel {
+    min-width: 0;
+    padding: 24px;
+    margin-bottom: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 5px 20px rgb(9 40 82 / 3%);
+}
+
+.fournisseurs-panel > h2,
+.fournisseurs-panel-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.fournisseurs-panel > h2 {
+    margin-bottom: 20px;
+}
+
+.fournisseurs-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.fournisseurs-result-count {
+    margin: 0;
+    padding: 5px 12px;
+    color: var(--muted);
+    background: #f5f8fc;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.fournisseurs-note {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   RECHERCHE ET FILTRES
+   Liste des fournisseurs et justificatifs.
+   ================================================== */
+.fournisseurs-search {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.fournisseurs-search .fournisseurs-field {
+    margin: 0;
+}
+
+.fournisseurs-search-query {
+    flex: 1 1 280px;
+}
+
+.fournisseurs-search-status {
+    flex: 0 1 160px;
+}
+
+
+/* ==================================================
+   FORMULAIRE ET CHAMPS
+   ================================================== */
+.fournisseurs-form-panel {
+    max-width: 900px;
+}
+
+.fournisseurs-form {
+    margin-top: 24px;
+}
+
+.fournisseurs-field {
+    min-width: 0;
+    margin-bottom: 22px;
+}
+
+.fournisseurs-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.fournisseurs-page .form-control,
+.fournisseurs-field input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.fournisseurs-field select,
+.fournisseurs-field textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 12px;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid #bcc9d9;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.fournisseurs-field input::placeholder,
+.fournisseurs-field textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.fournisseurs-page .form-control:focus-visible,
+.fournisseurs-field input:focus-visible,
+.fournisseurs-field select:focus-visible,
+.fournisseurs-field textarea:focus-visible {
+    outline: 2px solid var(--teal-dark);
+    outline-offset: 2px;
+}
+
+.fournisseurs-field textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.fournisseurs-field input[type="checkbox"],
+.fournisseurs-field input[type="radio"] {
+    width: auto;
+    margin: 0 8px 0 0;
+    accent-color: var(--teal-dark);
+}
+
+.fournisseurs-field input[aria-invalid="true"],
+.fournisseurs-field select[aria-invalid="true"],
+.fournisseurs-field textarea[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.fournisseurs-field-help {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.fournisseurs-field-help p {
+    margin: 0;
+}
+
+.fournisseurs-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+
+/* ==================================================
+   ERREURS ET INFORMATIONS
+   ================================================== */
+.fournisseurs-form-errors {
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    color: #b42318;
+    background: #fff2f0;
+    border: 1px solid #f4c4be;
+    border-radius: 10px;
+}
+
+.fournisseurs-form-errors p {
+    margin: 0;
+}
+
+.fournisseurs-page .errorlist {
+    padding-left: 20px;
+    margin: 8px 0 0;
+    color: #b42318;
+    font-size: 13px;
+}
+
+.fournisseurs-notice {
+    padding: 16px;
+    margin: 20px 0;
+    color: var(--text);
+    background: #fff8e8;
+    border: 1px solid #f0d89c;
+    border-radius: 10px;
+}
+
+.fournisseurs-notice p {
+    margin: 0;
+}
+
+.fournisseurs-notice p + p {
+    margin-top: 10px;
+}
+
+
+/* ==================================================
+   TABLEAUX — PRÉSENTATION GÉNÉRALE
+
+   Pour les pages fournisseurs-section :
+   le défilement, l'absence de coupure et l'alignement
+   des colonnes sont gérés dans commun.css.
+   ================================================== */
+.fournisseurs-table-scroll {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.fournisseurs-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.fournisseurs-table th,
+.fournisseurs-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.fournisseurs-table th {
+    color: var(--muted);
+    background: #f5f8fc;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.fournisseurs-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.fournisseurs-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.fournisseurs-table td {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.fournisseurs-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.fournisseurs-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.fournisseurs-name {
+    font-weight: 600;
+}
+
+.fournisseurs-table .fournisseurs-empty {
+    padding: 34px 16px;
+    color: var(--muted);
+    text-align: center;
+}
+
+
+/* ==================================================
+   BADGES DE STATUT
+   ================================================== */
+.fournisseurs-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.fournisseurs-badge-active {
+    color: #166534;
+    background: #e8f7ee;
+}
+
+.fournisseurs-badge-inactive {
+    color: var(--muted);
+    background: #edf1f6;
+}
+
+.fournisseurs-badge-open {
+    color: var(--orange-dark);
+    background: #fff0e3;
+}
+
+.fournisseurs-badge-alert {
+    color: #b42318;
+    background: #fff2f0;
+}
+
+
+/* ==================================================
+   PAGINATION DES LIGNES
+   ================================================== */
+.fournisseurs-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.fournisseurs-page-number {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ==================================================
+   FICHE FOURNISSEUR — COORDONNÉES
+   ================================================== */
+.fournisseurs-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+    margin: 0;
+}
+
+.fournisseurs-info-grid > div {
+    min-width: 0;
+}
+
+.fournisseurs-info-grid dt {
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.fournisseurs-info-grid dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.fournisseurs-description {
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.fournisseurs-description h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.fournisseurs-description p {
+    margin: 0 0 12px;
+}
+
+.fournisseurs-description p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==================================================
+   FICHE FOURNISSEUR — SITUATION FINANCIÈRE
+   ================================================== */
+.fournisseurs-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.fournisseurs-summary-card {
+    min-width: 0;
+    padding: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 5px 20px rgb(9 40 82 / 3%);
+}
+
+.fournisseurs-summary-card h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.fournisseurs-summary-value {
+    margin: 0;
+    color: var(--teal-dark);
+    font-size: clamp(24px, 2.3vw, 34px);
+    font-weight: 750;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.fournisseurs-summary-value span {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   MONTANTS ET VALEURS NON SÉCABLES
+   ================================================== */
+.fournisseurs-nowrap {
+    white-space: nowrap;
+}
+
+/* La couleur accentuée est réservée aux valeurs,
+   pas aux titres des colonnes. */
+.fournisseurs-table td.fournisseurs-amount {
+    color: var(--teal-dark);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   LISTE DÉROULANTE DES ACTIONS
+   ================================================== */
+.fournisseurs-action-select {
+    box-sizing: border-box;
+    display: block;
+    width: 180px;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 12px;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid #bcc9d9;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.fournisseurs-action-select:hover {
+    border-color: var(--teal-dark);
+}
+
+.fournisseurs-action-select:focus-visible {
+    outline: 2px solid var(--teal-dark);
+    outline-offset: 2px;
+}
+
+
+/* ==================================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ================================================== */
+@media (max-width: 1000px) {
+    .fournisseurs-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .fournisseurs-panel {
+        padding: 18px;
+    }
+
+    .fournisseurs-panel > h2,
+    .fournisseurs-panel-header h2 {
+        font-size: 18px;
+    }
+
+    .fournisseurs-toolbar,
+    .fournisseurs-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .fournisseurs-toolbar .fournisseurs-button,
+    .fournisseurs-form-actions .fournisseurs-button {
+        width: 100%;
+    }
+
+    .fournisseurs-search {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .fournisseurs-search-query,
+    .fournisseurs-search-status {
+        flex: initial;
+        width: 100%;
+    }
+
+    .fournisseurs-search .fournisseurs-button {
+        width: 100%;
+    }
+
+    .fournisseurs-table th,
+    .fournisseurs-table td {
+        padding: 12px 10px;
+    }
+
+    .fournisseurs-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fournisseurs-summary-card {
+        padding: 18px;
+    }
+
+    .fournisseurs-summary-value {
+        font-size: 30px;
+    }
+}
