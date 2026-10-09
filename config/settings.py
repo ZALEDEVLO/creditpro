@@ -4,9 +4,11 @@ Configuration locale de CréditPro.
 Les secrets sont chargés depuis le fichier .env placé à la
 racine du projet.
 
+Les variables déjà définies dans l'environnement sont prioritaires.
+
 Ce fichier conserve le fonctionnement de développement local.
-La configuration de production sera ajoutée séparément avant
-la mise en ligne sur PythonAnywhere.
+La configuration de production sera définie séparément pour
+PythonAnywhere.
 """
 
 import os
@@ -22,7 +24,7 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Les variables déjà définies dans l'environnement sont prioritaires.
+# Ne remplace pas les variables déjà définies dans l'environnement.
 load_dotenv(BASE_DIR / ".env", override=False)
 
 
@@ -103,7 +105,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 # ==================================================
-# BASE DE DONNÉES
+# BASE DE DONNÉES LOCALE
 # ==================================================
 
 DATABASES = {
@@ -181,16 +183,65 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # ==================================================
-# EMAILS — DÉVELOPPEMENT LOCAL UNIQUEMENT
+# EMAILS — CONFIGURATION PAR VARIABLES D'ENVIRONNEMENT
 # ==================================================
 
-# Les emails sont affichés dans le terminal local.
-# Le backend SMTP sera configuré avant le déploiement.
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Par défaut, les emails sont affichés dans le terminal local.
+# Pour un envoi réel, le backend SMTP doit être défini
+# explicitement dans l'environnement.
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",
+)
 
-DEFAULT_FROM_EMAIL = "CréditPro <no-reply@example.com>"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+
+try:
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+except ValueError as exc:
+    raise ImproperlyConfigured(
+        "La variable EMAIL_PORT doit contenir un nombre entier."
+    ) from exc
+
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+
+# Configuration STARTTLS prévue pour Brevo sur le port 587.
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL",
+    "CréditPro <notifications@creditprogestion.com>",
+)
 
 EMAIL_TIMEOUT = 10
+
+# Refuser une configuration SMTP incomplète.
+if EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend":
+    required_email_settings = {
+        "EMAIL_HOST": EMAIL_HOST,
+        "EMAIL_HOST_USER": EMAIL_HOST_USER,
+        "EMAIL_HOST_PASSWORD": EMAIL_HOST_PASSWORD,
+    }
+
+    missing_email_settings = [
+        name
+        for name, value in required_email_settings.items()
+        if not value.strip()
+    ]
+
+    if missing_email_settings:
+        raise ImproperlyConfigured(
+            "Configuration SMTP incomplète. Variables absentes ou vides : "
+            + ", ".join(missing_email_settings)
+            + "."
+        )
+
+    if not 1 <= EMAIL_PORT <= 65535:
+        raise ImproperlyConfigured(
+            "La variable EMAIL_PORT doit être comprise entre 1 et 65535."
+        )
 
 
 # ==================================================
@@ -204,10 +255,15 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
-# Valeurs adaptées au serveur local en HTTP uniquement.
-# La configuration de production utilisera HTTPS.
+# Développement local en HTTP uniquement.
+# Ces valeurs seront remplacées en production sous HTTPS.
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
+
+
+# ==================================================
+# HTTPS — DÉVELOPPEMENT LOCAL
+# ==================================================
 
 SECURE_SSL_REDIRECT = False
 SECURE_HSTS_SECONDS = 0
