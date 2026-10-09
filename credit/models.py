@@ -112,7 +112,6 @@ class Proprietaire(models.Model):
         constraints = [
             models.UniqueConstraint(
                 Lower("email"),
-                condition=models.Q(email__isnull=False),
                 name="credit_proprietaire_email_unique_ci",
             ),
             models.CheckConstraint(
@@ -394,7 +393,8 @@ class Fournisseur(FicheBase):
     @property
     def reste_a_payer(self):
         return self.total_dettes - self.total_verse
-    
+
+
 # ==================================================
 # DETTES
 # ==================================================
