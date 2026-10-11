@@ -1,0 +1,743 @@
+/* ==================================================
+   PARAMÈTRES — CONTENEUR
+   ================================================== */
+
+.parametres-page {
+    --parametres-bleu: #142d4e;
+    --parametres-vert: #059669;
+    --parametres-vert-survol: #047857;
+    --parametres-texte: #243b53;
+    --parametres-texte-secondaire: #64748b;
+    --parametres-bordure: #dce4ed;
+    --parametres-fond: #f5f8fc;
+
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    color: var(--parametres-texte);
+}
+
+.parametres-page,
+.parametres-page * {
+    box-sizing: border-box;
+}
+
+.parametres-page .parametres-entete {
+    margin-bottom: 24px;
+}
+
+.parametres-page .parametres-entete h1 {
+    margin: 0 0 8px;
+    color: var(--parametres-bleu);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.parametres-page .parametres-entete p {
+    margin: 0;
+    color: var(--parametres-texte-secondaire);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   ONGLETS
+   ================================================== */
+
+.parametres-page .parametres-onglets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--parametres-bordure);
+}
+
+.parametres-page .parametres-onglet {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 62px;
+    padding: 12px 16px;
+    border-bottom: 3px solid transparent;
+    color: var(--parametres-texte);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.parametres-page a.parametres-onglet:hover {
+    background: #ecfdf5;
+    color: var(--parametres-vert);
+}
+
+.parametres-page .parametres-onglet-actif {
+    border-bottom-color: var(--parametres-vert);
+    color: var(--parametres-vert);
+}
+
+.parametres-page .parametres-onglet-indisponible {
+    color: var(--parametres-texte-secondaire);
+    cursor: default;
+}
+
+.parametres-page .parametres-onglet small {
+    font-size: 10px;
+    font-weight: 400;
+}
+
+
+/* ==================================================
+   MESSAGES ET ERREURS
+   ================================================== */
+
+.parametres-page .parametres-messages {
+    margin-bottom: 20px;
+}
+
+.parametres-page .parametres-message {
+    margin: 0 0 10px;
+    padding: 14px 18px;
+    border: 1px solid #a7f3d0;
+    border-radius: 10px;
+    background: #ecfdf5;
+    color: #065f46;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.parametres-page .parametres-erreur-generale {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.parametres-page .parametres-erreur-generale p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.parametres-page .errorlist {
+    margin: 7px 0 0;
+    padding-left: 20px;
+    color: #b91c1c;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   GRILLE ET CARTES — GÉNÉRAL
+   ================================================== */
+
+.parametres-page .parametres-formulaire {
+    margin: 0;
+}
+
+.parametres-page .parametres-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 22px;
+}
+
+.parametres-page .parametres-colonne {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    min-width: 0;
+}
+
+.parametres-page .parametres-carte {
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #e8edf3;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgb(20 45 78 / 3%);
+}
+
+.parametres-page .parametres-carte h2 {
+    margin: 0 0 24px;
+    color: var(--parametres-bleu);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.parametres-page .parametres-titre-carte {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.parametres-page .parametres-titre-carte h2 {
+    margin: 0;
+}
+
+.parametres-page .parametres-description {
+    margin: 0 0 12px;
+    color: var(--parametres-texte);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ==================================================
+   CHAMPS DU FORMULAIRE
+   ================================================== */
+
+.parametres-page .parametres-champ {
+    margin-bottom: 20px;
+}
+
+.parametres-page .parametres-champ label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--parametres-texte);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.parametres-page .parametres-obligatoire {
+    margin-left: 4px;
+    color: var(--parametres-texte-secondaire);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.parametres-page .parametres-input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 11px 13px;
+    border: 1px solid var(--parametres-bordure);
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--parametres-texte);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.parametres-page .parametres-input::placeholder {
+    color: #7b899b;
+}
+
+.parametres-page .parametres-input:focus {
+    outline: 2px solid #6ee7b7;
+    outline-offset: 2px;
+    border-color: var(--parametres-vert);
+}
+
+.parametres-page .parametres-input-lecture {
+    background: var(--parametres-fond);
+    color: #526277;
+}
+
+.parametres-page .parametres-input-couleur {
+    max-width: 220px;
+    font-family: Consolas, Monaco, monospace;
+}
+
+.parametres-page .parametres-champ-erreur .parametres-input {
+    border-color: #dc2626;
+    background: #fffafa;
+}
+
+.parametres-page .parametres-aide {
+    margin: 8px 0 0;
+    color: var(--parametres-texte-secondaire);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   IDENTITÉ VISUELLE
+   ================================================== */
+
+.parametres-page .parametres-identite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.parametres-page .parametres-marque {
+    color: var(--parametres-bleu);
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.parametres-page .parametres-marque span {
+    color: var(--parametres-vert);
+}
+
+.parametres-page .parametres-badge-attente {
+    display: inline-block;
+    padding: 6px 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+
+/* ==================================================
+   BOUTONS
+   ================================================== */
+
+.parametres-page .parametres-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.parametres-page .parametres-bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 18px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.parametres-page .parametres-bouton-principal {
+    border-color: var(--parametres-vert);
+    background: var(--parametres-vert);
+    color: #ffffff;
+}
+
+.parametres-page .parametres-bouton-principal:hover {
+    border-color: var(--parametres-vert-survol);
+    background: var(--parametres-vert-survol);
+    color: #ffffff;
+}
+
+.parametres-page .parametres-bouton-secondaire {
+    min-width: 110px;
+    border-color: var(--parametres-bordure);
+    background: #ffffff;
+    color: var(--parametres-bleu);
+}
+
+.parametres-page .parametres-bouton-secondaire:hover {
+    background: #f1f5f9;
+    color: var(--parametres-bleu);
+}
+
+.parametres-page .parametres-bouton:focus-visible,
+.parametres-page .parametres-onglet:focus-visible {
+    outline: 3px solid #6ee7b7;
+    outline-offset: 3px;
+}
+
+
+/* ==================================================
+   PIED DE PAGE
+   ================================================== */
+
+.parametres-page .parametres-pied {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid var(--parametres-bordure);
+}
+
+.parametres-page .parametres-pied p {
+    margin: 0;
+    color: var(--parametres-texte-secondaire);
+    font-size: 11px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   NOTIFICATIONS — INFORMATION SUR LE SERVICE
+   ================================================== */
+
+.parametres-page .parametres-information {
+    margin-bottom: 22px;
+    padding: 18px 20px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+.parametres-page .parametres-information h2 {
+    margin: 0 0 8px;
+    color: #1e40af;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.parametres-page .parametres-information p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   NOTIFICATIONS — DISPOSITION DES DEUX CARTES
+   ================================================== */
+
+.parametres-page .parametres-grille-notifications {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr);
+    align-items: start;
+}
+
+.parametres-page .parametres-carte-notifications,
+.parametres-page .parametres-carte-evenements {
+    min-width: 0;
+}
+
+
+/* ==================================================
+   NOTIFICATIONS — OPTIONS ADMINISTRATIVES
+   ================================================== */
+
+.parametres-page .parametres-option {
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.parametres-page .parametres-option-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.parametres-page .parametres-option-label {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--parametres-texte);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+
+/* ==================================================
+   NOTIFICATIONS — INTERRUPTEURS COULISSANTS
+   ================================================== */
+
+.parametres-page .parametres-interrupteur {
+    position: relative;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 26px;
+}
+
+.parametres-page .parametres-interrupteur-input {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.parametres-page .parametres-interrupteur-piste {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border: 1px solid #94a3b8;
+    border-radius: 999px;
+    background: #cbd5e1;
+    pointer-events: none;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.parametres-page .parametres-interrupteur-piste::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+    content: "";
+    transition: transform 0.15s ease;
+}
+
+.parametres-page .parametres-interrupteur-input:checked
++ .parametres-interrupteur-piste {
+    border-color: var(--parametres-vert);
+    background: var(--parametres-vert);
+}
+
+.parametres-page .parametres-interrupteur-input:checked
++ .parametres-interrupteur-piste::after {
+    transform: translateX(20px);
+}
+
+.parametres-page .parametres-interrupteur-input:focus-visible
++ .parametres-interrupteur-piste {
+    outline: 3px solid #6ee7b7;
+    outline-offset: 3px;
+}
+
+.parametres-page .parametres-interrupteur-input:disabled {
+    cursor: not-allowed;
+}
+
+.parametres-page .parametres-interrupteur-input:disabled
++ .parametres-interrupteur-piste {
+    opacity: 0.55;
+}
+
+
+/* ==================================================
+   NOTIFICATIONS — TABLEAU DES ÉVÉNEMENTS
+   ================================================== */
+
+.parametres-page .parametres-table-evenements-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.parametres-page .parametres-table-evenements {
+    width: 100%;
+    min-width: 480px;
+    margin: 0;
+    border-collapse: collapse;
+    border-spacing: 0;
+    color: var(--parametres-texte);
+    font-size: 13px;
+}
+
+.parametres-page .parametres-table-evenements thead th {
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--parametres-bordure);
+    background: #f5f8fc;
+    color: var(--parametres-bleu);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.parametres-page .parametres-table-evenements tbody th,
+.parametres-page .parametres-table-evenements tbody td {
+    padding: 16px 10px;
+    border-bottom: 1px solid #e8edf3;
+    background: #ffffff;
+    line-height: 1.5;
+    vertical-align: middle;
+}
+
+.parametres-page .parametres-table-evenements tbody tr:last-child th,
+.parametres-page .parametres-table-evenements tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.parametres-page .parametres-table-evenements .parametres-evenement-libelle {
+    width: 48%;
+    color: var(--parametres-texte);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+}
+
+.parametres-page .parametres-table-evenements .parametres-colonne-canal {
+    width: 26%;
+    text-align: center;
+}
+
+.parametres-page .parametres-table-evenements .parametres-cellule-canal {
+    text-align: center;
+}
+
+.parametres-page .parametres-cellule-canal .parametres-interrupteur {
+    margin: 0 auto;
+}
+
+.parametres-page .parametres-cellule-canal .errorlist {
+    padding-left: 0;
+    list-style: none;
+    text-align: center;
+}
+
+
+/* ==================================================
+   RÈGLES ET DESTINATAIRE ADMINISTRATIF
+   ================================================== */
+
+.parametres-page .parametres-regles {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--parametres-texte);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.parametres-page .parametres-regles li {
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+
+.parametres-page .parametres-note-destinataire {
+    margin-top: 24px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.parametres-page .parametres-note-destinataire h3 {
+    margin: 0 0 8px;
+    color: var(--parametres-bleu);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.parametres-page .parametres-note-destinataire p {
+    margin: 0;
+    color: var(--parametres-texte-secondaire);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   ADAPTATION — NOTIFICATIONS
+   ================================================== */
+
+@media (max-width: 1100px) {
+    .parametres-page .parametres-grille-notifications {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* ==================================================
+   ADAPTATION — GÉNÉRAL
+   ================================================== */
+
+@media (max-width: 1050px) {
+    .parametres-page .parametres-grille {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* ==================================================
+   ADAPTATION — PETITS ÉCRANS
+   ================================================== */
+
+@media (max-width: 600px) {
+    .parametres-page .parametres-entete h1 {
+        font-size: 25px;
+    }
+
+    .parametres-page .parametres-onglets {
+        gap: 0;
+    }
+
+    .parametres-page .parametres-onglet {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .parametres-page .parametres-carte {
+        padding: 18px;
+    }
+
+    .parametres-page .parametres-marque {
+        font-size: 30px;
+    }
+
+    .parametres-page .parametres-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .parametres-page .parametres-bouton {
+        width: 100%;
+    }
+
+    .parametres-page .parametres-pied {
+        flex-direction: column;
+    }
+
+    .parametres-page .parametres-information {
+        padding: 16px;
+    }
+
+    .parametres-page .parametres-option-entete {
+        gap: 14px;
+    }
+
+    .parametres-page .parametres-table-evenements thead th,
+    .parametres-page .parametres-table-evenements tbody th,
+    .parametres-page .parametres-table-evenements tbody td {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+}
+
+
+/* ==================================================
+   ACCESSIBILITÉ — MOUVEMENTS RÉDUITS
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .parametres-page .parametres-interrupteur-piste,
+    .parametres-page .parametres-interrupteur-piste::after {
+        transition: none;
+    }
+}

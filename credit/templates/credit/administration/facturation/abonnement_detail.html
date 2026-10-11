@@ -1,0 +1,104 @@
+{% extends "credit/administration/base.html" %}
+{% load static %}
+
+{% block titre %}Détail d'abonnement — Administration CréditPro{% endblock %}
+
+{% block styles_supplementaires %}
+<link
+    rel="stylesheet"
+    href="{% static 'credit/css/administration_facturation.css' %}"
+>
+{% endblock %}
+
+{% block contenu %}
+<div class="facturation">
+    <a
+        href="{% url 'administration:abonnement_liste' %}"
+        class="detail-back"
+    >
+        ← Retour aux abonnements
+    </a>
+
+    <header class="fact-page-header fact-detail-header">
+        <div>
+            <h1>{{ abonnement.proprietaire.nom }}</h1>
+            <p class="intro">
+                Période d'abonnement — {{ abonnement.nom_offre_applique }}
+            </p>
+        </div>
+
+        {% include "credit/administration/facturation/abonnement_badge.html" with etat=etat only %}
+    </header>
+
+    <section class="card" aria-labelledby="fact-detail-title">
+        <div class="section-header">
+            <h2 id="fact-detail-title">Conditions de cette période</h2>
+
+            <a
+                href="{% url 'administration:proprietaire_detail' abonnement.proprietaire_id %}"
+                class="button-outline"
+            >
+                Fiche du propriétaire
+            </a>
+        </div>
+
+        <dl class="detail-fields">
+            <div>
+                <dt>Offre appliquée</dt>
+                <dd>{{ abonnement.nom_offre_applique }}</dd>
+            </div>
+            <div>
+                <dt>Type</dt>
+                <dd>{{ abonnement.get_type_offre_applique_display }}</dd>
+            </div>
+            <div>
+                <dt>Prix appliqué</dt>
+                <dd>{{ abonnement.prix_applique|floatformat:"0" }} FCFA</dd>
+            </div>
+            <div>
+                <dt>Début</dt>
+                <dd>{{ abonnement.debut_le|date:"d/m/Y à H:i" }}</dd>
+            </div>
+            <div>
+                <dt>Échéance</dt>
+                <dd>{{ abonnement.echeance_le|date:"d/m/Y à H:i" }}</dd>
+            </div>
+            <div>
+                <dt>Fin de grâce</dt>
+                <dd>{{ abonnement.fin_grace_le|date:"d/m/Y à H:i" }}</dd>
+            </div>
+            <div>
+                <dt>Période enregistrée le</dt>
+                <dd>{{ abonnement.cree_le|date:"d/m/Y à H:i" }}</dd>
+            </div>
+            <div>
+                <dt>Attribuée par</dt>
+                <dd>
+                    {% if abonnement.attribue_par %}
+                        {{ abonnement.attribue_par.get_username }}
+                    {% else %}
+                        Non renseigné
+                    {% endif %}
+                </dd>
+            </div>
+
+            {% if abonnement.annule_le %}
+                <div>
+                    <dt>Annulation</dt>
+                    <dd>{{ abonnement.annule_le|date:"d/m/Y à H:i" }}</dd>
+                </div>
+                <div>
+                    <dt>Motif</dt>
+                    <dd>{{ abonnement.motif_annulation|linebreaksbr }}</dd>
+                </div>
+            {% endif %}
+        </dl>
+
+        <p class="note">
+            Cette page décrit une période enregistrée.
+            Elle ne constitue pas une preuve de paiement
+            et ne détermine pas à elle seule l'accès du propriétaire.
+        </p>
+    </section>
+</div>
+{% endblock %}

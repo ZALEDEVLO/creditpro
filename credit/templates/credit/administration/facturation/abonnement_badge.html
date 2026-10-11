@@ -1,0 +1,15 @@
+{% if etat == "actif" %}
+    <span class="fact-badge fact-badge-active">Actif</span>
+{% elif etat == "expire_bientot" %}
+    <span class="fact-badge fact-badge-warning">Expire bientôt</span>
+{% elif etat == "essai" %}
+    <span class="fact-badge fact-badge-trial">En essai</span>
+{% elif etat == "grace" %}
+    <span class="fact-badge fact-badge-warning">En grâce</span>
+{% elif etat == "a_venir" %}
+    <span class="fact-badge fact-badge-trial">À venir</span>
+{% elif etat == "annule" %}
+    <span class="fact-badge fact-badge-expired">Annulé</span>
+{% else %}
+    <span class="fact-badge fact-badge-expired">Expiré</span>
+{% endif %}

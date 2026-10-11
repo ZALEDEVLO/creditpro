@@ -1,0 +1,358 @@
+{% extends "credit/administration/base.html" %}
+{% load static %}
+
+{% block titre %}Paramètres généraux — Administration CréditPro{% endblock %}
+
+{% block styles_supplementaires %}
+<link
+    rel="stylesheet"
+    href="{% static 'credit/css/administration_parametres.css' %}"
+>
+{% endblock %}
+
+{% block contenu %}
+<div class="parametres-page">
+    <header class="parametres-entete">
+        <h1>Paramètres</h1>
+
+        <p>
+            Configurez les informations générales de la plateforme.
+        </p>
+    </header>
+
+    <nav
+        class="parametres-onglets"
+        aria-label="Rubriques des paramètres"
+    >
+        <a
+            href="{% url 'administration:parametres_general' %}"
+            class="parametres-onglet parametres-onglet-actif"
+            aria-current="page"
+        >
+            Général
+        </a>
+
+        <a
+            href="{% url 'administration:parametres_notifications' %}"
+            class="parametres-onglet"
+        >
+            Notifications
+        </a>
+
+        <span
+            class="parametres-onglet parametres-onglet-indisponible"
+            aria-disabled="true"
+        >
+            Abonnements
+            <small>À développer</small>
+        </span>
+
+        <span
+            class="parametres-onglet parametres-onglet-indisponible"
+            aria-disabled="true"
+        >
+            Maintenance
+            <small>À développer</small>
+        </span>
+    </nav>
+
+    {% if messages %}
+        <div class="parametres-messages" role="status">
+            {% for message in messages %}
+                <p class="parametres-message">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form
+        method="post"
+        action="{% url 'administration:parametres_general' %}"
+        class="parametres-formulaire"
+        novalidate
+    >
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="parametres-erreur-generale" role="alert">
+                <p>
+                    Les modifications n'ont pas été enregistrées.
+                    Corrigez les champs indiqués ci-dessous.
+                </p>
+
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="parametres-grille">
+            <section
+                class="parametres-carte parametres-informations"
+                aria-labelledby="titre-informations"
+            >
+                <h2 id="titre-informations">
+                    Informations de la plateforme
+                </h2>
+
+                <div
+                    class="parametres-champ{% if form.nom_plateforme.errors %} parametres-champ-erreur{% endif %}"
+                >
+                    <label for="{{ form.nom_plateforme.id_for_label }}">
+                        {{ form.nom_plateforme.label }}
+
+                        <span class="parametres-obligatoire">
+                            (obligatoire)
+                        </span>
+                    </label>
+
+                    {{ form.nom_plateforme }}
+
+                    {{ form.nom_plateforme.errors }}
+                </div>
+
+                <div
+                    class="parametres-champ{% if form.organisation.errors %} parametres-champ-erreur{% endif %}"
+                >
+                    <label for="{{ form.organisation.id_for_label }}">
+                        {{ form.organisation.label }}
+                    </label>
+
+                    {{ form.organisation }}
+
+                    {{ form.organisation.errors }}
+                </div>
+
+                <div
+                    class="parametres-champ{% if form.email_contact.errors %} parametres-champ-erreur{% endif %}"
+                >
+                    <label for="{{ form.email_contact.id_for_label }}">
+                        {{ form.email_contact.label }}
+                    </label>
+
+                    {{ form.email_contact }}
+
+                    {% if form.email_contact.help_text %}
+                        <p
+                            class="parametres-aide"
+                            id="{{ form.email_contact.auto_id }}_helptext"
+                        >
+                            {{ form.email_contact.help_text }}
+                        </p>
+                    {% endif %}
+
+                    {{ form.email_contact.errors }}
+                </div>
+
+                <div class="parametres-champ">
+                    <label for="parametres-langue">
+                        Langue configurée
+                    </label>
+
+                    <input
+                        type="text"
+                        id="parametres-langue"
+                        class="parametres-input parametres-input-lecture"
+                        value="{{ langue_configuration }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="parametres-champ">
+                    <label for="parametres-devise">
+                        Devise
+                    </label>
+
+                    <input
+                        type="text"
+                        id="parametres-devise"
+                        class="parametres-input parametres-input-lecture"
+                        value="{{ devise_configuration }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="parametres-champ">
+                    <label for="parametres-fuseau">
+                        Fuseau horaire configuré
+                    </label>
+
+                    <input
+                        type="text"
+                        id="parametres-fuseau"
+                        class="parametres-input parametres-input-lecture"
+                        value="{{ fuseau_horaire_configuration }}"
+                        readonly
+                    >
+                </div>
+
+                <p class="parametres-aide">
+                    La langue, la devise et le fuseau horaire sont
+                    affichés à titre informatif. Ils ne sont pas
+                    modifiables depuis cette page.
+                </p>
+            </section>
+
+            <div class="parametres-colonne">
+                <section
+                    class="parametres-carte"
+                    aria-labelledby="titre-identite"
+                >
+                    <h2 id="titre-identite">
+                        Identité visuelle
+                    </h2>
+
+                    <div class="parametres-identite">
+                        <div class="parametres-marque">
+                            Crédit<span>Pro</span>
+                        </div>
+
+                        <span class="parametres-badge-attente">
+                            Logo personnalisé à développer
+                        </span>
+                    </div>
+
+                    <div
+                        class="parametres-champ{% if form.couleur_principale.errors %} parametres-champ-erreur{% endif %}"
+                    >
+                        <label for="{{ form.couleur_principale.id_for_label }}">
+                            {{ form.couleur_principale.label }}
+
+                            <span class="parametres-obligatoire">
+                                (obligatoire)
+                            </span>
+                        </label>
+
+                        {{ form.couleur_principale }}
+
+                        {% if form.couleur_principale.help_text %}
+                            <p
+                                class="parametres-aide"
+                                id="{{ form.couleur_principale.auto_id }}_helptext"
+                            >
+                                {{ form.couleur_principale.help_text }}
+                            </p>
+                        {% endif %}
+
+                        {{ form.couleur_principale.errors }}
+                    </div>
+
+                    <p class="parametres-aide">
+                        La couleur est enregistrée dans les paramètres.
+                        Son application aux autres pages sera raccordée
+                        dans une étape suivante.
+                    </p>
+                </section>
+
+                <section
+                    class="parametres-carte"
+                    aria-labelledby="titre-notifications"
+                >
+                    <div class="parametres-titre-carte">
+                        <h2 id="titre-notifications">
+                            Notifications administratives
+                        </h2>
+
+                        <a
+                            href="{% url 'administration:parametres_notifications' %}"
+                            class="parametres-bouton parametres-bouton-secondaire"
+                        >
+                            Configurer
+                        </a>
+                    </div>
+
+                    <ul class="parametres-regles">
+                        <li>
+                            Préférence d'alertes administratives :
+
+                            {% if parametres.alertes_administratives_activees %}
+                                activée
+                            {% else %}
+                                désactivée
+                            {% endif %}
+                        </li>
+
+                        <li>
+                            Préférence de rappels d'échéance :
+
+                            {% if parametres.rappels_echeance_actives %}
+                                activée
+                            {% else %}
+                                désactivée
+                            {% endif %}
+                        </li>
+
+                        <li>
+                            Adresse destinataire :
+                            {{ parametres.email_notifications|default:"Non renseignée" }}
+                        </li>
+                    </ul>
+
+                    <p class="parametres-aide">
+                        Ces préférences se modifient dans l'onglet
+                        Notifications. Le service d'envoi automatique
+                        reste à développer.
+                    </p>
+                </section>
+
+                <section
+                    class="parametres-carte"
+                    aria-labelledby="titre-maintenance"
+                >
+                    <div class="parametres-titre-carte">
+                        <h2 id="titre-maintenance">
+                            Maintenance
+                        </h2>
+
+                        <span class="parametres-badge-attente">
+                            À développer
+                        </span>
+                    </div>
+
+                    <p class="parametres-description">
+                        Le mode maintenance sera ajouté avec
+                        sa procédure de confirmation et ses
+                        contrôles d'accès.
+                    </p>
+
+                    <p class="parametres-aide">
+                        Aucun changement d'accès à la plateforme
+                        n'est effectué depuis cette page.
+                    </p>
+                </section>
+            </div>
+        </div>
+
+        <div class="parametres-actions">
+            <a
+                href="{% url 'administration:parametres_general' %}"
+                class="parametres-bouton parametres-bouton-secondaire"
+            >
+                Annuler
+            </a>
+
+            <button
+                type="submit"
+                class="parametres-bouton parametres-bouton-principal"
+            >
+                Enregistrer les modifications
+            </button>
+        </div>
+    </form>
+
+    <footer class="parametres-pied">
+        <p>
+            Les informations affichées proviennent de la configuration
+            enregistrée et des paramètres du projet.
+        </p>
+
+        <p>
+            Dernière modification de la configuration :
+            {{ parametres.modifie_le|date:"d/m/Y à H:i" }}
+
+            {% if parametres.modifie_par %}
+                — par {{ parametres.modifie_par.get_username }}
+            {% endif %}
+        </p>
+    </footer>
+</div>
+{% endblock %}

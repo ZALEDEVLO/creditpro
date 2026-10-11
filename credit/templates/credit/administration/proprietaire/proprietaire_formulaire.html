@@ -1,0 +1,83 @@
+{% extends "credit/administration/base.html" %}
+
+{% block titre %}
+    Modifier {{ proprietaire.nom }} — Administration CréditPro
+{% endblock %}
+
+{% block contenu %}
+<div class="detail-navigation">
+    <a
+        href="{% url 'administration:proprietaire_detail' proprietaire.pk %}"
+        class="detail-back"
+    >
+        <span aria-hidden="true">←</span>
+        Retour à la fiche
+    </a>
+</div>
+
+<h1>Modifier le profil</h1>
+
+<p class="intro">
+    Modifiez les informations de {{ proprietaire.nom }}.
+    L'e-mail, le compte de connexion et l'état de l'espace
+    ne sont pas modifiés par ce formulaire.
+</p>
+
+<section class="card admin-form-card" aria-labelledby="titre-formulaire">
+    <div class="section-header">
+        <h2 id="titre-formulaire">Informations du propriétaire</h2>
+    </div>
+
+    <form
+        method="post"
+        action="{% url 'administration:proprietaire_modifier' proprietaire.pk %}"
+        class="admin-form"
+    >
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="admin-alert admin-alert-error" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="admin-form-grid">
+            {% for champ in form %}
+                <div class="admin-form-field">
+                    <label for="{{ champ.id_for_label }}">
+                        {{ champ.label }}
+                        {% if champ.field.required %}
+                            <span class="required-label">(obligatoire)</span>
+                        {% endif %}
+                    </label>
+
+                    {{ champ }}
+
+                    {% if champ.help_text %}
+                        <p class="admin-help">{{ champ.help_text }}</p>
+                    {% endif %}
+
+                    {% if champ.errors %}
+                        <div class="admin-field-errors" role="alert">
+                            {{ champ.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="admin-form-actions">
+            <button type="submit" class="button">
+                Enregistrer les modifications
+            </button>
+
+            <a
+                href="{% url 'administration:proprietaire_detail' proprietaire.pk %}"
+                class="button-outline"
+            >
+                Annuler
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}

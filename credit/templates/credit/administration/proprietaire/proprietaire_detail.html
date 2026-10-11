@@ -1,0 +1,283 @@
+{% extends "credit/administration/base.html" %}
+
+{% block titre %}
+    {{ proprietaire.nom }} — Administration CréditPro
+{% endblock %}
+
+{% block contenu %}
+<div class="detail-navigation">
+    <nav aria-label="Fil d'Ariane">
+        <ol class="breadcrumb">
+            <li>
+                <a href="{% url 'administration:proprietaire_liste' %}">
+                    Propriétaires
+                </a>
+            </li>
+
+            <li aria-current="page">
+                {{ proprietaire.nom }}
+            </li>
+        </ol>
+    </nav>
+
+    <a
+        href="{% url 'administration:proprietaire_liste' %}"
+        class="detail-back"
+    >
+        <span aria-hidden="true">←</span>
+        Retour à la liste
+    </a>
+</div>
+
+<header class="owner-header">
+    <div class="owner-identity">
+        <div class="owner-avatar" aria-hidden="true">
+            {{ proprietaire.nom|slice:":1"|upper }}
+        </div>
+
+        <div>
+            <h1>{{ proprietaire.nom }}</h1>
+
+            <p class="owner-activity">
+                {{ proprietaire.nom_activite|default:"Activité non renseignée" }}
+            </p>
+        </div>
+    </div>
+
+    <div class="owner-statuses" aria-label="États du propriétaire">
+        {% if proprietaire.actif %}
+            <span class="badge active">Espace actif</span>
+        {% else %}
+            <span class="badge suspended">Espace suspendu</span>
+        {% endif %}
+
+        {% if proprietaire.email_est_verifie %}
+            <span class="badge active">E-mail vérifié</span>
+        {% elif proprietaire.email %}
+            <span class="badge suspended">E-mail non vérifié</span>
+        {% else %}
+            <span class="badge neutral">E-mail non renseigné</span>
+        {% endif %}
+    </div>
+</header>
+
+<div class="owner-actions">
+    <a
+        href="{% url 'administration:proprietaire_modifier' proprietaire.pk %}"
+        class="button-outline"
+    >
+        Modifier le profil
+    </a>
+
+    <a
+        href="{% url 'administration:proprietaire_etat' proprietaire.pk %}"
+        class="button-outline {% if proprietaire.actif %}button-warning-outline{% endif %}"
+    >
+        {% if proprietaire.actif %}
+            Suspendre l'espace
+        {% else %}
+            Réactiver l'espace
+        {% endif %}
+    </a>
+
+    <a
+        href="{% url 'administration:proprietaire_historique' proprietaire.pk %}"
+        class="button-outline"
+    >
+        Historique
+    </a>
+</div>
+
+<nav class="detail-sections" aria-label="Sections de la fiche">
+    <a href="#profil">Profil</a>
+    <a href="#etats">États du compte</a>
+    <a href="#abonnement">Abonnement</a>
+    <a href="#dates">Dates enregistrées</a>
+
+    <a
+        href="{% url 'administration:proprietaire_historique' proprietaire.pk %}"
+    >
+        Historique
+    </a>
+</nav>
+
+<div class="owner-grid">
+    <section
+        class="card owner-panel"
+        id="profil"
+        aria-labelledby="titre-profil"
+    >
+        <div class="section-header">
+            <h2 id="titre-profil">Informations du propriétaire</h2>
+        </div>
+
+        <dl class="detail-fields">
+            <div>
+                <dt>Nom</dt>
+                <dd>{{ proprietaire.nom }}</dd>
+            </div>
+
+            <div>
+                <dt>Activité</dt>
+                <dd>
+                    {{ proprietaire.nom_activite|default:"Non renseignée" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>E-mail</dt>
+                <dd>
+                    {{ proprietaire.email|default:"Non renseigné" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Téléphone</dt>
+                <dd>
+                    {{ proprietaire.telephone|default:"Non renseigné" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Adresse</dt>
+                <dd>
+                    {{ proprietaire.adresse|default:"Non renseignée" }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Compte de connexion</dt>
+                <dd>
+                    {{ proprietaire.utilisateur.get_username }}
+                </dd>
+            </div>
+
+            <div>
+                <dt>Inscription de l'espace</dt>
+                <dd>
+                    {{ proprietaire.cree_le|date:"d/m/Y à H:i" }}
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    <div class="owner-side">
+        <section
+            class="card owner-panel"
+            id="etats"
+            aria-labelledby="titre-etats"
+        >
+            <div class="section-header">
+                <h2 id="titre-etats">
+                    États du compte et de l'espace
+                </h2>
+            </div>
+
+            <ul class="access-list">
+                <li>
+                    <span>Compte de connexion</span>
+
+                    {% if proprietaire.utilisateur.is_active %}
+                        <span class="badge active">Actif</span>
+                    {% else %}
+                        <span class="badge suspended">Inactif</span>
+                    {% endif %}
+                </li>
+
+                <li>
+                    <span>Espace métier</span>
+
+                    {% if proprietaire.actif %}
+                        <span class="badge active">Actif</span>
+                    {% else %}
+                        <span class="badge suspended">Suspendu</span>
+                    {% endif %}
+                </li>
+
+                <li>
+                    <span>Vérification de l'e-mail</span>
+
+                    {% if proprietaire.email_est_verifie %}
+                        <span class="badge active">Vérifié</span>
+                    {% elif proprietaire.email %}
+                        <span class="badge suspended">Non vérifié</span>
+                    {% else %}
+                        <span class="badge neutral">Non renseigné</span>
+                    {% endif %}
+                </li>
+            </ul>
+
+            <p class="detail-info">
+                Ces indicateurs présentent les états enregistrés.
+                La vérification de l'e-mail ne constitue pas, à elle seule,
+                une autorisation de connexion.
+                Le changement d'état de l'espace ne modifie pas
+                l'état du compte de connexion.
+            </p>
+        </section>
+
+        <section
+            class="card owner-panel"
+            id="abonnement"
+            aria-labelledby="titre-abonnement"
+        >
+            <div class="section-header">
+                <h2 id="titre-abonnement">Abonnement</h2>
+            </div>
+
+            <div class="detail-placeholder">
+                <span class="badge neutral">À développer</span>
+
+                <p>
+                    La gestion des abonnements n'est pas encore intégrée
+                    à cette fiche. Aucune offre ni échéance
+                    n'est affichée pour le moment.
+                </p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section
+    class="card owner-panel owner-dates"
+    id="dates"
+    aria-labelledby="titre-dates"
+>
+    <div class="section-header">
+        <h2 id="titre-dates">Dates enregistrées</h2>
+    </div>
+
+    <dl class="detail-fields">
+        <div>
+            <dt>Création de l'espace</dt>
+            <dd>
+                {{ proprietaire.cree_le|date:"d/m/Y à H:i" }}
+            </dd>
+        </div>
+
+        <div>
+            <dt>Vérification de l'e-mail</dt>
+            <dd>
+                {% if proprietaire.email_est_verifie %}
+                    {{ proprietaire.email_verifie_le|date:"d/m/Y à H:i" }}
+                {% else %}
+                    Aucune vérification enregistrée
+                {% endif %}
+            </dd>
+        </div>
+
+        <div>
+            <dt>Dernière modification du profil</dt>
+            <dd>
+                {{ proprietaire.modifie_le|date:"d/m/Y à H:i" }}
+            </dd>
+        </div>
+    </dl>
+
+    <p class="note">
+        Ces dates proviennent du profil du propriétaire.
+        Pour consulter les actions administratives enregistrées,
+        ouvrez la page « Historique ».
+    </p>
+</section>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "credit/administration/base.html" %}
+
+{% block titre %}Tableau de bord — Administration CréditPro{% endblock %}
+
+{% block contenu %}
+<h1>Tableau de bord</h1>
+
+<p class="intro">
+    Vue d'ensemble des propriétaires inscrits sur CréditPro
+    et des derniers espaces créés.
+</p>
+
+<section class="stats" aria-label="Statistiques des propriétaires">
+    <div class="card">
+        <p class="stat-label">Total des propriétaires</p>
+        <p class="stat-value">{{ statistiques.total }}</p>
+    </div>
+
+    <div class="card">
+        <p class="stat-label">Espaces actifs</p>
+        <p class="stat-value">{{ statistiques.espaces_actifs }}</p>
+    </div>
+
+    <div class="card">
+        <p class="stat-label">Espaces suspendus</p>
+        <p class="stat-value">{{ statistiques.espaces_suspendus }}</p>
+    </div>
+
+    <div class="card">
+        <p class="stat-label">E-mails vérifiés</p>
+        <p class="stat-value">{{ statistiques.emails_verifies }}</p>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="titre-derniers-proprietaires">
+    <div class="section-header">
+        <h2 id="titre-derniers-proprietaires">
+            Derniers propriétaires inscrits
+        </h2>
+
+        <a
+            href="{% url 'administration:proprietaire_liste' %}"
+            class="button"
+        >
+            Voir tous les propriétaires
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table aria-labelledby="titre-derniers-proprietaires">
+            <thead>
+                <tr>
+                    <th scope="col">Propriétaire</th>
+                    <th scope="col">Activité</th>
+                    <th scope="col">Contact</th>
+                    <th scope="col">Espace</th>
+                    <th scope="col">Compte</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Inscription</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for proprietaire in derniers_proprietaires %}
+                    <tr>
+                        <td>
+                            <a
+                                href="{% url 'administration:proprietaire_detail' pk=proprietaire.pk %}"
+                            >
+                                {{ proprietaire.nom|default:"Non renseigné" }}
+                            </a>
+
+                            <span class="secondary-text">
+                                Identifiant :
+                                {{ proprietaire.utilisateur.get_username|default:"—" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ proprietaire.nom_activite|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ proprietaire.telephone|default:"—" }}
+
+                            <span class="secondary-text">
+                                {{ proprietaire.email|default:"E-mail non renseigné" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if proprietaire.actif %}
+                                <span class="badge active">Actif</span>
+                            {% else %}
+                                <span class="badge suspended">Suspendu</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if proprietaire.utilisateur %}
+                                {% if proprietaire.utilisateur.is_active %}
+                                    <span class="badge active">Actif</span>
+                                {% else %}
+                                    <span class="badge suspended">Inactif</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge neutral">Sans compte</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if proprietaire.email and proprietaire.email_verifie_le %}
+                                <span class="badge active">Vérifié</span>
+                            {% elif proprietaire.email %}
+                                <span class="badge suspended">Non vérifié</span>
+                            {% else %}
+                                <span class="badge neutral">Non renseigné</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ proprietaire.cree_le|date:"d/m/Y"|default:"—" }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            Aucun propriétaire n'est encore inscrit.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="note">
+        Ce tableau présente les cinq derniers propriétaires inscrits.
+        Cliquez sur le nom d'un propriétaire pour consulter sa fiche.
+        Pour consulter l'ensemble des propriétaires ou effectuer une recherche,
+        utilisez le bouton « Voir tous les propriétaires ».
+    </p>
+</section>
+{% endblock %}

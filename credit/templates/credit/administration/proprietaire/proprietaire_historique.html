@@ -1,0 +1,148 @@
+{% extends "credit/administration/base.html" %}
+
+{% block titre %}
+    Historique de {{ proprietaire.nom }} — Administration CréditPro
+{% endblock %}
+
+{% block contenu %}
+<div class="detail-navigation">
+    <a
+        href="{% url 'administration:proprietaire_detail' proprietaire.pk %}"
+        class="detail-back"
+    >
+        <span aria-hidden="true">←</span>
+        Retour à la fiche
+    </a>
+</div>
+
+<h1>Historique administratif</h1>
+
+<p class="intro">
+    Actions enregistrées pour {{ proprietaire.nom }}
+    depuis la mise en place du journal administratif.
+</p>
+
+<section class="card" aria-labelledby="titre-historique">
+    <div class="section-header">
+        <h2 id="titre-historique">Actions sur le propriétaire</h2>
+
+        <span>
+            {{ page_obj.paginator.count }}
+            action{{ page_obj.paginator.count|pluralize }}
+        </span>
+    </div>
+
+    <div class="table-wrapper">
+        <table aria-labelledby="titre-historique">
+            <thead>
+                <tr>
+                    <th scope="col">Action</th>
+                    <th scope="col">Détails</th>
+                    <th scope="col">Administrateur</th>
+                    <th scope="col">Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for evenement in page_obj %}
+                    <tr>
+                        <td>
+                            {% if evenement.action == "suspension_espace" %}
+                                <span class="badge suspended">
+                                    {{ evenement.get_action_display }}
+                                </span>
+                            {% elif evenement.action == "reactivation_espace" %}
+                                <span class="badge active">
+                                    {{ evenement.get_action_display }}
+                                </span>
+                            {% else %}
+                                <span class="badge neutral">
+                                    {{ evenement.get_action_display }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if evenement.motif %}
+                                <div class="history-motif">
+                                    {{ evenement.motif|linebreaksbr }}
+                                </div>
+                            {% endif %}
+
+                            {% if evenement.champs_modifies %}
+                                <span class="secondary-text">
+                                    Champs concernés :
+                                    {{ evenement.champs_modifies|join:", " }}
+                                </span>
+                            {% endif %}
+
+                            {% if not evenement.motif and not evenement.champs_modifies %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ evenement.administrateur.get_username }}
+                        </td>
+
+                        <td>
+                            {{ evenement.cree_le|date:"d/m/Y à H:i" }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            Aucune action administrative n'a encore
+                            été enregistrée pour ce propriétaire.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Pagination de l'historique">
+            <div class="filter-actions">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1">Première</a>
+
+                    <a
+                        href="?page={{ page_obj.previous_page_number }}"
+                        rel="prev"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+            </div>
+
+            <span>
+                Page {{ page_obj.number }}
+                sur {{ page_obj.paginator.num_pages }}
+            </span>
+
+            <div class="filter-actions">
+                {% if page_obj.has_next %}
+                    <a
+                        href="?page={{ page_obj.next_page_number }}"
+                        rel="next"
+                    >
+                        Suivante
+                    </a>
+
+                    <a href="?page={{ page_obj.paginator.num_pages }}">
+                        Dernière
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    {% endif %}
+
+    <p class="note">
+        Ce journal contient les modifications, suspensions et réactivations
+        enregistrées par les nouvelles vues administratives.
+        Les actions anciennes et les modifications effectuées
+        par d'autres moyens n'y apparaissent pas automatiquement.
+    </p>
+</section>
+{% endblock %}

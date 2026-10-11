@@ -1,0 +1,292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block titre %}Administration — CréditPro{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/administration.css' %}"
+    >
+
+    {% block styles_supplementaires %}{% endblock %}
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <h2 class="brand">Crédit<span>Pro</span></h2>
+            <p class="subtitle">Administration</p>
+
+            <nav
+                class="navigation"
+                aria-label="Navigation administrative"
+            >
+                <!-- TABLEAU DE BORD -->
+                <a
+                    href="{% url 'administration:tableau_de_bord' %}"
+                    class="menu-item{% if page_active == 'tableau_de_bord' %} selected{% endif %}"
+                    {% if page_active == "tableau_de_bord" %}aria-current="page"{% endif %}
+                >
+                    <svg
+                        class="menu-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="M3 10 12 3l9 7"></path>
+                        <path d="M5 9v12h14V9"></path>
+                        <path d="M9 21v-8h6v8"></path>
+                    </svg>
+
+                    <span class="menu-text">
+                        Tableau de bord
+                    </span>
+                </a>
+
+                <!-- PROPRIÉTAIRES -->
+                <a
+                    href="{% url 'administration:proprietaire_liste' %}"
+                    class="menu-item{% if page_active == 'proprietaires' %} selected{% endif %}"
+                    {% if page_active == "proprietaires" %}aria-current="page"{% endif %}
+                >
+                    <svg
+                        class="menu-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <circle cx="9" cy="7" r="3"></circle>
+                        <path d="M3 21v-2a6 6 0 0 1 12 0v2"></path>
+                        <path d="M16 4a3 3 0 0 1 0 6"></path>
+                        <path d="M17 14a5 5 0 0 1 4 5v2"></path>
+                    </svg>
+
+                    <span class="menu-text">
+                        Propriétaires
+                    </span>
+                </a>
+
+                <!-- ABONNEMENTS -->
+                <a
+                    href="{% url 'administration:abonnement_liste' %}"
+                    class="menu-item{% if page_active == 'abonnements' %} selected{% endif %}"
+                    {% if page_active == "abonnements" %}aria-current="page"{% endif %}
+                >
+                    <svg
+                        class="menu-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <rect
+                            x="3"
+                            y="5"
+                            width="18"
+                            height="16"
+                            rx="2"
+                        ></rect>
+                        <path d="M16 3v4M8 3v4M3 11h18"></path>
+                        <path d="m9 16 2 2 4-4"></path>
+                    </svg>
+
+                    <span class="menu-text">
+                        Abonnements
+                    </span>
+                </a>
+
+                <!-- PAIEMENTS -->
+                <span
+                    class="pending menu-item"
+                    aria-disabled="true"
+                >
+                    <svg
+                        class="menu-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <rect
+                            x="3"
+                            y="5"
+                            width="18"
+                            height="14"
+                            rx="2"
+                        ></rect>
+                        <path d="M3 10h18M7 15h4"></path>
+                    </svg>
+
+                    <span class="menu-text">
+                        Paiements
+                        <small>À développer</small>
+                    </span>
+                </span>
+
+                <!-- HISTORIQUE -->
+                <span
+                    class="pending menu-item"
+                    aria-disabled="true"
+                >
+                    <svg
+                        class="menu-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="M3 11a9 9 0 1 1 2.6 7.4"></path>
+                        <path d="M3 4v7h7"></path>
+                        <path d="M12 7v5l3 2"></path>
+                    </svg>
+
+                    <span class="menu-text">
+                        Historique
+                        <small>À développer</small>
+                    </span>
+                </span>
+
+                <!-- ADMINISTRATEURS -->
+                <span
+                    class="pending menu-item"
+                    aria-disabled="true"
+                >
+                    <svg
+                        class="menu-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"
+                        ></path>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+
+                    <span class="menu-text">
+                        Administrateurs
+                        <small>À développer</small>
+                    </span>
+                </span>
+
+                <!-- PARAMÈTRES -->
+                <a
+                    href="{% url 'administration:parametres_general' %}"
+                    class="menu-item{% if page_active == 'parametres' %} selected{% endif %}"
+                    {% if page_active == "parametres" %}aria-current="page"{% endif %}
+                >
+                    <svg
+                        class="menu-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"
+                        ></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+
+                    <span class="menu-text">
+                        Paramètres
+                    </span>
+                </a>
+
+                <!-- ADMINISTRATION DJANGO -->
+                <a
+                    href="{% url 'admin:index' %}"
+                    class="menu-item"
+                >
+                    <svg
+                        class="menu-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <rect
+                            x="4"
+                            y="10"
+                            width="16"
+                            height="11"
+                            rx="2"
+                        ></rect>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                        <path d="M12 14v3"></path>
+                    </svg>
+
+                    <span class="menu-text">
+                        Administration Django
+                    </span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="content">
+            <header class="topbar">
+                <span>Gestion de la plateforme</span>
+
+                <div>
+                    {{ administrateur.get_username }}
+                    ·
+                    <a href="{% url 'admin:password_change' %}">
+                        Modifier mon mot de passe
+                    </a>
+                </div>
+            </header>
+
+            <main>
+                {% block contenu %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+{% extends "credit/administration/base.html" %}
+
+{% block titre %}
+    {{ titre_action }} — Administration CréditPro
+{% endblock %}
+
+{% block contenu %}
+<div class="detail-navigation">
+    <a
+        href="{% url 'administration:proprietaire_detail' proprietaire.pk %}"
+        class="detail-back"
+    >
+        <span aria-hidden="true">←</span>
+        Retour à la fiche
+    </a>
+</div>
+
+<h1>{{ titre_action }}</h1>
+
+<p class="intro">
+    Propriétaire : {{ proprietaire.nom }}
+    {% if proprietaire.nom_activite %}
+        — {{ proprietaire.nom_activite }}
+    {% endif %}
+</p>
+
+<section class="card admin-form-card" aria-labelledby="titre-confirmation">
+    <div class="section-header">
+        <h2 id="titre-confirmation">Confirmation du changement d'état</h2>
+    </div>
+
+    {% if action_proposee == "suspendre" %}
+        <div class="admin-alert admin-alert-warning">
+            <p>
+                Vous allez suspendre l'espace de {{ proprietaire.nom }}.
+            </p>
+            <p>
+                Les données seront conservées. Les pages qui contrôlent
+                l'état de l'espace refuseront les nouvelles requêtes
+                du propriétaire, y compris avec une session déjà ouverte.
+            </p>
+        </div>
+    {% else %}
+        <div class="admin-alert admin-alert-info">
+            <p>
+                Vous allez réactiver l'espace de {{ proprietaire.nom }}.
+            </p>
+            <p>
+                Cette action ne réactive pas un compte de connexion
+                inactif et ne remplace pas la vérification par e-mail.
+            </p>
+        </div>
+    {% endif %}
+
+    <form
+        method="post"
+        action="{% url 'administration:proprietaire_etat' proprietaire.pk %}"
+        class="admin-form"
+    >
+        {% csrf_token %}
+
+        {{ form.action }}
+
+        {% if form.non_field_errors %}
+            <div class="admin-alert admin-alert-error" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% if form.action.errors %}
+            <div class="admin-alert admin-alert-error" role="alert">
+                {{ form.action.errors }}
+                <p>
+                    Revenez à la fiche et ouvrez à nouveau cette page.
+                </p>
+            </div>
+        {% endif %}
+
+        <div class="admin-form-field">
+            <label for="{{ form.motif.id_for_label }}">
+                {{ form.motif.label }}
+                <span class="required-label">(obligatoire)</span>
+            </label>
+
+            {{ form.motif }}
+
+            {% if form.motif.errors %}
+                <div class="admin-field-errors" role="alert">
+                    {{ form.motif.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="admin-checkbox-field">
+            <label for="{{ form.confirmation.id_for_label }}">
+                {{ form.confirmation }}
+                <span>{{ form.confirmation.label }}</span>
+            </label>
+
+            {% if form.confirmation.errors %}
+                <div class="admin-field-errors" role="alert">
+                    {{ form.confirmation.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <p class="note">
+            Le motif, la date et l'administrateur seront enregistrés
+            dans l'historique de ce propriétaire.
+        </p>
+
+        <div class="admin-form-actions">
+            <button
+                type="submit"
+                class="button {% if action_proposee == 'suspendre' %}button-warning{% endif %}"
+            >
+                {{ titre_action }}
+            </button>
+
+            <a
+                href="{% url 'administration:proprietaire_detail' proprietaire.pk %}"
+                class="button-outline"
+            >
+                Annuler
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}

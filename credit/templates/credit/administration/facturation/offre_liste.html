@@ -1,0 +1,57 @@
+{% extends "credit/administration/base.html" %}
+{% load static %}
+
+{% block titre %}Offres — Administration CréditPro{% endblock %}
+
+{% block styles_supplementaires %}
+<link
+    rel="stylesheet"
+    href="{% static 'credit/css/administration_facturation.css' %}"
+>
+{% endblock %}
+
+{% block contenu %}
+<div class="facturation">
+    <a
+        href="{% url 'administration:abonnement_liste' %}"
+        class="detail-back"
+    >
+        ← Retour aux abonnements
+    </a>
+
+    <header class="fact-page-header fact-detail-header">
+        <div>
+            <h1>Offres d'abonnement</h1>
+            <p class="intro">
+                Consultez les offres enregistrées pour CréditPro.
+                Leur modification sera ajoutée dans une prochaine étape.
+            </p>
+        </div>
+    </header>
+
+    <div class="fact-offer-grid">
+        {% for offre in offres %}
+            <section class="card fact-offer-card">
+                <h2>{{ offre.nom }}</h2>
+
+                <p class="fact-offer-price">
+                    {{ offre.prix|floatformat:"0" }}
+                    <span>FCFA</span>
+                </p>
+
+                <p>{{ offre.description }}</p>
+
+                {% if offre.active %}
+                    <span class="fact-badge fact-badge-active">Disponible</span>
+                {% else %}
+                    <span class="fact-badge fact-badge-expired">
+                        Non disponible
+                    </span>
+                {% endif %}
+            </section>
+        {% empty %}
+            <p>Aucune offre n'est enregistrée.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,301 @@
+{% extends "credit/administration/base.html" %}
+{% load static %}
+
+{% block titre %}Abonnements — Administration CréditPro{% endblock %}
+
+{% block styles_supplementaires %}
+<link
+    rel="stylesheet"
+    href="{% static 'credit/css/administration_facturation.css' %}"
+>
+{% endblock %}
+
+{% block contenu %}
+<div class="facturation">
+    <header class="fact-page-header">
+        <div>
+            <h1>Abonnements</h1>
+            <p class="intro">
+                Suivez les offres, les renouvellements et les échéances.
+            </p>
+        </div>
+
+        <a
+            href="{% url 'administration:offre_liste' %}"
+            class="fact-offers-button"
+        >
+            Voir les offres
+        </a>
+    </header>
+
+    <section class="fact-stats" aria-label="Statistiques des abonnements">
+        <div class="fact-stat-card">
+            <span class="fact-stat-icon fact-icon-green" aria-hidden="true">
+                ✓
+            </span>
+            <div>
+                <p class="fact-stat-label">Actifs</p>
+                <p class="fact-stat-value">{{ statistiques.actifs }}</p>
+            </div>
+        </div>
+
+        <div class="fact-stat-card">
+            <span class="fact-stat-icon fact-icon-orange" aria-hidden="true">
+                ▦
+            </span>
+            <div>
+                <p class="fact-stat-label">Expirent bientôt</p>
+                <p class="fact-stat-value">
+                    {{ statistiques.expirent_bientot }}
+                </p>
+            </div>
+        </div>
+
+        <div class="fact-stat-card">
+            <span class="fact-stat-icon fact-icon-gray" aria-hidden="true">
+                ◷
+            </span>
+            <div>
+                <p class="fact-stat-label">Expirés</p>
+                <p class="fact-stat-value">{{ statistiques.expires }}</p>
+            </div>
+        </div>
+
+        <div class="fact-stat-card">
+            <span class="fact-stat-icon fact-icon-blue" aria-hidden="true">
+                ◇
+            </span>
+            <div>
+                <p class="fact-stat-label">En essai</p>
+                <p class="fact-stat-value">{{ statistiques.en_essai }}</p>
+            </div>
+        </div>
+    </section>
+
+    <form
+        method="get"
+        action="{% url 'administration:abonnement_liste' %}"
+        class="fact-filters"
+        role="search"
+        aria-label="Rechercher et filtrer les abonnements"
+    >
+        <div class="fact-field fact-search">
+            <label for="fact-recherche">Recherche</label>
+            <input
+                type="search"
+                id="fact-recherche"
+                name="q"
+                value="{{ recherche }}"
+                maxlength="150"
+                placeholder="Rechercher un propriétaire"
+            >
+        </div>
+
+        <div class="fact-field">
+            <label for="fact-offre">Offre</label>
+            <select id="fact-offre" name="offre">
+                <option value="">Toutes les offres</option>
+                {% for valeur, libelle in choix_offres %}
+                    <option
+                        value="{{ valeur }}"
+                        {% if offre == valeur %}selected{% endif %}
+                    >
+                        {{ libelle }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fact-field">
+            <label for="fact-etat">État</label>
+            <select id="fact-etat" name="etat">
+                <option value="">Tous les états</option>
+                {% for valeur, libelle in choix_etats %}
+                    <option
+                        value="{{ valeur }}"
+                        {% if etat == valeur %}selected{% endif %}
+                    >
+                        {{ libelle }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fact-field">
+            <label for="fact-echeance">Échéance</label>
+            <select id="fact-echeance" name="echeance">
+                <option value="">Toutes les échéances</option>
+                {% for valeur, libelle in choix_echeances %}
+                    <option
+                        value="{{ valeur }}"
+                        {% if echeance == valeur %}selected{% endif %}
+                    >
+                        {{ libelle }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="fact-filter-actions">
+            <button type="submit" class="button">Appliquer</button>
+            <a href="{% url 'administration:abonnement_liste' %}">
+                Réinitialiser
+            </a>
+        </div>
+    </form>
+
+    <section class="fact-table-card" aria-label="Liste des abonnements">
+        <div class="fact-table-scroll">
+            <table class="fact-table">
+                <caption class="fact-sr-only">
+                    Période d'abonnement retenue pour chaque propriétaire
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Propriétaire</th>
+                        <th scope="col">Activité</th>
+                        <th scope="col">Offre</th>
+                        <th scope="col">État</th>
+                        <th scope="col">Début</th>
+                        <th scope="col">Échéance</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for abonnement in page_obj %}
+                        <tr>
+                            <td>
+                                <a
+                                    href="{% url 'administration:proprietaire_detail' abonnement.proprietaire_id %}"
+                                    class="fact-owner-link"
+                                >
+                                    {{ abonnement.proprietaire.nom }}
+                                </a>
+                            </td>
+                            <td>
+                                {{ abonnement.proprietaire.nom_activite|default:"—" }}
+                            </td>
+                            <td>{{ abonnement.nom_offre_applique }}</td>
+                            <td>
+                                {% include "credit/administration/facturation/abonnement_badge.html" with etat=abonnement.etat_affiche only %}
+                            </td>
+                            <td>{{ abonnement.debut_le|date:"d/m/Y" }}</td>
+                            <td>{{ abonnement.echeance_le|date:"d/m/Y" }}</td>
+                            <td>
+                                <a
+                                    href="{% url 'administration:abonnement_detail' abonnement.pk %}"
+                                    class="fact-detail-button"
+                                >
+                                    Voir détail
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                Aucun abonnement ne correspond à cette recherche.
+                                Si aucune période n'a encore été attribuée,
+                                cette liste est normalement vide.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="fact-table-footer">
+            <span>
+                {{ page_obj.paginator.count }}
+                résultat{{ page_obj.paginator.count|pluralize }}
+                {% if page_obj.paginator.count %}
+                    — {{ page_obj.start_index }} à {{ page_obj.end_index }}
+                {% endif %}
+            </span>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="fact-pagination" aria-label="Pagination">
+                    {% if page_obj.has_previous %}
+                        <a
+                            href="?{% if parametres_pagination %}{{ parametres_pagination }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+                            rel="prev"
+                            aria-label="Page précédente"
+                        >
+                            ‹
+                        </a>
+                    {% endif %}
+
+                    <span class="fact-current-page" aria-current="page">
+                        {{ page_obj.number }}
+                    </span>
+
+                    <span>sur {{ page_obj.paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+                        <a
+                            href="?{% if parametres_pagination %}{{ parametres_pagination }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+                            rel="next"
+                            aria-label="Page suivante"
+                        >
+                            ›
+                        </a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="fact-renewals" aria-labelledby="fact-renewals-title">
+        <div class="fact-section-heading">
+            <span class="fact-heading-icon" aria-hidden="true">▦</span>
+            <h2 id="fact-renewals-title">Renouvellements à suivre</h2>
+        </div>
+
+        <ul class="fact-renewal-list">
+            {% for abonnement in renouvellements %}
+                <li>
+                    <div class="fact-renewal-description">
+                        <a
+                            href="{% url 'administration:abonnement_detail' abonnement.pk %}"
+                        >
+                            {{ abonnement.proprietaire.nom }}
+                        </a>
+                        <span>
+                            {{ abonnement.proprietaire.nom_activite|default:"Activité non renseignée" }}
+                        </span>
+                        <span>{{ abonnement.nom_offre_applique }}</span>
+                    </div>
+
+                    <span
+                        class="fact-renewal-date {% if abonnement.etat_affiche == 'essai' %}fact-date-trial{% endif %}"
+                    >
+                        {{ abonnement.echeance_le|date:"d/m/Y" }}
+                    </span>
+                </li>
+            {% empty %}
+                <li class="fact-empty">
+                    Aucun renouvellement à suivre pour le moment.
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if nombre_renouvellements > 10 %}
+            <p class="fact-footnote">
+                Les 10 premières échéances sont affichées sur
+                {{ nombre_renouvellements }} périodes à suivre.
+            </p>
+        {% endif %}
+    </section>
+
+    <p class="fact-footnote">
+        Les compteurs sont indépendants des filtres.
+        « Expirent bientôt » inclut les essais et recoupe les autres compteurs.
+        En grâce : {{ statistiques.en_grace }}.
+        À venir : {{ statistiques.a_venir }}.
+    </p>
+
+    <p class="fact-footnote">
+        Le bloc des renouvellements présente le suivi global,
+        indépendamment des filtres du tableau.
+    </p>
+</div>
+{% endblock %}

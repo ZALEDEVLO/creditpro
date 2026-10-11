@@ -1,28 +1,42 @@
-﻿# Environnements virtuels
+﻿# ==================================================
+# CRÉDITPRO — FICHIERS À EXCLURE DE GIT
+# ==================================================
+
+
+# Environnements virtuels
 .venv/
 venv/
 
-# Fichiers Python generes
+
+# Fichiers Python générés
 __pycache__/
 *.py[cod]
+
 
 # Secrets et configuration locale
 .env
 .env.*
 !.env.example
 
-# Base de donnees locale
-db.sqlite3
-db.sqlite3-journal
-db.sqlite3-wal
-db.sqlite3-shm
+
+# Bases de données SQLite locales et sauvegardes
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
 
 # Journaux
 *.log
 
-# Fichiers collectes et fichiers utilisateurs
+
+# Fichiers statiques collectés
 /staticfiles/
+
+
+# Fichiers téléversés par les utilisateurs
 /media/
+
 
 # Fichiers Windows
 Thumbs.db

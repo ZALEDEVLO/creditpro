@@ -1,0 +1,615 @@
+/* ==================================================
+   CRÉDITPRO — FACTURATION ADMINISTRATIVE
+   ================================================== */
+
+.facturation {
+    min-width: 0;
+    color: var(--text);
+}
+
+.facturation .fact-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.facturation .fact-page-header h1 {
+    margin-bottom: 7px;
+}
+
+.facturation .fact-page-header .intro {
+    margin-bottom: 0;
+}
+
+.facturation .fact-offers-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    padding: 9px 16px;
+    color: #ffffff;
+    background: #0eaa80;
+    border: 1px solid #0eaa80;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.facturation .fact-offers-button:hover {
+    background: #088864;
+    border-color: #088864;
+}
+
+/* Statistiques */
+
+.facturation .fact-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.facturation .fact-stat-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    min-width: 0;
+    min-height: 110px;
+    padding: 23px 20px;
+    background: #ffffff;
+    border: 1px solid #e8edf4;
+    border-radius: 9px;
+    box-shadow: 0 2px 10px rgba(16, 42, 67, 0.025);
+}
+
+.facturation .fact-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 33px;
+    height: 33px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 21px;
+    line-height: 1;
+}
+
+.facturation .fact-icon-green {
+    background: #13b487;
+}
+
+.facturation .fact-icon-orange {
+    background: #f2ae37;
+}
+
+.facturation .fact-icon-gray {
+    background: #9ba7b6;
+}
+
+.facturation .fact-icon-blue {
+    background: #1676e6;
+}
+
+.facturation .fact-stat-label {
+    margin: 0 0 7px;
+    font-size: 13px;
+    color: #29425e;
+}
+
+.facturation .fact-stat-value {
+    margin: 0;
+    color: #102d4d;
+    font-size: 33px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Filtres */
+
+.facturation .fact-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e8edf4;
+    border-radius: 9px;
+}
+
+.facturation .fact-field {
+    display: grid;
+    gap: 5px;
+    flex: 1 1 170px;
+    min-width: 0;
+}
+
+.facturation .fact-search {
+    flex: 1.4 1 240px;
+}
+
+.facturation .fact-field label {
+    color: #6a7c90;
+    font-size: 12px;
+}
+
+.facturation .fact-field input,
+.facturation .fact-field select {
+    width: 100%;
+    min-height: 39px;
+    padding: 9px 11px;
+    color: #203c56;
+    background: #ffffff;
+    border: 1px solid #e1e8f0;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.facturation .fact-field input::placeholder {
+    color: #7d8fa2;
+}
+
+.facturation .fact-field input:focus,
+.facturation .fact-field select:focus {
+    border-color: #84b7e2;
+}
+
+.facturation .fact-filter-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+.facturation .fact-filter-actions .button {
+    min-height: 39px;
+    padding: 9px 14px;
+    font-size: 12px;
+}
+
+.facturation .fact-filter-actions > a {
+    color: var(--blue);
+    font-size: 12px;
+}
+
+/* Tableau */
+
+.facturation .fact-table-card {
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 9px;
+}
+
+.facturation .fact-table-scroll {
+    overflow-x: auto;
+}
+
+.facturation .fact-table {
+    width: 100%;
+    min-width: 900px;
+}
+
+.facturation .fact-table th {
+    padding: 18px;
+    color: #173553;
+    background: #f5f7fc;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.facturation .fact-table td {
+    padding: 18px;
+    color: #506780;
+    font-size: 13px;
+}
+
+.facturation .fact-table tbody tr {
+    background: #ffffff;
+}
+
+.facturation .fact-table tbody tr:hover {
+    background: #f7fbff;
+}
+
+.facturation .fact-table td:nth-child(5),
+.facturation .fact-table td:nth-child(6) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.facturation .fact-table td:last-child {
+    text-align: right;
+}
+
+.facturation .fact-table th:last-child {
+    text-align: right;
+}
+
+.facturation .fact-owner-link {
+    color: #193652;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.facturation .fact-owner-link:hover {
+    color: var(--blue);
+    text-decoration: underline;
+}
+
+.facturation .fact-detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 14px;
+    border-radius: 20px;
+    color: #146ac0;
+    background: #edf3ff;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.facturation .fact-detail-button:hover {
+    background: #dfeaff;
+    text-decoration: none;
+}
+
+.facturation .fact-table td[colspan] {
+    padding: 38px 22px;
+    text-align: center;
+    white-space: normal;
+    font-weight: 400;
+    line-height: 1.8;
+}
+
+/* Badges */
+
+.facturation .fact-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.facturation .fact-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.facturation .fact-badge-active {
+    color: #0c9d75;
+    background: #e0f6ed;
+}
+
+.facturation .fact-badge-warning {
+    color: #cf8b21;
+    background: #fff5e7;
+}
+
+.facturation .fact-badge-expired {
+    color: #718095;
+    background: #f0f3f7;
+}
+
+.facturation .fact-badge-trial {
+    color: #1672d6;
+    background: #eaf2ff;
+}
+
+/* Pied du tableau et pagination */
+
+.facturation .fact-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    min-height: 58px;
+    padding: 14px 18px;
+    border-top: 1px solid #edf1f6;
+    color: #718397;
+    font-size: 12px;
+}
+
+.facturation .fact-pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.facturation .fact-pagination a,
+.facturation .fact-current-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 33px;
+    min-height: 33px;
+    padding: 5px 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.facturation .fact-pagination a {
+    color: #244763;
+    background: #ffffff;
+}
+
+.facturation .fact-pagination a:hover {
+    background: #edf4ff;
+}
+
+.facturation .fact-current-page {
+    color: #ffffff;
+    background: #102f50;
+    border-color: #102f50;
+}
+
+/* Renouvellements */
+
+.facturation .fact-renewals {
+    margin-top: 18px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e8edf4;
+    border-radius: 9px;
+}
+
+.facturation .fact-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.facturation .fact-section-heading h2 {
+    margin: 0;
+    color: #173553;
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.facturation .fact-heading-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
+    color: #ffffff;
+    background: #12aa82;
+    font-size: 18px;
+}
+
+.facturation .fact-renewal-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.facturation .fact-renewal-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.facturation .fact-renewal-list li:last-child {
+    border-bottom: 0;
+}
+
+.facturation .fact-renewal-description {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+    color: #536b83;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.facturation .fact-renewal-description a {
+    color: #173553;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.facturation .fact-renewal-description a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+}
+
+.facturation .fact-renewal-description > span::before {
+    content: "—";
+    margin-right: 10px;
+    color: #8b9aad;
+}
+
+.facturation .fact-renewal-date {
+    padding: 4px 11px;
+    color: #ca8b27;
+    background: #fff6e9;
+    border-radius: 18px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.facturation .fact-date-trial {
+    color: #267acb;
+    background: #edf3ff;
+}
+
+.facturation .fact-empty {
+    color: #718397;
+    font-size: 13px;
+}
+
+.facturation .fact-footnote {
+    margin: 18px 0 0;
+    color: #718397;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* Détail et offres */
+
+.facturation .fact-detail-header {
+    margin-top: 24px;
+}
+
+.facturation .fact-offer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.facturation .fact-offer-card h2 {
+    margin: 0;
+    color: #173553;
+    font-size: 19px;
+}
+
+.facturation .fact-offer-price {
+    margin: 20px 0;
+    color: #103453;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.facturation .fact-offer-price span {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.facturation .fact-offer-card > p:not(.fact-offer-price) {
+    color: #647a90;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Texte réservé aux lecteurs d'écran */
+
+.facturation .fact-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Adaptation aux écrans */
+
+@media (max-width: 1100px) {
+    .facturation .fact-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .facturation .fact-search {
+        flex-basis: 100%;
+    }
+
+    .facturation .fact-offer-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .facturation .fact-page-header {
+        align-items: flex-start;
+    }
+
+    .facturation .fact-stats {
+        gap: 12px;
+    }
+
+    .facturation .fact-stat-card {
+        gap: 12px;
+        padding: 18px 14px;
+    }
+
+    .facturation .fact-stat-label {
+        font-size: 12px;
+    }
+
+    .facturation .fact-stat-value {
+        font-size: 28px;
+    }
+
+    .facturation .fact-field,
+    .facturation .fact-search {
+        flex: 1 1 100%;
+    }
+
+    .facturation .fact-filter-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .facturation .fact-renewals {
+        padding: 16px;
+    }
+
+    .facturation .fact-table-footer {
+        justify-content: center;
+    }
+
+    .facturation .fact-table-footer > span {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 420px) {
+    .facturation .fact-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    .facturation .fact-filters,
+    .facturation .fact-offers-button,
+    .facturation .fact-pagination,
+    .facturation .fact-detail-button {
+        display: none;
+    }
+
+    .facturation .fact-table-scroll {
+        overflow: visible;
+    }
+
+    .facturation .fact-table {
+        min-width: 0;
+    }
+
+    .facturation .fact-table th,
+    .facturation .fact-table td {
+        padding: 8px;
+        font-size: 10px;
+    }
+}

@@ -1,0 +1,282 @@
+{% extends "credit/administration/base.html" %}
+
+{% block titre %}Propriétaires — Administration CréditPro{% endblock %}
+
+{% block contenu %}
+<h1>Propriétaires</h1>
+
+<p class="intro">
+    Consultez les propriétaires inscrits et recherchez un espace
+    selon son propriétaire, son activité ou ses coordonnées.
+    Cliquez sur un nom pour ouvrir sa fiche détaillée.
+</p>
+
+<section class="stats stats-three" aria-label="Statistiques des propriétaires">
+    <div class="card">
+        <p class="stat-label">Total des propriétaires</p>
+        <p class="stat-value">{{ statistiques.total }}</p>
+    </div>
+
+    <div class="card">
+        <p class="stat-label">Espaces actifs</p>
+        <p class="stat-value">{{ statistiques.espaces_actifs }}</p>
+    </div>
+
+    <div class="card">
+        <p class="stat-label">Espaces suspendus</p>
+        <p class="stat-value">{{ statistiques.espaces_suspendus }}</p>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="titre-liste">
+    <div class="section-header">
+        <h2 id="titre-liste">Liste des propriétaires</h2>
+
+        <span>
+            {{ page_obj.paginator.count }}
+            résultat{{ page_obj.paginator.count|pluralize }}
+        </span>
+    </div>
+
+    <form
+        method="get"
+        action="{% url 'administration:proprietaire_liste' %}"
+        class="filters"
+        role="search"
+        aria-label="Rechercher et filtrer les propriétaires"
+    >
+        <div class="filter-field">
+            <label for="recherche">Recherche</label>
+
+            <input
+                type="search"
+                id="recherche"
+                name="q"
+                value="{{ recherche }}"
+                maxlength="150"
+                placeholder="Nom, activité, téléphone, e-mail…"
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="filtre-espace">État de l'espace</label>
+
+            <select id="filtre-espace" name="espace">
+                <option value="">Tous les espaces</option>
+
+                <option
+                    value="actif"
+                    {% if espace == "actif" %}selected{% endif %}
+                >
+                    Actifs
+                </option>
+
+                <option
+                    value="suspendu"
+                    {% if espace == "suspendu" %}selected{% endif %}
+                >
+                    Suspendus
+                </option>
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="filtre-compte">État du compte</label>
+
+            <select id="filtre-compte" name="compte">
+                <option value="">Tous les comptes</option>
+
+                <option
+                    value="actif"
+                    {% if compte == "actif" %}selected{% endif %}
+                >
+                    Actifs
+                </option>
+
+                <option
+                    value="inactif"
+                    {% if compte == "inactif" %}selected{% endif %}
+                >
+                    Inactifs
+                </option>
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="filtre-verification">Vérification de l'e-mail</label>
+
+            <select id="filtre-verification" name="verification">
+                <option value="">Tous les e-mails</option>
+
+                <option
+                    value="verifie"
+                    {% if verification == "verifie" %}selected{% endif %}
+                >
+                    Vérifiés
+                </option>
+
+                <option
+                    value="non_verifie"
+                    {% if verification == "non_verifie" %}selected{% endif %}
+                >
+                    Non vérifiés ou absents
+                </option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="button">
+                Appliquer
+            </button>
+
+            <a href="{% url 'administration:proprietaire_liste' %}">
+                Réinitialiser
+            </a>
+        </div>
+    </form>
+
+    <div class="table-wrapper">
+        <table aria-labelledby="titre-liste">
+            <thead>
+                <tr>
+                    <th scope="col">Propriétaire</th>
+                    <th scope="col">Activité</th>
+                    <th scope="col">Contact</th>
+                    <th scope="col">Espace</th>
+                    <th scope="col">Compte</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Inscription</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for proprietaire in page_obj %}
+                    <tr>
+                        <td>
+                            <a
+                                href="{% url 'administration:proprietaire_detail' proprietaire.pk %}"
+                            >
+                                {{ proprietaire.nom|default:"Non renseigné" }}
+                            </a>
+
+                            <span class="secondary-text">
+                                Identifiant :
+                                {{ proprietaire.utilisateur.get_username|default:"—" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ proprietaire.nom_activite|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ proprietaire.telephone|default:"—" }}
+
+                            <span class="secondary-text">
+                                {{ proprietaire.email|default:"E-mail non renseigné" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if proprietaire.actif %}
+                                <span class="badge active">Actif</span>
+                            {% else %}
+                                <span class="badge suspended">Suspendu</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if proprietaire.utilisateur %}
+                                {% if proprietaire.utilisateur.is_active %}
+                                    <span class="badge active">Actif</span>
+                                {% else %}
+                                    <span class="badge suspended">Inactif</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge neutral">Sans compte</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if proprietaire.email_est_verifie %}
+                                <span class="badge active">Vérifié</span>
+                            {% elif proprietaire.email %}
+                                <span class="badge suspended">Non vérifié</span>
+                            {% else %}
+                                <span class="badge neutral">Non renseigné</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ proprietaire.cree_le|date:"d/m/Y"|default:"—" }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            Aucun propriétaire ne correspond à votre recherche.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.count %}
+        <p class="note">
+            Affichage de {{ page_obj.start_index }}
+            à {{ page_obj.end_index }}
+            sur {{ page_obj.paginator.count }}
+            résultat{{ page_obj.paginator.count|pluralize }}.
+        </p>
+    {% endif %}
+
+    {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Pagination des propriétaires">
+            <div class="filter-actions">
+                {% if page_obj.has_previous %}
+                    <a
+                        href="?{% if parametres_pagination %}{{ parametres_pagination }}&amp;{% endif %}page=1"
+                    >
+                        Première
+                    </a>
+
+                    <a
+                        href="?{% if parametres_pagination %}{{ parametres_pagination }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+                        rel="prev"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+            </div>
+
+            <span>
+                Page {{ page_obj.number }}
+                sur {{ page_obj.paginator.num_pages }}
+            </span>
+
+            <div class="filter-actions">
+                {% if page_obj.has_next %}
+                    <a
+                        href="?{% if parametres_pagination %}{{ parametres_pagination }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+                        rel="next"
+                    >
+                        Suivante
+                    </a>
+
+                    <a
+                        href="?{% if parametres_pagination %}{{ parametres_pagination }}&amp;{% endif %}page={{ page_obj.paginator.num_pages }}"
+                    >
+                        Dernière
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    {% endif %}
+
+    <p class="note">
+        Les compteurs représentent tous les propriétaires, indépendamment
+        des filtres. Cette page est réservée à la consultation.
+    </p>
+</section>
+{% endblock %}
