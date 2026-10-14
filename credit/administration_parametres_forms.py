@@ -1,6 +1,9 @@
 from django import forms
 
-from .models import ParametresPlateforme
+from .models import (
+    ParametresAbonnement,
+    ParametresPlateforme,
+)
 
 
 # ==================================================
@@ -115,6 +118,8 @@ class ParametresGenerauxAdministrationForm(forms.ModelForm):
             .strip()
             .upper()
         )
+
+
 # ==================================================
 # FORMULAIRE DES NOTIFICATIONS ADMINISTRATIVES
 # ==================================================
@@ -247,8 +252,7 @@ class ParametresNotificationsAdministrationForm(forms.ModelForm):
                 "class": "parametres-interrupteur-input",
             })
 
-        # Chaque interrupteur du tableau reçoit un libellé
-        # explicite pour identifier l'événement et son canal.
+        # Identifier l'événement et son canal.
         for libelle, champ_admin, champ_email in self.EVENEMENTS:
             self.fields[champ_admin].label = (
                 f"{libelle} — dans l'administration"
@@ -314,3 +318,106 @@ class ParametresNotificationsAdministrationForm(forms.ModelForm):
             }
             for libelle, champ_admin, champ_email in self.EVENEMENTS
         ]
+
+
+# ==================================================
+# FORMULAIRE DES PARAMÈTRES D'ABONNEMENT
+# ==================================================
+class ParametresAbonnementsAdministrationForm(forms.ModelForm):
+    """Modification des règles actuellement raccordées au service."""
+
+    class Meta:
+        model = ParametresAbonnement
+
+        fields = [
+            "essai_active",
+            "duree_essai_jours",
+            "regle_expiration",
+            "duree_grace_jours",
+            "seuil_expiration_jours",
+        ]
+
+        labels = {
+            "essai_active": "Activer la période d'essai",
+            "duree_essai_jours": "Durée de l'essai en jours",
+            "regle_expiration": "Règle à l'expiration",
+            "duree_grace_jours": "Durée du délai de grâce en jours",
+            "seuil_expiration_jours": "Seuil d'échéance proche en jours",
+        }
+
+        widgets = {
+            "essai_active": forms.CheckboxInput(
+                attrs={
+                    "class": "parametres-interrupteur-input",
+                },
+            ),
+            "duree_essai_jours": forms.NumberInput(
+                attrs={
+                    "class": "parametres-input",
+                    "min": "1",
+                    "max": "365",
+                    "step": "1",
+                },
+            ),
+            "duree_grace_jours": forms.NumberInput(
+                attrs={
+                    "class": "parametres-input",
+                    "min": "1",
+                    "max": "30",
+                    "step": "1",
+                },
+            ),
+            "seuil_expiration_jours": forms.NumberInput(
+                attrs={
+                    "class": "parametres-input",
+                    "min": "1",
+                    "max": "30",
+                    "step": "1",
+                },
+            ),
+        }
+
+        help_texts = {
+            "essai_active": (
+                "Désactiver l'essai empêche les nouvelles attributions. "
+                "Les essais déjà attribués sont conservés."
+            ),
+            "duree_essai_jours": (
+                "De 1 à 365 jours. Cette durée s'applique "
+                "aux prochains essais attribués."
+            ),
+            "regle_expiration": (
+                "Cette règle détermine les dates des nouvelles périodes. "
+                "Les restrictions de lecture, d'écriture et d'export "
+                "restent à développer."
+            ),
+            "duree_grace_jours": (
+                "De 1 à 30 jours. Cette valeur est conservée, "
+                "mais n'est pas appliquée lorsque la règle "
+                "sans délai de grâce est sélectionnée."
+            ),
+            "seuil_expiration_jours": (
+                "De 1 à 30 jours. Ce seuil est utilisé pour "
+                "les états, compteurs et filtres d'échéance proche. "
+                "Il ne déclenche pas de notification automatique."
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["essai_active"].required = False
+
+        self.fields["regle_expiration"].widget = forms.RadioSelect(
+            choices=self.fields["regle_expiration"].choices,
+        )
+
+        for nom_champ in (
+            "duree_essai_jours",
+            "duree_grace_jours",
+            "seuil_expiration_jours",
+        ):
+            self.fields[nom_champ].error_messages.update({
+                "required": "Indiquez un nombre de jours.",
+                "invalid": "Saisissez un nombre entier de jours.",
+            })

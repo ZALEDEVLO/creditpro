@@ -19,6 +19,9 @@ from credit.reglement_fournisseur_services import (
     annuler_reglement_fournisseur,
     enregistrer_reglement_fournisseur,
 )
+from credit.tests.abonnement_fixtures import (
+    preparer_abonnements_mouvements,
+)
 
 
 class ReglementFournisseurServicesTests(TestCase):
@@ -33,17 +36,20 @@ class ReglementFournisseurServicesTests(TestCase):
             username="service_fournisseur_principal",
             password=None,
         )
+
         cls.proprietaire = Proprietaire.objects.create(
             utilisateur=cls.utilisateur,
             nom="Propriétaire principal",
             email="principal@example.com",
             email_verifie_le=timezone.now(),
         )
+
         cls.fournisseur = Fournisseur.objects.create(
             proprietaire=cls.proprietaire,
             nom="Fournisseur principal",
             telephone="770000001",
         )
+
         cls.dette = DetteFournisseur.objects.create(
             fournisseur=cls.fournisseur,
             date=cls.date_test,
@@ -54,21 +60,29 @@ class ReglementFournisseurServicesTests(TestCase):
             username="service_fournisseur_autre",
             password=None,
         )
+
         cls.autre_proprietaire = Proprietaire.objects.create(
             utilisateur=cls.autre_utilisateur,
             nom="Autre propriétaire",
             email="autre@example.com",
             email_verifie_le=timezone.now(),
         )
+
         cls.autre_fournisseur = Fournisseur.objects.create(
             proprietaire=cls.autre_proprietaire,
             nom="Autre fournisseur",
             telephone="770000002",
         )
+
         cls.autre_dette = DetteFournisseur.objects.create(
             fournisseur=cls.autre_fournisseur,
             date=cls.date_test,
             montant=Decimal("90000"),
+        )
+
+        preparer_abonnements_mouvements(
+            cls.proprietaire,
+            cls.autre_proprietaire,
         )
 
     def enregistrer(self, **options):
@@ -248,10 +262,12 @@ class ReglementFournisseurServicesTests(TestCase):
         pk_initial = reglement.pk
 
         date_avant = timezone.now()
+
         resultat = self.annuler(
             reglement,
             motif_annulation="  Erreur de saisie  ",
         )
+
         date_apres = timezone.now()
 
         reglement.refresh_from_db()
@@ -341,6 +357,7 @@ class ReglementFournisseurServicesTests(TestCase):
             motif_annulation="Premier motif",
         )
         reglement.refresh_from_db()
+
         date_initiale = reglement.annule_le
 
         resultat = self.annuler(

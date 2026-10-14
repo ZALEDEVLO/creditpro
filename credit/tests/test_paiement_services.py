@@ -19,6 +19,9 @@ from credit.paiement_services import (
     annuler_encaissement,
     enregistrer_encaissement,
 )
+from credit.tests.abonnement_fixtures import (
+    preparer_abonnements_mouvements,
+)
 
 
 class PaiementServicesTests(TestCase):
@@ -33,17 +36,20 @@ class PaiementServicesTests(TestCase):
             username="service_paiement_principal",
             password=None,
         )
+
         cls.proprietaire = Proprietaire.objects.create(
             utilisateur=cls.utilisateur,
             nom="Propriétaire principal",
             email="paiement.principal@example.com",
             email_verifie_le=timezone.now(),
         )
+
         cls.client_metier = Client.objects.create(
             proprietaire=cls.proprietaire,
             nom="Client principal",
             telephone="770000001",
         )
+
         cls.dette = Dette.objects.create(
             client=cls.client_metier,
             date=cls.date_test,
@@ -54,21 +60,29 @@ class PaiementServicesTests(TestCase):
             username="service_paiement_autre",
             password=None,
         )
+
         cls.autre_proprietaire = Proprietaire.objects.create(
             utilisateur=cls.autre_utilisateur,
             nom="Autre propriétaire",
             email="paiement.autre@example.com",
             email_verifie_le=timezone.now(),
         )
+
         cls.autre_client = Client.objects.create(
             proprietaire=cls.autre_proprietaire,
             nom="Autre client",
             telephone="770000002",
         )
+
         cls.autre_dette = Dette.objects.create(
             client=cls.autre_client,
             date=cls.date_test,
             montant=Decimal("60000"),
+        )
+
+        preparer_abonnements_mouvements(
+            cls.proprietaire,
+            cls.autre_proprietaire,
         )
 
     def enregistrer(self, **options):
@@ -116,7 +130,10 @@ class PaiementServicesTests(TestCase):
         paiement.refresh_from_db()
 
         self.assertEqual(Paiement.objects.count(), 1)
-        self.assertEqual(paiement.statut, StatutPaiement.VALIDE)
+        self.assertEqual(
+            paiement.statut,
+            StatutPaiement.VALIDE,
+        )
         self.assertEqual(paiement.motif_annulation, "")
         self.assertIsNone(paiement.annule_le)
         self.assertEqual(self.dette.solde, solde_avant)
@@ -132,17 +149,38 @@ class PaiementServicesTests(TestCase):
         paiement.refresh_from_db()
 
         self.assertEqual(paiement.dette_id, self.dette.pk)
-        self.assertEqual(paiement.montant, Decimal("10000"))
-        self.assertEqual(paiement.date_paiement, self.date_test)
+        self.assertEqual(
+            paiement.montant,
+            Decimal("10000"),
+        )
+        self.assertEqual(
+            paiement.date_paiement,
+            self.date_test,
+        )
         self.assertEqual(
             paiement.mode_paiement,
             ModePaiement.ESPECES,
         )
-        self.assertEqual(paiement.statut, StatutPaiement.VALIDE)
-        self.assertEqual(paiement.reference, "REF-CLIENT")
-        self.assertEqual(paiement.note_interne, "Note de test")
-        self.assertEqual(self.dette.total_paye, Decimal("10000"))
-        self.assertEqual(self.dette.solde, Decimal("90000"))
+        self.assertEqual(
+            paiement.statut,
+            StatutPaiement.VALIDE,
+        )
+        self.assertEqual(
+            paiement.reference,
+            "REF-CLIENT",
+        )
+        self.assertEqual(
+            paiement.note_interne,
+            "Note de test",
+        )
+        self.assertEqual(
+            self.dette.total_paye,
+            Decimal("10000"),
+        )
+        self.assertEqual(
+            self.dette.solde,
+            Decimal("90000"),
+        )
         self.assertEqual(
             self.client_metier.total_recu,
             Decimal("10000"),
@@ -150,7 +188,9 @@ class PaiementServicesTests(TestCase):
         self.assertEqual(Paiement.objects.count(), 1)
 
     def test_enregistrement_integral(self):
-        self.enregistrer(montant=Decimal("100000"))
+        self.enregistrer(
+            montant=Decimal("100000"),
+        )
 
         self.assertEqual(self.dette.solde, Decimal("0"))
         self.assertTrue(self.dette.est_soldee)
@@ -160,16 +200,25 @@ class PaiementServicesTests(TestCase):
         self.enregistrer()
 
         with self.assertRaises(ValidationError):
-            self.enregistrer(montant=Decimal("90001"))
+            self.enregistrer(
+                montant=Decimal("90001"),
+            )
 
-        self.assertEqual(self.dette.solde, Decimal("90000"))
+        self.assertEqual(
+            self.dette.solde,
+            Decimal("90000"),
+        )
         self.assertEqual(Paiement.objects.count(), 1)
 
     def test_encaissement_sur_dette_soldee_refuse(self):
-        self.enregistrer(montant=Decimal("100000"))
+        self.enregistrer(
+            montant=Decimal("100000"),
+        )
 
         with self.assertRaises(ValidationError):
-            self.enregistrer(montant=Decimal("1"))
+            self.enregistrer(
+                montant=Decimal("1"),
+            )
 
         self.assertEqual(self.dette.solde, Decimal("0"))
         self.assertEqual(Paiement.objects.count(), 1)
@@ -193,7 +242,10 @@ class PaiementServicesTests(TestCase):
                 with self.assertRaises(ValidationError):
                     self.enregistrer(montant=montant)
 
-                self.assertEqual(Paiement.objects.count(), 0)
+                self.assertEqual(
+                    Paiement.objects.count(),
+                    0,
+                )
                 self.assertEqual(
                     self.dette.solde,
                     Decimal("100000"),
@@ -201,21 +253,35 @@ class PaiementServicesTests(TestCase):
 
     def test_mode_invalide_refuse(self):
         with self.assertRaises(ValidationError):
-            self.enregistrer(mode_paiement="inconnu")
+            self.enregistrer(
+                mode_paiement="inconnu",
+            )
 
         self.assertEqual(Paiement.objects.count(), 0)
 
     def test_date_invalide_refusee(self):
-        for valeur in (None, "", "date-invalide", "2026-02-30"):
+        for valeur in (
+            None,
+            "",
+            "date-invalide",
+            "2026-02-30",
+        ):
             with self.subTest(date_paiement=valeur):
                 with self.assertRaises(ValidationError):
-                    self.enregistrer(date_paiement=valeur)
+                    self.enregistrer(
+                        date_paiement=valeur,
+                    )
 
-                self.assertEqual(Paiement.objects.count(), 0)
+                self.assertEqual(
+                    Paiement.objects.count(),
+                    0,
+                )
 
     def test_reference_trop_longue_refusee(self):
         with self.assertRaises(ValidationError):
-            self.enregistrer(reference="R" * 101)
+            self.enregistrer(
+                reference="R" * 101,
+            )
 
         self.assertEqual(Paiement.objects.count(), 0)
 
@@ -227,10 +293,15 @@ class PaiementServicesTests(TestCase):
 
     def test_dette_etrangere_refusee(self):
         with self.assertRaises(Http404):
-            self.enregistrer(dette_id=self.autre_dette.pk)
+            self.enregistrer(
+                dette_id=self.autre_dette.pk,
+            )
 
         self.assertEqual(Paiement.objects.count(), 0)
-        self.assertEqual(self.autre_dette.solde, Decimal("60000"))
+        self.assertEqual(
+            self.autre_dette.solde,
+            Decimal("60000"),
+        )
 
     def test_client_inactif_reste_payable(self):
         Client.objects.filter(
@@ -239,8 +310,14 @@ class PaiementServicesTests(TestCase):
 
         paiement = self.enregistrer()
 
-        self.assertEqual(paiement.dette_id, self.dette.pk)
-        self.assertEqual(self.dette.solde, Decimal("90000"))
+        self.assertEqual(
+            paiement.dette_id,
+            self.dette.pk,
+        )
+        self.assertEqual(
+            self.dette.solde,
+            Decimal("90000"),
+        )
 
     # --------------------------------------------------
     # Annulation
@@ -250,28 +327,51 @@ class PaiementServicesTests(TestCase):
         pk_initial = paiement.pk
 
         date_avant = timezone.now()
+
         resultat = self.annuler(
             paiement,
             motif_annulation="  Erreur de saisie  ",
         )
+
         date_apres = timezone.now()
 
         paiement.refresh_from_db()
 
         self.assertEqual(resultat.pk, pk_initial)
         self.assertEqual(paiement.pk, pk_initial)
-        self.assertEqual(paiement.montant, Decimal("10000"))
-        self.assertEqual(paiement.statut, StatutPaiement.ANNULE)
+        self.assertEqual(
+            paiement.montant,
+            Decimal("10000"),
+        )
+        self.assertEqual(
+            paiement.statut,
+            StatutPaiement.ANNULE,
+        )
         self.assertEqual(
             paiement.motif_annulation,
             "Erreur de saisie",
         )
         self.assertIsNotNone(paiement.annule_le)
-        self.assertGreaterEqual(paiement.annule_le, date_avant)
-        self.assertLessEqual(paiement.annule_le, date_apres)
-        self.assertEqual(self.dette.total_paye, Decimal("0"))
-        self.assertEqual(self.dette.solde, Decimal("100000"))
-        self.assertEqual(self.client_metier.total_recu, Decimal("0"))
+        self.assertGreaterEqual(
+            paiement.annule_le,
+            date_avant,
+        )
+        self.assertLessEqual(
+            paiement.annule_le,
+            date_apres,
+        )
+        self.assertEqual(
+            self.dette.total_paye,
+            Decimal("0"),
+        )
+        self.assertEqual(
+            self.dette.solde,
+            Decimal("100000"),
+        )
+        self.assertEqual(
+            self.client_metier.total_recu,
+            Decimal("0"),
+        )
         self.assertEqual(Paiement.objects.count(), 1)
 
     def test_motifs_invalides_refuses(self):
@@ -301,7 +401,10 @@ class PaiementServicesTests(TestCase):
                     paiement.statut,
                     StatutPaiement.VALIDE,
                 )
-                self.assertEqual(paiement.motif_annulation, "")
+                self.assertEqual(
+                    paiement.motif_annulation,
+                    "",
+                )
                 self.assertIsNone(paiement.annule_le)
                 self.assertEqual(
                     self.dette.solde,
@@ -329,7 +432,10 @@ class PaiementServicesTests(TestCase):
                     motif,
                 )
 
-        self.assertEqual(self.dette.solde, Decimal("100000"))
+        self.assertEqual(
+            self.dette.solde,
+            Decimal("100000"),
+        )
 
     def test_deuxieme_annulation_conserve_motif_et_date(self):
         paiement = self.enregistrer()
@@ -339,6 +445,7 @@ class PaiementServicesTests(TestCase):
             motif_annulation="Premier motif",
         )
         paiement.refresh_from_db()
+
         date_initiale = paiement.annule_le
 
         resultat = self.annuler(
@@ -352,8 +459,14 @@ class PaiementServicesTests(TestCase):
             paiement.motif_annulation,
             "Premier motif",
         )
-        self.assertEqual(paiement.annule_le, date_initiale)
-        self.assertEqual(self.dette.solde, Decimal("100000"))
+        self.assertEqual(
+            paiement.annule_le,
+            date_initiale,
+        )
+        self.assertEqual(
+            self.dette.solde,
+            Decimal("100000"),
+        )
         self.assertEqual(Paiement.objects.count(), 1)
 
     def test_deuxieme_annulation_sans_nouveau_motif(self):
@@ -372,7 +485,10 @@ class PaiementServicesTests(TestCase):
                 )
                 paiement.refresh_from_db()
 
-                self.assertEqual(resultat.pk, paiement.pk)
+                self.assertEqual(
+                    resultat.pk,
+                    paiement.pk,
+                )
                 self.assertEqual(
                     paiement.motif_annulation,
                     motif_initial,
@@ -403,9 +519,15 @@ class PaiementServicesTests(TestCase):
 
         paiement.refresh_from_db()
 
-        self.assertEqual(paiement.statut, StatutPaiement.VALIDE)
+        self.assertEqual(
+            paiement.statut,
+            StatutPaiement.VALIDE,
+        )
         self.assertIsNone(paiement.annule_le)
-        self.assertEqual(self.autre_dette.solde, Decimal("50000"))
+        self.assertEqual(
+            self.autre_dette.solde,
+            Decimal("50000"),
+        )
 
         self.annuler(
             paiement,
@@ -413,8 +535,14 @@ class PaiementServicesTests(TestCase):
         )
         paiement.refresh_from_db()
 
-        self.assertEqual(paiement.statut, StatutPaiement.ANNULE)
-        self.assertEqual(self.autre_dette.solde, Decimal("60000"))
+        self.assertEqual(
+            paiement.statut,
+            StatutPaiement.ANNULE,
+        )
+        self.assertEqual(
+            self.autre_dette.solde,
+            Decimal("60000"),
+        )
 
     # --------------------------------------------------
     # Autorisation de l'espace
@@ -478,5 +606,8 @@ class PaiementServicesTests(TestCase):
 
         paiement.refresh_from_db()
 
-        self.assertEqual(paiement.statut, StatutPaiement.VALIDE)
+        self.assertEqual(
+            paiement.statut,
+            StatutPaiement.VALIDE,
+        )
         self.assertEqual(Paiement.objects.count(), 1)

@@ -1,11 +1,15 @@
 from datetime import datetime, timedelta, timezone as datetime_timezone
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
+from credit.abonnement_acces_services import (
+    ecriture_metier_autorisee,
+)
 from credit.abonnement_services import (
     abonnement_expire_bientot,
     ajouter_mois_calendaires,
@@ -16,17 +20,36 @@ from credit.abonnement_services import (
 from credit.models import (
     Abonnement,
     OffreAbonnement,
+    ParametresAbonnement,
     Proprietaire,
+    RegleExpirationAbonnement,
     TypeOffreAbonnement,
 )
 
 
 # ==================================================
-# TESTS DES DATES ET DES ÉTATS, SANS ÉCRITURE EN BASE
+# TESTS DES DATES ET DES ÉTATS, SANS BASE DE DONNÉES
 # ==================================================
 @override_settings(USE_TZ=True, TIME_ZONE="Africa/Dakar")
 class DatesEtEtatsAbonnementTests(SimpleTestCase):
     def setUp(self):
+        self.parametres = ParametresAbonnement(
+            pk=1,
+            essai_active=True,
+            duree_essai_jours=30,
+            regle_expiration=RegleExpirationAbonnement.DELAI_GRACE,
+            duree_grace_jours=3,
+            seuil_expiration_jours=7,
+            renouvellement_anticipe_autorise=True,
+        )
+
+        lecture_parametres = patch(
+            "credit.abonnement_services.lire_parametres_abonnement",
+            return_value=self.parametres,
+        )
+        self.addCleanup(lecture_parametres.stop)
+        lecture_parametres.start()
+
         self.debut = datetime(
             2026,
             1,
@@ -227,6 +250,79 @@ class DatesEtEtatsAbonnementTests(SimpleTestCase):
             ),
         )
 
+    def test_durees_configurees_sans_lecture_en_base(self):
+        self.parametres.duree_essai_jours = 14
+        self.parametres.duree_grace_jours = 5
+
+        with patch(
+            "credit.abonnement_services.lire_parametres_abonnement",
+            side_effect=AssertionError(
+                "Les paramètres ont déjà été fournis."
+            ),
+        ):
+            echeance, fin_grace = calculer_dates_abonnement(
+                TypeOffreAbonnement.ESSAI,
+                self.debut,
+                parametres=self.parametres,
+            )
+
+        self.assertEqual(
+            echeance,
+            self.debut + timedelta(days=14),
+        )
+        self.assertEqual(
+            fin_grace,
+            echeance + timedelta(days=5),
+        )
+
+    def test_lecture_seule_sans_grace(self):
+        self.parametres.regle_expiration = (
+            RegleExpirationAbonnement.LECTURE_SEULE
+        )
+
+        periode = self._periode()
+
+        self.assertEqual(
+            periode.fin_grace_le,
+            periode.echeance_le,
+        )
+        self.assertEqual(
+            etat_abonnement(
+                periode,
+                periode.echeance_le,
+            ),
+            "expire",
+        )
+
+    def test_seuil_expiration_configurable(self):
+        self.parametres.seuil_expiration_jours = 4
+        periode = self._periode()
+
+        avant_seuil = periode.echeance_le - timedelta(days=5)
+        au_seuil = periode.echeance_le - timedelta(days=4)
+
+        self.assertEqual(
+            etat_abonnement(periode, avant_seuil),
+            "actif",
+        )
+        self.assertFalse(
+            abonnement_expire_bientot(
+                periode,
+                avant_seuil,
+            ),
+        )
+
+        self.assertEqual(
+            etat_abonnement(periode, au_seuil),
+            "expire_bientot",
+        )
+        self.assertTrue(
+            abonnement_expire_bientot(
+                periode,
+                au_seuil,
+            ),
+        )
+
 
 # ==================================================
 # TESTS D'ATTRIBUTION DANS LA BASE DE TEST
@@ -234,11 +330,25 @@ class DatesEtEtatsAbonnementTests(SimpleTestCase):
 @override_settings(USE_TZ=True, TIME_ZONE="Africa/Dakar")
 class AttributionEssaiTests(TestCase):
     def setUp(self):
+        self.parametres, _ = (
+            ParametresAbonnement.objects.get_or_create(
+                pk=1,
+                defaults={
+                    "essai_active": True,
+                    "duree_essai_jours": 30,
+                    "regle_expiration": (
+                        RegleExpirationAbonnement.DELAI_GRACE
+                    ),
+                    "duree_grace_jours": 3,
+                    "seuil_expiration_jours": 7,
+                    "renouvellement_anticipe_autorise": True,
+                },
+            )
+        )
+
         self.debut = timezone.now() - timedelta(minutes=1)
 
-        modele_utilisateur = get_user_model()
-
-        self.utilisateur = modele_utilisateur.objects.create_user(
+        self.utilisateur = get_user_model().objects.create_user(
             username="proprietaire_test_abonnement",
             password=None,
             is_active=True,
@@ -254,6 +364,14 @@ class AttributionEssaiTests(TestCase):
             actif=True,
         )
 
+        # auto_now_add impose la date de création réelle.
+        # Le test fixe ensuite une date d'inscription connue.
+        Proprietaire.objects.filter(
+            pk=self.proprietaire.pk,
+        ).update(cree_le=self.debut)
+
+        self.proprietaire.refresh_from_db()
+
         self.offre = OffreAbonnement.objects.create(
             code="essai",
             nom="Essai gratuit",
@@ -268,6 +386,20 @@ class AttributionEssaiTests(TestCase):
             debut_le=self.debut if debut_le is None else debut_le,
         )
 
+    def _attribuer_depuis_inscription(self):
+        return attribuer_essai_gratuit(
+            proprietaire_id=self.proprietaire.pk,
+        )
+
+    def _fixer_inscription(self, date):
+        Proprietaire.objects.filter(
+            pk=self.proprietaire.pk,
+        ).update(cree_le=date)
+        self.proprietaire.refresh_from_db()
+
+    # --------------------------------------------------
+    # Tests existants adaptés à la date d'inscription
+    # --------------------------------------------------
     def test_creation_essai(self):
         abonnement, cree = self._attribuer()
 
@@ -279,6 +411,10 @@ class AttributionEssaiTests(TestCase):
         self.assertEqual(
             abonnement.prix_applique,
             Decimal("0"),
+        )
+        self.assertEqual(
+            abonnement.debut_le,
+            self.proprietaire.cree_le,
         )
         self.assertEqual(
             abonnement.echeance_le,
@@ -403,3 +539,296 @@ class AttributionEssaiTests(TestCase):
                 type_offre_applique=TypeOffreAbonnement.ESSAI,
             ).exists(),
         )
+
+    def test_essai_desactive_refuse(self):
+        self.parametres.essai_active = False
+        self.parametres.save(
+            update_fields=["essai_active"],
+        )
+
+        with self.assertRaisesMessage(
+            ValidationError,
+            "La période d'essai est actuellement désactivée.",
+        ):
+            self._attribuer()
+
+        self.assertEqual(Abonnement.objects.count(), 0)
+
+    def test_attribution_utilise_les_durees_configurees(self):
+        self.parametres.duree_essai_jours = 14
+        self.parametres.duree_grace_jours = 5
+        self.parametres.save(
+            update_fields=[
+                "duree_essai_jours",
+                "duree_grace_jours",
+            ],
+        )
+
+        abonnement, cree = self._attribuer()
+
+        self.assertTrue(cree)
+        self.assertEqual(
+            abonnement.echeance_le,
+            self.debut + timedelta(days=14),
+        )
+        self.assertEqual(
+            abonnement.fin_grace_le,
+            self.debut + timedelta(days=19),
+        )
+
+    def test_attribution_sans_grace(self):
+        self.parametres.regle_expiration = (
+            RegleExpirationAbonnement.LECTURE_SEULE
+        )
+        self.parametres.save(
+            update_fields=["regle_expiration"],
+        )
+
+        abonnement, cree = self._attribuer()
+
+        self.assertTrue(cree)
+        self.assertEqual(
+            abonnement.fin_grace_le,
+            abonnement.echeance_le,
+        )
+
+    def test_modification_parametres_ne_change_pas_lessai_existant(self):
+        premier, _ = self._attribuer()
+
+        debut_initial = premier.debut_le
+        echeance_initiale = premier.echeance_le
+        fin_grace_initiale = premier.fin_grace_le
+
+        self.parametres.essai_active = False
+        self.parametres.duree_essai_jours = 14
+        self.parametres.regle_expiration = (
+            RegleExpirationAbonnement.LECTURE_SEULE
+        )
+        self.parametres.save(
+            update_fields=[
+                "essai_active",
+                "duree_essai_jours",
+                "regle_expiration",
+            ],
+        )
+
+        second, cree = self._attribuer()
+        second.refresh_from_db()
+
+        self.assertFalse(cree)
+        self.assertEqual(second.pk, premier.pk)
+        self.assertEqual(second.debut_le, debut_initial)
+        self.assertEqual(second.echeance_le, echeance_initiale)
+        self.assertEqual(second.fin_grace_le, fin_grace_initiale)
+        self.assertEqual(Abonnement.objects.count(), 1)
+
+        self.assertEqual(
+            etat_abonnement(
+                second,
+                echeance_initiale,
+            ),
+            "grace",
+        )
+
+    def test_configuration_absente_refuse_sans_creation_implicite(self):
+        self.parametres.delete()
+
+        with self.assertRaisesMessage(
+            ValidationError,
+            "Les paramètres des abonnements ne sont pas initialisés.",
+        ):
+            self._attribuer()
+
+        self.assertEqual(Abonnement.objects.count(), 0)
+        self.assertFalse(
+            ParametresAbonnement.objects.exists(),
+        )
+
+    # --------------------------------------------------
+    # Nouveaux tests : essai depuis l'inscription
+    # --------------------------------------------------
+    def test_attribution_sans_date_utilise_inscription(self):
+        inscription_avant = self.proprietaire.cree_le
+
+        abonnement, cree = self._attribuer_depuis_inscription()
+
+        self.assertTrue(cree)
+        self.assertEqual(
+            abonnement.debut_le,
+            inscription_avant,
+        )
+        self.assertEqual(
+            abonnement.echeance_le,
+            inscription_avant + timedelta(days=30),
+        )
+
+        self.proprietaire.refresh_from_db()
+        self.assertEqual(
+            self.proprietaire.cree_le,
+            inscription_avant,
+        )
+
+    def test_date_exterieure_ne_deplace_pas_premier_essai(self):
+        date_exterieure = self.debut - timedelta(days=1)
+
+        with self.assertRaises(ValidationError) as erreur:
+            self._attribuer(
+                debut_le=date_exterieure,
+            )
+
+        self.assertEqual(
+            erreur.exception.code,
+            "debut_essai_inscription",
+        )
+        self.assertEqual(Abonnement.objects.count(), 0)
+
+    def test_verification_tardive_ne_redonne_pas_trente_jours(self):
+        maintenant = timezone.now()
+        inscription = maintenant - timedelta(days=5)
+
+        self._fixer_inscription(inscription)
+
+        Proprietaire.objects.filter(
+            pk=self.proprietaire.pk,
+        ).update(email_verifie_le=maintenant)
+
+        self.proprietaire.refresh_from_db()
+
+        abonnement, cree = self._attribuer_depuis_inscription()
+
+        self.assertTrue(cree)
+        self.assertEqual(abonnement.debut_le, inscription)
+        self.assertEqual(
+            abonnement.echeance_le,
+            inscription + timedelta(days=30),
+        )
+        self.assertEqual(
+            abonnement.echeance_le - maintenant,
+            timedelta(days=25),
+        )
+        self.assertTrue(
+            ecriture_metier_autorisee(
+                self.proprietaire,
+                maintenant=maintenant,
+            ),
+        )
+
+    def test_inscription_ancienne_ne_recommence_pas_lessai(self):
+        maintenant = timezone.now()
+        inscription = maintenant - timedelta(days=40)
+
+        self._fixer_inscription(inscription)
+
+        abonnement, cree = self._attribuer_depuis_inscription()
+
+        self.assertTrue(cree)
+        self.assertEqual(abonnement.debut_le, inscription)
+        self.assertEqual(
+            abonnement.echeance_le,
+            inscription + timedelta(days=30),
+        )
+        self.assertEqual(
+            etat_abonnement(
+                abonnement,
+                maintenant,
+                parametres=self.parametres,
+            ),
+            "expire",
+        )
+        self.assertFalse(
+            ecriture_metier_autorisee(
+                self.proprietaire,
+                maintenant=maintenant,
+            ),
+        )
+
+    def test_ecritures_autorisees_en_essai_avec_ou_sans_debug(self):
+        for debug in (True, False):
+            with self.subTest(DEBUG=debug):
+                with override_settings(DEBUG=debug):
+                    abonnement, _ = (
+                        self._attribuer_depuis_inscription()
+                    )
+
+                    instant_essai = (
+                        abonnement.debut_le + timedelta(days=1)
+                    )
+
+                    self.assertEqual(
+                        etat_abonnement(
+                            abonnement,
+                            instant_essai,
+                            parametres=self.parametres,
+                        ),
+                        "essai",
+                    )
+                    self.assertTrue(
+                        ecriture_metier_autorisee(
+                            self.proprietaire,
+                            maintenant=instant_essai,
+                        ),
+                    )
+
+        self.assertEqual(Abonnement.objects.count(), 1)
+
+    def test_droits_aux_limites_de_lessai_et_de_la_grace(self):
+        abonnement, _ = self._attribuer_depuis_inscription()
+
+        self.assertFalse(
+            ecriture_metier_autorisee(
+                self.proprietaire,
+                maintenant=(
+                    abonnement.debut_le - timedelta(seconds=1)
+                ),
+            ),
+        )
+        self.assertTrue(
+            ecriture_metier_autorisee(
+                self.proprietaire,
+                maintenant=abonnement.debut_le,
+            ),
+        )
+        self.assertTrue(
+            ecriture_metier_autorisee(
+                self.proprietaire,
+                maintenant=(
+                    abonnement.echeance_le - timedelta(seconds=1)
+                ),
+            ),
+        )
+        self.assertTrue(
+            ecriture_metier_autorisee(
+                self.proprietaire,
+                maintenant=abonnement.echeance_le,
+            ),
+        )
+        self.assertTrue(
+            ecriture_metier_autorisee(
+                self.proprietaire,
+                maintenant=(
+                    abonnement.fin_grace_le - timedelta(seconds=1)
+                ),
+            ),
+        )
+        self.assertFalse(
+            ecriture_metier_autorisee(
+                self.proprietaire,
+                maintenant=abonnement.fin_grace_le,
+            ),
+        )
+
+    def test_inscription_future_refusee_sans_attribution(self):
+        inscription_future = (
+            timezone.now() + timedelta(days=1)
+        )
+
+        self._fixer_inscription(inscription_future)
+
+        with self.assertRaises(ValidationError) as erreur:
+            self._attribuer_depuis_inscription()
+
+        self.assertEqual(
+            erreur.exception.code,
+            "inscription_future",
+        )
+        self.assertEqual(Abonnement.objects.count(), 0)

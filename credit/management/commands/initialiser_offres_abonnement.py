@@ -23,7 +23,9 @@ class Command(BaseCommand):
                 "type_offre": TypeOffreAbonnement.ESSAI,
                 "prix": Decimal("0"),
                 "description": (
-                    "Essai gratuit de 30 jours, sans paiement préalable."
+                    "Essai gratuit sans paiement préalable. "
+                    "La durée est définie dans les paramètres "
+                    "des abonnements."
                 ),
                 "active": True,
             },
@@ -101,12 +103,16 @@ class Command(BaseCommand):
                     f"Offre créée : {offre.nom} "
                     f"— {prix} FCFA — code : {offre.code}"
                 )
-                self.stdout.write(self.style.SUCCESS(message))
+
+                self.stdout.write(
+                    self.style.SUCCESS(message)
+                )
             else:
                 message = (
                     f"Offre déjà présente, conservée : {offre.nom} "
                     f"— {prix} FCFA — code : {offre.code}"
                 )
+
                 self.stdout.write(message)
 
         for divergence in divergences:

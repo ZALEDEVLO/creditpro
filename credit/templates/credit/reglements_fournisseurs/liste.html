@@ -21,14 +21,30 @@
         </p>
     </header>
 
+    {% if not ecritures_autorisees %}
+        <div class="fournisseurs-notice" role="status">
+            <p>
+                Aucun abonnement en cours ou en période de grâce
+                n’autorise actuellement les écritures dans cet espace.
+            </p>
+
+            <p>
+                Vous pouvez consulter l’historique des règlements,
+                mais l’enregistrement et l’annulation sont indisponibles.
+            </p>
+        </div>
+    {% endif %}
+
     <!-- Actions principales -->
     <div class="fournisseurs-toolbar">
-        <a
-            class="fournisseurs-button"
-            href="{% url 'credit:reglement_fournisseur_creer' %}"
-        >
-            Enregistrer un règlement
-        </a>
+        {% if ecritures_autorisees %}
+            <a
+                class="fournisseurs-button"
+                href="{% url 'credit:reglement_fournisseur_creer' %}"
+            >
+                Enregistrer un règlement
+            </a>
+        {% endif %}
 
         <a
             class="fournisseurs-button fournisseurs-button-secondary"
@@ -266,14 +282,16 @@
                                         Voir
                                     </option>
 
-                                    <option
-                                        value="{% url 'credit:reglement_fournisseur_annuler' reglement.pk %}"
-                                        {% if reglement.statut != "valide" %}
-                                            disabled
-                                        {% endif %}
-                                    >
-                                        Annuler
-                                    </option>
+                                    {% if ecritures_autorisees %}
+                                        <option
+                                            value="{% url 'credit:reglement_fournisseur_annuler' reglement.pk %}"
+                                            {% if reglement.statut != "valide" %}
+                                                disabled
+                                            {% endif %}
+                                        >
+                                            Annuler
+                                        </option>
+                                    {% endif %}
                                 </select>
                             </td>
                         </tr>
@@ -314,9 +332,13 @@
 
         <p class="fournisseurs-note">
             Dans la liste « Actions », choisissez « Voir »
-            pour consulter un règlement ou « Annuler »
-            pour ouvrir sa page de confirmation.
-            L’annulation nécessite ensuite un motif et une validation.
+            pour consulter un règlement.
+            {% if ecritures_autorisees %}
+                Pour un règlement validé, choisissez « Annuler »
+                pour ouvrir sa page de confirmation.
+                L’annulation nécessite ensuite un motif
+                et une validation.
+            {% endif %}
         </p>
 
         <!-- Pagination avec conservation de la recherche et du statut -->

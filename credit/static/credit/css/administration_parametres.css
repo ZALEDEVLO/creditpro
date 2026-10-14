@@ -135,7 +135,7 @@
 
 
 /* ==================================================
-   GRILLE ET CARTES — GÉNÉRAL
+   GRILLE ET CARTES — STYLES COMMUNS
    ================================================== */
 
 .parametres-page .parametres-formulaire {
@@ -390,7 +390,7 @@
 
 
 /* ==================================================
-   NOTIFICATIONS — INFORMATION SUR LE SERVICE
+   INFORMATION SUR LES SERVICES
    ================================================== */
 
 .parametres-page .parametres-information {
@@ -432,7 +432,7 @@
 
 
 /* ==================================================
-   NOTIFICATIONS — OPTIONS ADMINISTRATIVES
+   OPTIONS ET INTERRUPTEURS — STYLES COMMUNS
    ================================================== */
 
 .parametres-page .parametres-option {
@@ -461,7 +461,7 @@
 
 
 /* ==================================================
-   NOTIFICATIONS — INTERRUPTEURS COULISSANTS
+   INTERRUPTEURS COULISSANTS
    ================================================== */
 
 .parametres-page .parametres-interrupteur {
@@ -654,6 +654,115 @@
 
 
 /* ==================================================
+   ABONNEMENTS — DISPOSITION DES CARTES
+   ================================================== */
+
+.parametres-page-abonnements .parametres-grille {
+    align-items: start;
+}
+
+.parametres-page-abonnements .parametres-carte > .parametres-champ:last-child {
+    margin-bottom: 0;
+}
+
+.parametres-page-abonnements .parametres-regles {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e8edf3;
+}
+
+.parametres-page-abonnements .parametres-regles li:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==================================================
+   ABONNEMENTS — GROUPE DES RÈGLES D'EXPIRATION
+   ================================================== */
+
+.parametres-page-abonnements fieldset.parametres-champ {
+    min-width: 0;
+    margin: 0 0 22px;
+    padding: 0;
+    border: 0;
+}
+
+.parametres-page-abonnements fieldset.parametres-champ legend {
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 0;
+    color: var(--parametres-texte);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.parametres-page-abonnements #id_regle_expiration {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.parametres-page-abonnements #id_regle_expiration > div,
+.parametres-page-abonnements #id_regle_expiration > li {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.parametres-page-abonnements #id_regle_expiration label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--parametres-bordure);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--parametres-texte);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.parametres-page-abonnements #id_regle_expiration label:hover {
+    border-color: var(--parametres-vert);
+    background: #f0fdf4;
+}
+
+.parametres-page-abonnements #id_regle_expiration label:focus-within {
+    outline: 3px solid #6ee7b7;
+    outline-offset: 3px;
+}
+
+.parametres-page-abonnements #id_regle_expiration input[type="radio"] {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    min-width: 0;
+    min-height: 0;
+    margin: 2px 0 0;
+    padding: 0;
+    accent-color: var(--parametres-vert);
+    cursor: pointer;
+}
+
+.parametres-page-abonnements #id_regle_expiration input[type="radio"]:focus-visible {
+    outline: 2px solid var(--parametres-vert);
+    outline-offset: 3px;
+}
+
+.parametres-page-abonnements #id_regle_expiration input[type="radio"]:disabled {
+    cursor: not-allowed;
+}
+
+
+/* ==================================================
    ADAPTATION — NOTIFICATIONS
    ================================================== */
 
@@ -665,7 +774,7 @@
 
 
 /* ==================================================
-   ADAPTATION — GÉNÉRAL
+   ADAPTATION — GRILLES COMMUNES
    ================================================== */
 
 @media (max-width: 1050px) {
@@ -727,6 +836,10 @@
     .parametres-page .parametres-table-evenements tbody td {
         padding-right: 8px;
         padding-left: 8px;
+    }
+
+    .parametres-page-abonnements #id_regle_expiration label {
+        padding: 12px;
     }
 }
 

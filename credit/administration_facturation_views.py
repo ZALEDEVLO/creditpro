@@ -20,8 +20,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from .abonnement_services import (
-    SEUIL_EXPIRATION_JOURS,
     etat_abonnement,
+    lire_parametres_abonnement,
 )
 from .administration_views import _controle_acces_administration
 from .models import (
@@ -49,17 +49,39 @@ CHOIX_ETATS = [
     ("a_venir", "À venir"),
 ]
 
-CHOIX_ECHEANCES = [
-    ("proches", "Dans les 7 prochains jours"),
-    ("depassees", "Échéances dépassées"),
-    ("futures", "À plus de 7 jours"),
-]
+
+def _choix_echeances(seuil_jours):
+    """Construit les libellés avec le seuil actuellement configuré."""
+
+    unite = "jour" if seuil_jours == 1 else "jours"
+
+    if seuil_jours == 1:
+        libelle_proches = "Dans le prochain jour"
+    else:
+        libelle_proches = (
+            f"Dans les {seuil_jours} prochains jours"
+        )
+
+    return [
+        ("proches", libelle_proches),
+        ("depassees", "Échéances dépassées"),
+        ("futures", f"À plus de {seuil_jours} {unite}"),
+    ]
 
 
 # ==================================================
 # UNE PÉRIODE REPRÉSENTATIVE PAR PROPRIÉTAIRE
 # ==================================================
-def _abonnements_de_suivi(maintenant):
+def _abonnements_de_suivi(maintenant, *, parametres=None):
+    """Prépare le suivi avec le seuil configuré.
+
+    Les échéances et fins de grâce restent celles enregistrées
+    sur chaque période.
+    """
+
+    if parametres is None:
+        parametres = lire_parametres_abonnement()
+
     periodes_du_proprietaire = (
         Abonnement.objects
         .filter(
@@ -104,7 +126,7 @@ def _abonnements_de_suivi(maintenant):
     )
 
     limite_proche = maintenant + timedelta(
-        days=SEUIL_EXPIRATION_JOURS,
+        days=parametres.seuil_expiration_jours,
     )
 
     return (
@@ -159,13 +181,21 @@ def abonnement_liste_administration(request):
     if reponse is not None:
         return reponse
 
+    configuration = lire_parametres_abonnement()
     maintenant = timezone.now()
 
     limite_proche = maintenant + timedelta(
-        days=SEUIL_EXPIRATION_JOURS,
+        days=configuration.seuil_expiration_jours,
     )
 
-    abonnements_suivi = _abonnements_de_suivi(maintenant)
+    choix_echeances = _choix_echeances(
+        configuration.seuil_expiration_jours,
+    )
+
+    abonnements_suivi = _abonnements_de_suivi(
+        maintenant,
+        parametres=configuration,
+    )
 
     condition_proche = Q(
         debut_le__lte=maintenant,
@@ -218,7 +248,7 @@ def abonnement_liste_administration(request):
         valeur for valeur, _ in CHOIX_ETATS
     }
     echeances_autorisees = {
-        valeur for valeur, _ in CHOIX_ECHEANCES
+        valeur for valeur, _ in choix_echeances
     }
 
     if offre not in offres_autorisees:
@@ -275,8 +305,8 @@ def abonnement_liste_administration(request):
         request.GET.get("page"),
     )
 
-    parametres = request.GET.copy()
-    parametres.pop("page", None)
+    parametres_pagination = request.GET.copy()
+    parametres_pagination.pop("page", None)
 
     # Suivi global, indépendant des filtres du tableau.
     renouvellements = (
@@ -308,8 +338,10 @@ def abonnement_liste_administration(request):
             "echeance": echeance,
             "choix_offres": CHOIX_OFFRES,
             "choix_etats": CHOIX_ETATS,
-            "choix_echeances": CHOIX_ECHEANCES,
-            "parametres_pagination": parametres.urlencode(),
+            "choix_echeances": choix_echeances,
+            "parametres_pagination": (
+                parametres_pagination.urlencode()
+            ),
             "renouvellements": renouvellements[:10],
             "nombre_renouvellements": nombre_renouvellements,
         },
@@ -336,6 +368,8 @@ def abonnement_detail_administration(request, pk):
         pk=pk,
     )
 
+    configuration = lire_parametres_abonnement()
+
     return render(
         request,
         "credit/administration/facturation/abonnement_detail.html",
@@ -343,7 +377,10 @@ def abonnement_detail_administration(request, pk):
             "administrateur": request.user,
             "page_active": "abonnements",
             "abonnement": abonnement,
-            "etat": etat_abonnement(abonnement),
+            "etat": etat_abonnement(
+                abonnement,
+                parametres=configuration,
+            ),
         },
     )
 

@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ titre_refus }} — CréditPro</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="{% static 'credit/images/logo-creditpro.png' %}"
+    >
+
+    <style>
+        :root {
+            color-scheme: light;
+            font-family:
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+            color: #17233b;
+            background: #f4f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .refus-card {
+            width: 100%;
+            max-width: 620px;
+            padding: 40px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 16px 48px rgb(23 35 59 / 8%);
+        }
+
+        .refus-brand {
+            margin: 0 0 32px;
+            font-size: 1.4rem;
+            font-weight: 750;
+        }
+
+        .refus-brand span {
+            color: #2563eb;
+        }
+
+        .refus-icon {
+            width: 56px;
+            height: 56px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 20px;
+            border-radius: 50%;
+            color: #a65b00;
+            background: #fff4df;
+        }
+
+        h1 {
+            margin: 0 0 18px;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            line-height: 1.25;
+        }
+
+        .refus-message,
+        .refus-information {
+            line-height: 1.7;
+        }
+
+        .refus-message {
+            margin: 0 0 16px;
+        }
+
+        .refus-information {
+            margin: 0 0 28px;
+            color: #526079;
+        }
+
+        .refus-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 650;
+            line-height: 1.4;
+            text-decoration: none;
+        }
+
+        .refus-action:hover {
+            background: #1d4ed8;
+        }
+
+        .refus-action:focus-visible {
+            outline: 3px solid #17233b;
+            outline-offset: 4px;
+        }
+
+        .refus-note {
+            margin: 26px 0 0;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            color: #526079;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+
+            .refus-card {
+                padding: 28px 22px;
+            }
+
+            .refus-action {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="refus-card" aria-labelledby="titre-refus">
+        <p class="refus-brand">
+            Crédit<span>Pro</span>
+        </p>
+
+        <div class="refus-icon" aria-hidden="true">
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+            >
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v6"></path>
+                <path d="M12 17h.01"></path>
+            </svg>
+        </div>
+
+        <h1 id="titre-refus">
+            {{ titre_refus }}
+        </h1>
+
+        <p class="refus-message">
+            {{ message_refus }}
+        </p>
+
+        <p class="refus-information">
+            {{ information_refus }}
+        </p>
+
+        <a class="refus-action" href="{{ url_action }}">
+            {{ libelle_action }}
+        </a>
+
+        <p class="refus-note">
+            L’opération demandée n’a pas été autorisée.
+            Cette page ne relance pas votre demande.
+        </p>
+    </main>
+</body>
+</html>

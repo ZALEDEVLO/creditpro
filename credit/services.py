@@ -11,6 +11,9 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from .abonnement_acces_services import (
+    exiger_ecriture_metier,
+)
 from .models import (
     Dette,
     DetteFournisseur,
@@ -26,7 +29,7 @@ from .models import (
 # ACCÈS À L'ESPACE PROPRIÉTAIRE
 # ==================================================
 def _proprietaire_autorise(utilisateur):
-    """Retrouve le profil et relit son état en base."""
+    """Retrouve le profil, relit son état et contrôle l'écriture métier."""
 
     if (
         utilisateur is None
@@ -58,6 +61,10 @@ def _proprietaire_autorise(utilisateur):
         raise PermissionDenied(
             "Cet espace propriétaire est désactivé."
         )
+
+    # Vérifie l'éligibilité de l'espace et l'existence d'une période
+    # d'abonnement en cours ou en grâce autorisant les écritures.
+    exiger_ecriture_metier(proprietaire)
 
     return proprietaire
 
@@ -303,12 +310,15 @@ def _annuler_mouvement(
     mouvement.annule_le = timezone.now()
 
     mouvement.full_clean()
-    mouvement.save(update_fields=[
-        "statut",
-        "motif_annulation",
-        "annule_le",
-        "modifie_le",
-    ])
+
+    mouvement.save(
+        update_fields=[
+            "statut",
+            "motif_annulation",
+            "annule_le",
+            "modifie_le",
+        ],
+    )
 
     return mouvement
 

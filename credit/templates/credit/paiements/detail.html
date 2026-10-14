@@ -21,6 +21,20 @@
         </p>
     </header>
 
+    {% if not ecritures_autorisees %}
+        <div class="paiements-notice" role="status">
+            <p>
+                Aucun abonnement en cours ou en période de grâce
+                n’autorise actuellement les écritures dans cet espace.
+            </p>
+
+            <p>
+                Cet encaissement reste consultable,
+                mais l’enregistrement et l’annulation sont indisponibles.
+            </p>
+        </div>
+    {% endif %}
+
     <!-- Actions de l'encaissement -->
     <div class="paiements-toolbar">
         <a
@@ -52,12 +66,14 @@
                 Télécharger le reçu Word
             </a>
 
-            <a
-                class="paiements-button paiements-button-danger"
-                href="{% url 'credit:paiement_annuler' paiement.pk %}"
-            >
-                Annuler cet encaissement
-            </a>
+            {% if ecritures_autorisees %}
+                <a
+                    class="paiements-button paiements-button-danger"
+                    href="{% url 'credit:paiement_annuler' paiement.pk %}"
+                >
+                    Annuler cet encaissement
+                </a>
+            {% endif %}
         {% endif %}
     </div>
 
@@ -281,7 +297,7 @@
             et non son état au moment de cet encaissement.
         </p>
 
-        {% if dette.solde > 0 %}
+        {% if ecritures_autorisees and dette.solde > 0 %}
             <div class="paiements-form-actions">
                 <a
                     class="paiements-button"

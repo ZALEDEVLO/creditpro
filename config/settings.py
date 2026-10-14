@@ -21,17 +21,14 @@ from dotenv import load_dotenv
 # ==================================================
 # CHEMINS ET VARIABLES D'ENVIRONNEMENT
 # ==================================================
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Ne remplace pas les variables déjà définies dans l'environnement.
 load_dotenv(BASE_DIR / ".env", override=False)
 
 
 # ==================================================
 # CLÉ SECRÈTE ET ENVIRONNEMENT LOCAL
 # ==================================================
-
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 
 if not SECRET_KEY.strip():
@@ -40,7 +37,6 @@ if not SECRET_KEY.strip():
         "Configurez-la dans l'environnement ou dans le fichier .env."
     )
 
-# Développement local uniquement.
 DEBUG = True
 
 ALLOWED_HOSTS = [
@@ -53,7 +49,6 @@ ALLOWED_HOSTS = [
 # ==================================================
 # APPLICATIONS
 # ==================================================
-
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -68,7 +63,6 @@ INSTALLED_APPS = [
 # ==================================================
 # MIDDLEWARES
 # ==================================================
-
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -83,7 +77,6 @@ MIDDLEWARE = [
 # ==================================================
 # ROUTAGE ET TEMPLATES
 # ==================================================
-
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
@@ -96,6 +89,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "credit.context_processors.navigation_proprietaire",
             ],
         },
     },
@@ -107,7 +101,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 # ==================================================
 # BASE DE DONNÉES LOCALE
 # ==================================================
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -123,7 +116,6 @@ DATABASES = {
 # ==================================================
 # VALIDATION DES MOTS DE PASSE
 # ==================================================
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": (
@@ -155,10 +147,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # ==================================================
 # LANGUE ET FUSEAU HORAIRE
 # ==================================================
-
 LANGUAGE_CODE = "fr"
-
-# Conservation du fuseau actuel du projet.
 TIME_ZONE = "UTC"
 
 USE_I18N = True
@@ -168,27 +157,34 @@ USE_TZ = True
 # ==================================================
 # FICHIERS STATIQUES
 # ==================================================
-
 STATIC_URL = "/static/"
-
-# Destination de la commande collectstatic.
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+
+# ==================================================
+# IMAGES PRIVÉES DES PROPRIÉTAIRES
+# ==================================================
+MEDIA_ROOT = BASE_DIR / "private_media"
+
+# Préfixe du stockage uniquement.
+# Aucune route publique ne doit exposer ce dossier.
+MEDIA_URL = "/fichiers-prives/"
+
+# Permissions pour les nouveaux fichiers et dossiers.
+# L'effet exact dépend du système d'exploitation.
+FILE_UPLOAD_PERMISSIONS = 0o600
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o700
 
 
 # ==================================================
 # CLÉS PRIMAIRES
 # ==================================================
-
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # ==================================================
-# EMAILS — CONFIGURATION PAR VARIABLES D'ENVIRONNEMENT
+# EMAILS — VARIABLES D'ENVIRONNEMENT
 # ==================================================
-
-# Par défaut, les emails sont affichés dans le terminal local.
-# Pour un envoi réel, le backend SMTP doit être défini
-# explicitement dans l'environnement.
 EMAIL_BACKEND = os.environ.get(
     "EMAIL_BACKEND",
     "django.core.mail.backends.console.EmailBackend",
@@ -206,7 +202,6 @@ except ValueError as exc:
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 
-# Configuration STARTTLS prévue pour Brevo sur le port 587.
 EMAIL_USE_TLS = True
 EMAIL_USE_SSL = False
 
@@ -217,7 +212,6 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 
 EMAIL_TIMEOUT = 10
 
-# Refuser une configuration SMTP incomplète.
 if EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend":
     required_email_settings = {
         "EMAIL_HOST": EMAIL_HOST,
@@ -247,16 +241,13 @@ if EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend":
 # ==================================================
 # SESSIONS ET COOKIES
 # ==================================================
-
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
 SESSION_COOKIE_HTTPONLY = True
-
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
-# Développement local en HTTP uniquement.
-# Ces valeurs seront remplacées en production sous HTTPS.
+# Développement local en HTTP.
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 
@@ -264,6 +255,5 @@ CSRF_COOKIE_SECURE = False
 # ==================================================
 # HTTPS — DÉVELOPPEMENT LOCAL
 # ==================================================
-
 SECURE_SSL_REDIRECT = False
 SECURE_HSTS_SECONDS = 0

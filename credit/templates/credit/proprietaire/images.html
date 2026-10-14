@@ -1,0 +1,147 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Photo et logo — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/proprietaire_images.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="proprietaire-page">
+    <header class="proprietaire-heading">
+        <p class="proprietaire-eyebrow">Compte propriétaire</p>
+        <h1>Photo et logo</h1>
+        <p>
+            Personnalisez votre profil et l’identité visuelle
+            de votre entreprise.
+        </p>
+    </header>
+
+    {% include "credit/proprietaire/navigation.html" %}
+
+    {% if messages %}
+        <div class="proprietaire-messages" role="status">
+            {% for message in messages %}
+                <p class="proprietaire-message {{ message.tags }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="proprietaire-grid">
+        {% for carte in cartes_images %}
+            <section
+                class="proprietaire-card"
+                aria-labelledby="titre-image-{{ carte.type }}"
+            >
+                <h2 id="titre-image-{{ carte.type }}">
+                    {{ carte.titre }}
+                </h2>
+
+                <div class="proprietaire-image-preview">
+                    {% if carte.image %}
+                        <img
+                            class="proprietaire-image {% if carte.type == 'photo' %}proprietaire-image-photo{% endif %}"
+                            src="{% url 'proprietaire_images:afficher' type_image=carte.type %}"
+                            alt="{{ carte.titre }}"
+                            width="120"
+                            height="120"
+                        >
+                    {% else %}
+                        <span
+                            class="proprietaire-image-placeholder {% if carte.type == 'photo' %}proprietaire-image-photo{% endif %}"
+                            aria-hidden="true"
+                        >
+                            {% if carte.type == "photo" %}
+                                {{ proprietaire.nom|first|upper }}
+                            {% else %}
+                                {{ proprietaire.nom_activite|default:"Entreprise"|first|upper }}
+                            {% endif %}
+                        </span>
+                    {% endif %}
+
+                    <p class="proprietaire-note">
+                        {% if carte.image %}
+                            Une image est enregistrée.
+                        {% else %}
+                            Aucune image n’est enregistrée.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <form
+                    class="proprietaire-form"
+                    method="post"
+                    enctype="multipart/form-data"
+                    action="{% url 'proprietaire_images:modifier' type_image=carte.type %}"
+                    novalidate
+                >
+                    {% csrf_token %}
+
+                    {% if carte.form.errors %}
+                        <div class="proprietaire-alert" role="alert">
+                            Veuillez corriger les erreurs ci-dessous.
+                            {{ carte.form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="proprietaire-field">
+                        <label for="{{ carte.form.fichier.id_for_label }}">
+                            {% if carte.image %}
+                                Choisir une nouvelle image
+                            {% else %}
+                                Ajouter une image
+                            {% endif %}
+                        </label>
+
+                        {{ carte.form.fichier }}
+
+                        <p class="proprietaire-help">
+                            {{ carte.form.fichier.help_text }}
+                        </p>
+
+                        {{ carte.form.fichier.errors }}
+                    </div>
+
+                    <div class="proprietaire-image-remove">
+                        <label for="{{ carte.form.supprimer.id_for_label }}">
+                            {{ carte.form.supprimer }}
+                            {{ carte.form.supprimer.label }}
+                        </label>
+
+                        {{ carte.form.supprimer.errors }}
+                    </div>
+
+                    <button class="proprietaire-button" type="submit">
+                        {% if carte.type == "photo" %}
+                            Enregistrer la photo
+                        {% else %}
+                            Enregistrer le logo
+                        {% endif %}
+                    </button>
+                </form>
+            </section>
+        {% endfor %}
+    </div>
+
+    <p class="proprietaire-note">
+        Pour remplacer une image, choisissez un fichier et enregistrez.
+        Pour la supprimer, cochez la suppression sans sélectionner de fichier.
+        Une image invalide doit être sélectionnée à nouveau après correction.
+    </p>
+
+    <p>
+        <a
+            class="proprietaire-button proprietaire-button-secondary"
+            href="{% url 'credit:proprietaire_accueil' %}"
+        >
+            Retour à Profil et entreprise
+        </a>
+    </p>
+</div>
+{% endblock %}

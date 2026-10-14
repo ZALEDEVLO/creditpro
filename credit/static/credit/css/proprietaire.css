@@ -1,0 +1,971 @@
+/* ==================================================
+   CRÉDITPRO — ESPACE DU COMPTE PROPRIÉTAIRE
+   Les styles des pages sont limités à proprietaire-page.
+   ================================================== */
+
+/* ==================================================
+   BOUTON MON COMPTE DANS L'EN-TÊTE
+   ================================================== */
+.owner-layout .owner-space-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1px solid #d6e3e9;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #173453;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgb(9 40 82 / 4%);
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.owner-layout .owner-space-link:hover {
+    border-color: #087d87;
+    background: #f0fafb;
+    color: #075b64;
+    box-shadow: 0 5px 16px rgb(8 125 135 / 9%);
+}
+
+.owner-layout .owner-space-link[aria-current="page"] {
+    border-color: #b9e2de;
+    background: #edf9f5;
+    color: #065f46;
+}
+
+.owner-layout .owner-space-link .owner-space-icon {
+    width: 21px;
+    height: 21px;
+    color: #087d87;
+}
+
+.owner-layout .owner-space-link .owner-space-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.owner-layout .owner-space-link .owner-space-text > span:first-child {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.owner-layout .owner-space-link .owner-space-status {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 500;
+    white-space: normal;
+}
+
+.owner-layout .owner-space-link:focus-visible {
+    outline: 3px solid #087d87;
+    outline-offset: 4px;
+}
+
+/* ==================================================
+   VARIABLES ET STRUCTURE DU COMPTE
+   ================================================== */
+.proprietaire-page {
+    --compte-text: #16304d;
+    --compte-muted: #62738a;
+    --compte-green: #047857;
+    --compte-green-dark: #065f46;
+    --compte-border: #e2eaf1;
+    --compte-soft: #f7f9fc;
+    --compte-radius: 20px;
+
+    max-width: 1180px;
+    min-width: 0;
+    margin: 0 auto;
+    color: var(--compte-text);
+}
+
+.proprietaire-page,
+.proprietaire-page *,
+.proprietaire-page *::before,
+.proprietaire-page *::after {
+    box-sizing: border-box;
+}
+
+.proprietaire-page [hidden] {
+    display: none !important;
+}
+
+/* ==================================================
+   EN-TÊTE DE PAGE
+   ================================================== */
+.proprietaire-page .proprietaire-heading {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: 22px;
+    padding: 30px 34px;
+    border: 1px solid #e0e9f0;
+    border-radius: 22px;
+    background: linear-gradient(
+        115deg,
+        #ffffff 0%,
+        #ffffff 55%,
+        #edf8f6 100%
+    );
+    box-shadow: 0 8px 24px rgb(9 40 82 / 4%);
+}
+
+.proprietaire-page .proprietaire-heading::after {
+    position: absolute;
+    z-index: -1;
+    top: -90px;
+    right: -55px;
+    width: 250px;
+    height: 250px;
+    border: 35px solid rgb(4 120 87 / 4%);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.proprietaire-page .proprietaire-heading h1 {
+    max-width: 850px;
+    margin: 10px 0;
+    color: #092852;
+    font-size: clamp(1.65rem, 2.7vw, 2.3rem);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+    overflow-wrap: anywhere;
+}
+
+.proprietaire-page .proprietaire-heading > p {
+    position: relative;
+    max-width: 760px;
+    margin: 0;
+    color: var(--compte-muted);
+    font-size: 0.94rem;
+    line-height: 1.7;
+}
+
+.proprietaire-page .proprietaire-heading .proprietaire-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--compte-green);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.proprietaire-page .proprietaire-eyebrow::before {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #10b981;
+    content: "";
+}
+
+/* ==================================================
+   LES TROIS ONGLETS DU COMPTE
+   ================================================== */
+.proprietaire-page .proprietaire-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0 0 28px;
+    padding: 6px;
+    border: 1px solid #dfe7ee;
+    border-radius: 15px;
+    background: #eaf0f5;
+}
+
+.proprietaire-page .proprietaire-tabs a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #53677e;
+    font-size: 0.9rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.proprietaire-page .proprietaire-tabs a:hover {
+    background: rgb(255 255 255 / 65%);
+    color: #173453;
+}
+
+.proprietaire-page .proprietaire-tabs a.is-current {
+    border-color: #dce8e5;
+    background: #ffffff;
+    color: var(--compte-green-dark);
+    box-shadow: 0 3px 10px rgb(9 40 82 / 7%);
+}
+
+.proprietaire-page .proprietaire-tab-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* ==================================================
+   CARTES ET COLONNES
+   ================================================== */
+.proprietaire-page .proprietaire-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.proprietaire-page .proprietaire-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.proprietaire-page .proprietaire-card {
+    position: relative;
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid var(--compte-border);
+    border-radius: var(--compte-radius);
+    background: #ffffff;
+    box-shadow:
+        0 2px 4px rgb(9 40 82 / 2%),
+        0 12px 30px rgb(9 40 82 / 4%);
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.proprietaire-page .proprietaire-card:hover {
+    border-color: #cadbdc;
+    box-shadow:
+        0 2px 4px rgb(9 40 82 / 2%),
+        0 14px 34px rgb(9 40 82 / 6%);
+}
+
+.proprietaire-page .proprietaire-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 0 22px;
+    color: #123251;
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.proprietaire-page .proprietaire-card h2::before {
+    width: 4px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    background: linear-gradient(#0bb5c2, #047857);
+    content: "";
+}
+
+.proprietaire-page .proprietaire-account {
+    background: linear-gradient(145deg, #ffffff, #f6fafc);
+}
+
+/* ==================================================
+   INFORMATIONS DU PROFIL ET DE L'ENTREPRISE
+   ================================================== */
+.proprietaire-page .proprietaire-details {
+    margin: 0 0 24px;
+}
+
+.proprietaire-page .proprietaire-details > div {
+    padding: 14px 0;
+    border-bottom: 1px solid #edf2f6;
+}
+
+.proprietaire-page .proprietaire-details > div:first-child {
+    padding-top: 0;
+}
+
+.proprietaire-page .proprietaire-details > div:last-child {
+    border-bottom: 0;
+}
+
+.proprietaire-page .proprietaire-details dt {
+    margin: 0 0 6px;
+    color: var(--compte-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.proprietaire-page .proprietaire-details dd {
+    margin: 0;
+    color: #183552;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* ==================================================
+   FORMULAIRES
+   ================================================== */
+.proprietaire-page .proprietaire-field {
+    margin-bottom: 22px;
+}
+
+.proprietaire-page .proprietaire-field label {
+    display: block;
+    margin-bottom: 9px;
+    color: #29445f;
+    font-size: 0.88rem;
+    font-weight: 650;
+}
+
+.proprietaire-page .proprietaire-required {
+    margin-left: 4px;
+    color: #738399;
+    font-size: 0.74rem;
+    font-weight: 400;
+}
+
+.proprietaire-page .proprietaire-field .form-control,
+.proprietaire-page .proprietaire-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.proprietaire-page .proprietaire-field select,
+.proprietaire-page .proprietaire-field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #d5e0e9;
+    border-radius: 11px;
+    background: #fbfcfe;
+    color: var(--compte-text);
+    font: inherit;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    transition:
+        border-color 160ms ease,
+        background-color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.proprietaire-page .proprietaire-field textarea {
+    min-height: 132px;
+    resize: vertical;
+}
+
+.proprietaire-page .proprietaire-field input::placeholder,
+.proprietaire-page .proprietaire-field textarea::placeholder {
+    color: #8796a9;
+}
+
+.proprietaire-page .proprietaire-field .form-control:hover,
+.proprietaire-page .proprietaire-field input:hover,
+.proprietaire-page .proprietaire-field select:hover,
+.proprietaire-page .proprietaire-field textarea:hover {
+    border-color: #acbfcf;
+}
+
+.proprietaire-page .proprietaire-field .form-control:focus,
+.proprietaire-page .proprietaire-field input:focus,
+.proprietaire-page .proprietaire-field select:focus,
+.proprietaire-page .proprietaire-field textarea:focus {
+    border-color: var(--compte-green);
+    outline: 2px solid var(--compte-green);
+    outline-offset: 2px;
+    background: #ffffff;
+    box-shadow: 0 0 0 5px rgb(4 120 87 / 7%);
+}
+
+.proprietaire-page .proprietaire-field [aria-invalid="true"] {
+    border-color: #dc6868;
+    background: #fffafa;
+}
+
+.proprietaire-page input[type="checkbox"],
+.proprietaire-page input[type="radio"] {
+    accent-color: var(--compte-green);
+}
+
+.proprietaire-page .proprietaire-help,
+.proprietaire-page .proprietaire-note {
+    color: var(--compte-muted);
+    font-size: 0.84rem;
+    line-height: 1.75;
+}
+
+.proprietaire-page .proprietaire-help {
+    margin: 8px 0 0;
+}
+
+.proprietaire-page .proprietaire-note {
+    margin: 16px 0;
+}
+
+/* ==================================================
+   BOUTONS ET ACTIONS
+   ================================================== */
+.proprietaire-page .proprietaire-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid var(--compte-green);
+    border-radius: 11px;
+    background: var(--compte-green);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgb(4 120 87 / 12%);
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.proprietaire-page .proprietaire-button:hover {
+    border-color: var(--compte-green-dark);
+    background: var(--compte-green-dark);
+    color: #ffffff;
+    box-shadow: 0 6px 15px rgb(4 120 87 / 18%);
+}
+
+.proprietaire-page .proprietaire-button-secondary {
+    border-color: #d5e0e9;
+    background: #ffffff;
+    color: #34516b;
+    box-shadow: none;
+}
+
+.proprietaire-page .proprietaire-button-secondary:hover {
+    border-color: #b5c7d4;
+    background: #f4f8fb;
+    color: #16304d;
+    box-shadow: none;
+}
+
+.proprietaire-page .proprietaire-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+}
+
+.proprietaire-page .proprietaire-form-actions .proprietaire-button {
+    flex: 0 1 auto;
+}
+
+.proprietaire-page .proprietaire-form[aria-busy="true"] {
+    cursor: progress;
+}
+
+.proprietaire-page .proprietaire-form[aria-busy="true"] .proprietaire-button {
+    cursor: progress;
+}
+
+.proprietaire-page .proprietaire-form[aria-busy="true"] button[type="submit"]::before {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    border: 2px solid rgb(255 255 255 / 45%);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    content: "";
+    animation: compte-spin 750ms linear infinite;
+}
+
+/* ==================================================
+   MESSAGES ET ERREURS
+   ================================================== */
+.proprietaire-page .proprietaire-alert {
+    margin-bottom: 22px;
+    padding: 15px 18px;
+    border: 1px solid #f2cbcb;
+    border-left: 4px solid #d45e5e;
+    border-radius: 12px;
+    background: #fff5f5;
+    color: #963737;
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.proprietaire-page .errorlist {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: #a43a3a;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.proprietaire-page .proprietaire-message {
+    margin: 0 0 20px;
+    padding: 15px 18px;
+    border: 1px solid #bce7d2;
+    border-left: 4px solid #10a66d;
+    border-radius: 12px;
+    background: #eefbf4;
+    color: #196345;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.proprietaire-page .proprietaire-message.error {
+    border-color: #f2cbcb;
+    background: #fff5f5;
+    color: #963737;
+}
+
+.proprietaire-page .proprietaire-message.warning {
+    border-color: #ead9ad;
+    background: #fffbef;
+    color: #80591e;
+}
+
+.proprietaire-page .proprietaire-message.info {
+    border-color: #c5ddeb;
+    background: #f0f8fc;
+    color: #285d7c;
+}
+
+.proprietaire-page .proprietaire-form-status {
+    margin: 16px 0 0;
+    padding: 10px 13px;
+    border: 1px solid #e9dbb6;
+    border-radius: 9px;
+    background: #fffcf2;
+    color: #80591e;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+/* ==================================================
+   PHOTOS ET LOGOS
+   ================================================== */
+.proprietaire-page .proprietaire-image-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 205px;
+    margin-bottom: 24px;
+    padding: 24px 16px;
+    border: 1px dashed #ccdce5;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #f8fbfd, #f0f8f6);
+    text-align: center;
+}
+
+.proprietaire-page .proprietaire-image,
+.proprietaire-page .proprietaire-image-placeholder {
+    width: 112px;
+    height: 112px;
+    border: 4px solid #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgb(9 40 82 / 9%);
+}
+
+.proprietaire-page .proprietaire-image {
+    display: block;
+    object-fit: contain;
+    background: #ffffff;
+}
+
+.proprietaire-page .proprietaire-image-placeholder {
+    display: grid;
+    place-items: center;
+    background: #dff3ec;
+    color: #086648;
+    font-size: 2.6rem;
+    font-weight: 750;
+}
+
+.proprietaire-page .proprietaire-image-photo {
+    border-radius: 50%;
+}
+
+.proprietaire-page img.proprietaire-image-photo {
+    object-fit: cover;
+}
+
+.proprietaire-page .proprietaire-image-preview .proprietaire-note {
+    margin: 0;
+}
+
+.proprietaire-page .proprietaire-preview-caption {
+    max-width: 100%;
+    margin: 0;
+    color: #48657a;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.proprietaire-page .proprietaire-field input[type="file"] {
+    padding: 9px;
+    font-size: 0.8rem;
+}
+
+.proprietaire-page input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 7px;
+    background: #e4f3ed;
+    color: #065f46;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.proprietaire-page .proprietaire-image-remove {
+    margin: 18px 0;
+    padding: 12px 14px;
+    border: 1px solid #edf0f3;
+    border-radius: 10px;
+    background: #fafbfd;
+}
+
+.proprietaire-page .proprietaire-image-remove label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #62738a;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.proprietaire-page .proprietaire-image-remove input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* ==================================================
+   ABONNEMENT ET HISTORIQUE
+   ================================================== */
+.proprietaire-page .abonnement-historique {
+    margin-top: 24px;
+}
+
+.proprietaire-page .abonnement-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border: 1px solid #dce4ec;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #4d6279;
+    font-size: 0.76rem;
+    font-weight: 650;
+    line-height: 1.45;
+}
+
+.proprietaire-page .abonnement-badge::before {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.proprietaire-page .abonnement-badge.etat-actif,
+.proprietaire-page .abonnement-badge.etat-essai {
+    border-color: #c6ead8;
+    background: #edf9f2;
+    color: #17633f;
+}
+
+.proprietaire-page .abonnement-badge.etat-grace,
+.proprietaire-page .abonnement-badge.etat-expire_bientot {
+    border-color: #eadcb5;
+    background: #fffaec;
+    color: #80591e;
+}
+
+.proprietaire-page .abonnement-badge.etat-expire,
+.proprietaire-page .abonnement-badge.etat-annule {
+    border-color: #efd0d0;
+    background: #fff3f3;
+    color: #963737;
+}
+
+.proprietaire-page .abonnement-badge.etat-a_venir {
+    border-color: #c9deed;
+    background: #eff7fc;
+    color: #2a6085;
+}
+
+.proprietaire-page .abonnement-acces {
+    padding: 14px 16px;
+    border: 1px solid #dce9e6;
+    border-radius: 11px;
+    background: #f4faf8;
+    color: #285848;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.proprietaire-page .abonnement-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e6edf3;
+    border-radius: 12px;
+}
+
+.proprietaire-page .abonnement-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.proprietaire-page .abonnement-table th,
+.proprietaire-page .abonnement-table td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #edf2f6;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.proprietaire-page .abonnement-table th {
+    background: #f7f9fc;
+    color: #62738a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.proprietaire-page .abonnement-table tbody tr:hover {
+    background: #f8fbfc;
+}
+
+.proprietaire-page .abonnement-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.proprietaire-page .abonnement-table .abonnement-montant {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.proprietaire-page .abonnement-table td[colspan] {
+    padding: 38px 20px;
+    color: var(--compte-muted);
+    text-align: center;
+}
+
+.proprietaire-page .abonnement-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 24px;
+    color: var(--compte-muted);
+    font-size: 0.84rem;
+}
+
+.proprietaire-page .abonnement-pagination a {
+    padding: 9px 14px;
+    border: 1px solid #d8e3eb;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #065f46;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.proprietaire-page .abonnement-pagination a:hover {
+    border-color: #a7d4c3;
+    background: #f0faf5;
+}
+
+/* ==================================================
+   ACCESSIBILITÉ ET ANIMATIONS
+   ================================================== */
+.proprietaire-page a:focus-visible,
+.proprietaire-page button:focus-visible,
+.proprietaire-page input[type="checkbox"]:focus-visible,
+.proprietaire-page input[type="radio"]:focus-visible {
+    outline: 3px solid var(--compte-green);
+    outline-offset: 4px;
+}
+
+@keyframes compte-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes compte-arrivee {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .proprietaire-page .proprietaire-heading,
+    .proprietaire-page .proprietaire-card {
+        animation: compte-arrivee 280ms ease-out both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .owner-layout .owner-space-link,
+    .proprietaire-page *,
+    .proprietaire-page *::before,
+    .proprietaire-page *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ==================================================
+   ÉCRANS INTERMÉDIAIRES
+   ================================================== */
+@media (max-width: 1100px) {
+    .proprietaire-page .proprietaire-grid {
+        gap: 18px;
+    }
+
+    .proprietaire-page .proprietaire-card {
+        padding: 24px;
+    }
+
+    .proprietaire-page .proprietaire-form-layout {
+        grid-template-columns: minmax(0, 1.5fr) minmax(230px, 1fr);
+        gap: 18px;
+    }
+}
+
+@media (max-width: 960px) {
+    .proprietaire-page .proprietaire-grid,
+    .proprietaire-page .proprietaire-form-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .proprietaire-page .proprietaire-heading {
+        padding: 26px;
+    }
+}
+
+/* ==================================================
+   TÉLÉPHONES
+   ================================================== */
+@media (max-width: 640px) {
+    .proprietaire-page .proprietaire-heading {
+        margin-bottom: 18px;
+        padding: 24px 20px;
+        border-radius: 17px;
+    }
+
+    .proprietaire-page .proprietaire-heading h1 {
+        letter-spacing: -0.5px;
+    }
+
+    .proprietaire-page .proprietaire-heading > p {
+        font-size: 0.87rem;
+    }
+
+    .proprietaire-page .proprietaire-tabs {
+        gap: 4px;
+        margin-bottom: 20px;
+        padding: 5px;
+        border-radius: 12px;
+    }
+
+    .proprietaire-page .proprietaire-tabs a {
+        flex-direction: column;
+        gap: 6px;
+        min-height: 70px;
+        padding: 10px 5px;
+        font-size: 0.73rem;
+    }
+
+    .proprietaire-page .proprietaire-tab-icon {
+        width: 19px;
+        height: 19px;
+    }
+
+    .proprietaire-page .proprietaire-card {
+        padding: 22px 18px;
+        border-radius: 16px;
+    }
+
+    .proprietaire-page .proprietaire-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .proprietaire-page .proprietaire-form-actions .proprietaire-button {
+        width: 100%;
+    }
+
+    .proprietaire-page .proprietaire-image-preview {
+        min-height: 190px;
+    }
+}
+
+@media (max-width: 420px) {
+    .owner-layout .owner-space-link {
+        width: 100%;
+    }
+
+    .owner-layout .owner-space-link .owner-space-text {
+        align-items: center;
+    }
+
+    .proprietaire-page .proprietaire-tabs a {
+        font-size: 0.69rem;
+    }
+
+    .proprietaire-page .proprietaire-required {
+        display: block;
+        margin: 3px 0 0;
+    }
+}

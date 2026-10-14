@@ -6,6 +6,7 @@ from .administration_facturation_views import (
     offre_liste_administration,
 )
 from .administration_parametres_views import (
+    parametres_abonnements_administration,
     parametres_general_administration,
     parametres_notifications_administration,
 )
@@ -92,5 +93,10 @@ urlpatterns = [
         "parametres/notifications/",
         parametres_notifications_administration,
         name="parametres_notifications",
+    ),
+    path(
+        "parametres/abonnements/",
+        parametres_abonnements_administration,
+        name="parametres_abonnements",
     ),
 ]

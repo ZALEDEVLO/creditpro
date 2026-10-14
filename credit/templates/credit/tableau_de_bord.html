@@ -188,68 +188,84 @@
         </article>
     </section>
 
-    <!-- Actions rapides -->
-    <section class="actions-grid" aria-label="Actions rapides">
-        <!-- Encaissement client disponible -->
-        <a
-            class="action-button"
-            href="{% url 'credit:paiement_creer' %}"
-            style="text-decoration: none;"
-        >
-            <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
+    <!-- Actions rapides soumises à l'abonnement -->
+    {% if ecritures_autorisees %}
+        <section class="actions-grid" aria-label="Actions rapides">
+            <!-- Encaissement client disponible -->
+            <a
+                class="action-button"
+                href="{% url 'credit:paiement_creer' %}"
+                style="text-decoration: none;"
             >
-                <use href="#dashboard-download"></use>
-            </svg>
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <use href="#dashboard-download"></use>
+                </svg>
 
-            <span>
-                <span class="action-label">
-                    Encaisser un paiement
+                <span>
+                    <span class="action-label">
+                        Encaisser un paiement
+                    </span>
+
+                    <span class="action-status">
+                        Enregistrer un encaissement client
+                    </span>
                 </span>
+            </a>
 
-                <span class="action-status">
-                    Enregistrer un encaissement client
-                </span>
-            </span>
-        </a>
-
-        <!-- Règlement fournisseur disponible -->
-        <a
-            class="action-button orange"
-            href="{% url 'credit:reglement_fournisseur_creer' %}"
-            style="text-decoration: none;"
-        >
-            <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
+            <!-- Règlement fournisseur disponible -->
+            <a
+                class="action-button orange"
+                href="{% url 'credit:reglement_fournisseur_creer' %}"
+                style="text-decoration: none;"
             >
-                <use href="#dashboard-upload"></use>
-            </svg>
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <use href="#dashboard-upload"></use>
+                </svg>
 
-            <span>
-                <span class="action-label">
-                    Régler un fournisseur
-                </span>
+                <span>
+                    <span class="action-label">
+                        Régler un fournisseur
+                    </span>
 
-                <span class="action-status">
-                    Enregistrer un règlement fournisseur
+                    <span class="action-status">
+                        Enregistrer un règlement fournisseur
+                    </span>
                 </span>
-            </span>
-        </a>
-    </section>
+            </a>
+        </section>
+    {% else %}
+        <div class="panel" role="status">
+            <p class="panel-note">
+                Aucun abonnement en cours ou en période de grâce
+                n’autorise actuellement les écritures dans cet espace.
+            </p>
+
+            <p class="panel-note">
+                Vous pouvez consulter les indicateurs financiers
+                et l’historique des mouvements, mais l’enregistrement
+                et l’annulation des encaissements et des règlements
+                sont indisponibles.
+            </p>
+        </div>
+    {% endif %}
 
     <!-- Derniers mouvements validés -->
     <div class="recent-grid">

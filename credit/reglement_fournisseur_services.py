@@ -3,6 +3,9 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+from .abonnement_acces_services import (
+    ecriture_metier_autorisee,
+)
 from .models import (
     DetteFournisseur,
     Proprietaire,
@@ -11,8 +14,11 @@ from .models import (
 )
 
 
+# ==================================================
+# CONTRÔLES COMMUNS
+# ==================================================
 def _verifier_proprietaire(proprietaire_id):
-    """Vérifie que l'espace propriétaire reste autorisé."""
+    """Vérifie que l'espace et son abonnement autorisent l'écriture."""
 
     proprietaire = get_object_or_404(
         Proprietaire.objects.select_related("utilisateur"),
@@ -33,6 +39,14 @@ def _verifier_proprietaire(proprietaire_id):
             "à enregistrer des mouvements."
         )
 
+    if not ecriture_metier_autorisee(proprietaire):
+        raise ValidationError(
+            "Les règlements fournisseurs et leurs annulations "
+            "nécessitent une période d'abonnement "
+            "en cours ou en grâce.",
+            code="abonnement_non_valable",
+        )
+
     return proprietaire
 
 
@@ -50,7 +64,7 @@ def enregistrer_reglement_fournisseur(
     reference="",
     note_interne="",
 ):
-    """Enregistre un règlement sans dépasser le solde de la dette."""
+    """Enregistre un règlement autorisé sans dépasser le solde."""
 
     proprietaire = _verifier_proprietaire(proprietaire_id)
 
@@ -106,7 +120,7 @@ def annuler_reglement_fournisseur(
     reglement_id,
     motif_annulation,
 ):
-    """Annule un règlement sans supprimer son historique."""
+    """Annule un règlement autorisé sans supprimer son historique."""
 
     proprietaire = _verifier_proprietaire(proprietaire_id)
 
@@ -150,7 +164,8 @@ def annuler_reglement_fournisseur(
         dette=dette,
     )
 
-    # Une répétition ne change ni le motif ni la date initiale.
+    # Après les contrôles d'accès et de motif, une répétition
+    # ne change ni le motif ni la date initiale.
     if reglement.statut == StatutPaiement.ANNULE:
         return reglement
 

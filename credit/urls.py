@@ -28,16 +28,19 @@ from .fournisseur_views import (
     fournisseur_modifier,
     fournisseur_suggestions,
 )
-
 from .justificatif_fournisseur_views import (
     justificatif_fournisseur_liste,
 )
-
 from .paiement_views import (
     paiement_annuler,
     paiement_creer,
     paiement_detail,
     paiement_liste,
+)
+from .proprietaire_views import (
+    proprietaire_accueil,
+    proprietaire_entreprise,
+    proprietaire_profil,
 )
 from .recu_views import (
     recu_liste,
@@ -71,6 +74,25 @@ urlpatterns = [
         "",
         tableau_de_bord,
         name="tableau_de_bord",
+    ),
+
+    # ==================================================
+    # MON ESPACE
+    # ==================================================
+    path(
+        "mon-espace/",
+        proprietaire_accueil,
+        name="proprietaire_accueil",
+    ),
+    path(
+        "mon-espace/profil/",
+        proprietaire_profil,
+        name="proprietaire_profil",
+    ),
+    path(
+        "mon-espace/entreprise/",
+        proprietaire_entreprise,
+        name="proprietaire_entreprise",
     ),
 
     # ==================================================
@@ -288,6 +310,7 @@ urlpatterns = [
         reglement_fournisseur_word,
         name="reglement_fournisseur_word",
     ),
+
     # ==================================================
     # JUSTIFICATIFS FOURNISSEURS
     # ==================================================

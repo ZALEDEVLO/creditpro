@@ -10,6 +10,7 @@ from django.views.decorators.http import (
     require_http_methods,
 )
 
+from .abonnement_acces_services import exiger_ecriture_metier
 from .fournisseur_forms import FournisseurForm
 from .models import Fournisseur, ReglementFournisseur
 from .views import _proprietaire_de_la_requete
@@ -33,8 +34,7 @@ def _ajouter_erreurs_validation(form, erreur):
 
     if hasattr(erreur, "error_dict"):
         for champ, erreurs in erreur.error_dict.items():
-            # Une erreur portant sur un champ absent du formulaire
-            # devient une erreur générale.
+            # Un champ absent du formulaire reçoit une erreur générale.
             champ_formulaire = (
                 champ if champ in form.fields else None
             )
@@ -125,6 +125,8 @@ def fournisseur_creer(request):
     """Crée une fiche fournisseur dans l'espace connecté."""
 
     proprietaire = _proprietaire_de_la_requete(request)
+
+    exiger_ecriture_metier(proprietaire)
 
     if request.method == "POST":
         form = FournisseurForm(request.POST)
@@ -220,9 +222,10 @@ def fournisseur_modifier(request, pk):
         pk,
     )
 
+    exiger_ecriture_metier(proprietaire)
+
     if request.method == "POST":
-        # Conserve l'état avant que le formulaire ne modifie
-        # son instance en mémoire.
+        # Conserve l'état avant la validation du formulaire.
         actif_initial = fournisseur_metier.actif
 
         form = FournisseurForm(
@@ -243,7 +246,6 @@ def fournisseur_modifier(request, pk):
             except ValidationError as erreur:
                 _ajouter_erreurs_validation(form, erreur)
             else:
-                # Ne réécrit ni le propriétaire ni le statut actif.
                 fournisseur_metier.save(update_fields=[
                     "nom",
                     "telephone",
@@ -289,9 +291,9 @@ def fournisseur_desactiver(request, pk):
         pk,
     )
 
+    exiger_ecriture_metier(proprietaire)
+
     if request.method == "POST":
-        # Répéter la confirmation laisse simplement
-        # la fiche inactive, sans supprimer ses dettes.
         fournisseur_metier.actif = False
 
         fournisseur_metier.save(update_fields=[
@@ -304,7 +306,6 @@ def fournisseur_desactiver(request, pk):
             pk=fournisseur_metier.pk,
         )
 
-    # GET affiche uniquement la confirmation.
     return render(
         request,
         "credit/fournisseurs/desactivation.html",

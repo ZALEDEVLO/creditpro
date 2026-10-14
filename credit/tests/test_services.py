@@ -24,6 +24,9 @@ from credit.services import (
     enregistrer_encaissement,
     enregistrer_reglement_fournisseur,
 )
+from credit.tests.abonnement_fixtures import (
+    preparer_abonnements_mouvements,
+)
 
 
 class ServicesFinanciersTests(TestCase):
@@ -112,6 +115,11 @@ class ServicesFinanciersTests(TestCase):
             montant=Decimal("90000"),
         )
 
+        preparer_abonnements_mouvements(
+            cls.proprietaire,
+            cls.autre_proprietaire,
+        )
+
     def circuits(self):
         return (
             {
@@ -143,6 +151,7 @@ class ServicesFinanciersTests(TestCase):
             "mode_paiement": ModePaiement.ESPECES,
         }
         arguments.update(options)
+
         return circuit["enregistrer"](**arguments)
 
     def annuler(
@@ -158,6 +167,7 @@ class ServicesFinanciersTests(TestCase):
             "motif": motif,
         }
         arguments.update(options)
+
         return circuit["annuler"](**arguments)
 
     def verifier_acces_refuse(self, utilisateur):
@@ -563,8 +573,7 @@ class ServicesFinanciersTests(TestCase):
                 dette = circuit["autre_dette"]
                 solde_initial = dette.solde
 
-                # L'utilisateur principal tente de payer
-                # une dette appartenant à l'autre propriétaire.
+                # Refuse une dette appartenant à l'autre propriétaire.
                 with self.assertRaises(ValidationError):
                     self.enregistrer(
                         circuit,
@@ -634,7 +643,7 @@ class ServicesFinanciersTests(TestCase):
         self.verifier_acces_refuse(self.utilisateur_sans_profil)
 
     def test_compte_desactive_refuse_meme_avec_objet_ancien(self):
-        # Désactive en base sans rafraîchir l'objet utilisé pour l'appel.
+        # Désactive en base sans rafraîchir l'objet reçu par le service.
         get_user_model().objects.filter(
             pk=self.utilisateur.pk,
         ).update(is_active=False)
@@ -643,7 +652,6 @@ class ServicesFinanciersTests(TestCase):
         self.verifier_acces_refuse(self.utilisateur)
 
     def test_espace_desactive_refuse_meme_avec_profil_en_cache(self):
-        # Charge d'abord le profil via la relation inverse.
         profil_en_cache = self.utilisateur.profil_proprietaire
         self.assertTrue(profil_en_cache.actif)
 
@@ -680,9 +688,13 @@ class ServicesFinanciersTests(TestCase):
                     )
 
                 mouvement.refresh_from_db()
+
                 self.assertEqual(
                     mouvement.statut,
                     StatutPaiement.VALIDE,
                 )
                 self.assertIsNone(mouvement.annule_le)
-                self.assertEqual(circuit["modele"].objects.count(), 1)
+                self.assertEqual(
+                    circuit["modele"].objects.count(),
+                    1,
+                )

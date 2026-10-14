@@ -10,6 +10,10 @@ from django.views.decorators.http import (
     require_http_methods,
 )
 
+from .abonnement_acces_services import (
+    ecriture_metier_autorisee,
+    exiger_ecriture_metier,
+)
 from .justificatif_fournisseur_services import (
     generer_justificatif_reglement_fournisseur_word,
 )
@@ -117,7 +121,10 @@ def reglement_fournisseur_liste(request):
     if statut != "tous":
         reglements = reglements.filter(statut=statut)
 
-    reglements = reglements.order_by("-date_paiement", "-pk")
+    reglements = reglements.order_by(
+        "-date_paiement",
+        "-pk",
+    )
 
     page_obj = Paginator(reglements, 20).get_page(
         request.GET.get("page"),
@@ -128,6 +135,9 @@ def reglement_fournisseur_liste(request):
         "credit/reglements_fournisseurs/liste.html",
         {
             "proprietaire": proprietaire,
+            "ecritures_autorisees": (
+                ecriture_metier_autorisee(proprietaire)
+            ),
             "page_obj": page_obj,
             "recherche": recherche,
             "statut": statut,
@@ -145,6 +155,9 @@ def reglement_fournisseur_creer(request):
     """Enregistre un règlement sur une dette de cet espace."""
 
     proprietaire = _proprietaire_de_la_requete(request)
+
+    # Contrôle l'accès au formulaire et à son traitement.
+    exiger_ecriture_metier(proprietaire)
 
     if request.method == "POST":
         form = ReglementFournisseurForm(
@@ -236,6 +249,9 @@ def reglement_fournisseur_detail(request, pk):
         "credit/reglements_fournisseurs/detail.html",
         {
             "proprietaire": proprietaire,
+            "ecritures_autorisees": (
+                ecriture_metier_autorisee(proprietaire)
+            ),
             "reglement": reglement,
             "dette": reglement.dette,
             "fournisseur_metier": reglement.dette.fournisseur,
@@ -259,11 +275,15 @@ def reglement_fournisseur_annuler(request, pk):
         pk,
     )
 
+    # Un règlement déjà annulé est consultable sans nouvelle écriture.
     if reglement.statut == StatutPaiement.ANNULE:
         return redirect(
             "credit:reglement_fournisseur_detail",
             pk=reglement.pk,
         )
+
+    # Contrôle l'accès à la confirmation et à son traitement.
+    exiger_ecriture_metier(proprietaire)
 
     if request.method == "POST":
         form = AnnulationReglementFournisseurForm(

@@ -22,6 +22,21 @@
         </p>
     </header>
 
+    {% if not ecritures_autorisees %}
+        <div class="fournisseurs-notice" role="status">
+            <p>
+                Aucun abonnement en cours ou en période de grâce
+                n’autorise actuellement les écritures dans cet espace.
+            </p>
+
+            <p>
+                Ce règlement reste consultable et son document Word
+                reste téléchargeable pour les statuts validé ou annulé.
+                L’enregistrement et l’annulation sont indisponibles.
+            </p>
+        </div>
+    {% endif %}
+
     <!-- Actions du règlement -->
     <div class="fournisseurs-toolbar">
         <a
@@ -61,7 +76,7 @@
             </a>
         {% endif %}
 
-        {% if reglement.statut == "valide" %}
+        {% if ecritures_autorisees and reglement.statut == "valide" %}
             <a
                 class="fournisseurs-button fournisseurs-button-danger"
                 href="{% url 'credit:reglement_fournisseur_annuler' reglement.pk %}"
@@ -269,7 +284,7 @@
         et non une photographie de son solde à la date du règlement.
     </p>
 
-    {% if dette.solde > 0 %}
+    {% if ecritures_autorisees and dette.solde > 0 %}
         <div class="fournisseurs-form-actions">
             <a
                 class="fournisseurs-button"

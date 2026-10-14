@@ -1,0 +1,373 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}{{ titre_page }} — CréditPro{% endblock %}
+
+{% block extra_css %}
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/proprietaire_identite.css' %}"
+    >
+{% endblock %}
+
+{% block content %}
+<div class="proprietaire-page">
+    <header class="proprietaire-heading">
+        <p class="proprietaire-eyebrow">Compte propriétaire</p>
+
+        {% if rubrique == "accueil" %}
+            <h1>Mon espace propriétaire</h1>
+            <p>
+                Gérez votre profil, votre entreprise et votre abonnement.
+            </p>
+        {% else %}
+            <h1>{{ titre_page }}</h1>
+            <p>{{ description_page }}</p>
+        {% endif %}
+    </header>
+
+    {% include "credit/proprietaire/navigation.html" %}
+
+    {% if messages %}
+        <div class="proprietaire-messages" role="status">
+            {% for message in messages %}
+                <p class="proprietaire-message {{ message.tags }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if rubrique == "accueil" %}
+        <div class="proprietaire-grid">
+            <section
+                class="proprietaire-card"
+                aria-labelledby="titre-profil"
+            >
+                <h2 id="titre-profil">Profil du propriétaire</h2>
+
+                <div class="proprietaire-identite">
+                    <div class="proprietaire-identite-visuel proprietaire-identite-visuel-photo">
+                        {% if proprietaire.photo %}
+                            <img
+                                class="proprietaire-identite-image"
+                                src="{% url 'proprietaire_images:afficher' type_image='photo' %}"
+                                alt="Photo de {{ proprietaire.nom }}"
+                                width="84"
+                                height="84"
+                                decoding="async"
+                            >
+                        {% else %}
+                            <span
+                                class="proprietaire-identite-initiale"
+                                role="img"
+                                aria-label="Aucune photo enregistrée"
+                            >
+                                {{ proprietaire.nom|default:"Propriétaire"|first|upper }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="proprietaire-identite-texte">
+                        <span class="proprietaire-identite-label">
+                            Profil personnel
+                        </span>
+
+                        <span class="proprietaire-identite-nom">
+                            {{ proprietaire.nom }}
+                        </span>
+
+                        <p class="proprietaire-identite-legende">
+                            {% if proprietaire.photo %}
+                                Photo de profil enregistrée
+                            {% else %}
+                                Ajoutez une photo pour personnaliser votre profil.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <dl class="proprietaire-details">
+                    <div>
+                        <dt>Nom</dt>
+                        <dd>{{ proprietaire.nom }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Téléphone personnel</dt>
+                        <dd>
+                            {{ proprietaire.telephone|default:"Non renseigné" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Email de connexion</dt>
+                        <dd>{{ proprietaire.email }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Inscription</dt>
+                        <dd>{{ proprietaire.cree_le|date:"d/m/Y" }}</dd>
+                    </div>
+                </dl>
+
+                <div class="proprietaire-form-actions">
+                    <a
+                        class="proprietaire-button"
+                        href="{% url 'credit:proprietaire_profil' %}"
+                    >
+                        Modifier mon profil
+                    </a>
+
+                    <a
+                        class="proprietaire-button proprietaire-button-secondary"
+                        href="{% url 'proprietaire_images:liste' %}"
+                    >
+                        Gérer ma photo
+                    </a>
+                </div>
+            </section>
+
+            <section
+                class="proprietaire-card"
+                aria-labelledby="titre-entreprise"
+            >
+                <h2 id="titre-entreprise">
+                    Informations de l’entreprise
+                </h2>
+
+                <div class="proprietaire-identite proprietaire-identite-entreprise">
+                    <div class="proprietaire-identite-visuel">
+                        {% if proprietaire.logo %}
+                            <img
+                                class="proprietaire-identite-image"
+                                src="{% url 'proprietaire_images:afficher' type_image='logo' %}"
+                                alt="Logo de {{ proprietaire.nom_activite|default:'votre entreprise' }}"
+                                width="84"
+                                height="84"
+                                decoding="async"
+                            >
+                        {% else %}
+                            <span
+                                class="proprietaire-identite-initiale"
+                                role="img"
+                                aria-label="Aucun logo enregistré"
+                            >
+                                {{ proprietaire.nom_activite|default:"Entreprise"|first|upper }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="proprietaire-identite-texte">
+                        <span class="proprietaire-identite-label">
+                            Identité de l’entreprise
+                        </span>
+
+                        <span class="proprietaire-identite-nom">
+                            {{ proprietaire.nom_activite|default:"Mon entreprise" }}
+                        </span>
+
+                        <p class="proprietaire-identite-legende">
+                            {% if proprietaire.logo %}
+                                Logo de l’entreprise enregistré
+                            {% else %}
+                                Ajoutez un logo pour identifier votre entreprise.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <dl class="proprietaire-details">
+                    <div>
+                        <dt>Activité</dt>
+                        <dd>
+                            {{ proprietaire.nom_activite|default:"Non renseignée" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Secteur</dt>
+                        <dd>
+                            {{ proprietaire.secteur_activite|default:"Non renseigné" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Email professionnel</dt>
+                        <dd>
+                            {{ proprietaire.email_professionnel|default:"Non renseigné" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Téléphone professionnel</dt>
+                        <dd>
+                            {{ proprietaire.telephone_professionnel|default:"Non renseigné" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Adresse</dt>
+                        <dd>
+                            {{ proprietaire.adresse|default:"Non renseignée" }}
+                        </dd>
+                    </div>
+                </dl>
+
+                <div class="proprietaire-form-actions">
+                    <a
+                        class="proprietaire-button"
+                        href="{% url 'credit:proprietaire_entreprise' %}"
+                    >
+                        Modifier mon entreprise
+                    </a>
+
+                    <a
+                        class="proprietaire-button proprietaire-button-secondary"
+                        href="{% url 'proprietaire_images:liste' %}"
+                    >
+                        Gérer le logo
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <p class="proprietaire-note">
+            La gestion de votre profil et de votre entreprise reste accessible
+            même lorsque votre abonnement est expiré.
+        </p>
+    {% else %}
+        <div class="proprietaire-form-layout">
+            <section
+                class="proprietaire-card"
+                aria-labelledby="titre-formulaire"
+            >
+                <h2 id="titre-formulaire">
+                    {% if rubrique == "profil" %}
+                        Informations personnelles
+                    {% else %}
+                        Informations de l’entreprise
+                    {% endif %}
+                </h2>
+
+                <p class="proprietaire-note">
+                    Les champs indiqués comme obligatoires
+                    doivent être renseignés.
+                </p>
+
+                <form
+                    class="proprietaire-form"
+                    method="post"
+                    action="{% url route_formulaire %}"
+                    novalidate
+                >
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                        <div class="proprietaire-alert" role="alert">
+                            Veuillez corriger les erreurs indiquées ci-dessous.
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% for champ in form %}
+                        <div class="proprietaire-field">
+                            <label for="{{ champ.id_for_label }}">
+                                {{ champ.label }}
+
+                                {% if champ.field.required %}
+                                    <span class="proprietaire-required">
+                                        (obligatoire)
+                                    </span>
+                                {% endif %}
+                            </label>
+
+                            {{ champ }}
+
+                            {% if champ.help_text %}
+                                <p class="proprietaire-help">
+                                    {{ champ.help_text }}
+                                </p>
+                            {% endif %}
+
+                            {% if champ.errors %}
+                                {{ champ.errors }}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="proprietaire-form-actions">
+                        <button
+                            class="proprietaire-button"
+                            type="submit"
+                        >
+                            Enregistrer les modifications
+                        </button>
+
+                        <a
+                            class="proprietaire-button proprietaire-button-secondary"
+                            href="{% url 'credit:proprietaire_accueil' %}"
+                        >
+                            Retour à Mon espace
+                        </a>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="proprietaire-card proprietaire-account">
+                <h2>Votre compte</h2>
+
+                <dl class="proprietaire-details">
+                    <div>
+                        <dt>Identifiant</dt>
+                        <dd>
+                            {{ proprietaire.utilisateur.get_username }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Email de connexion</dt>
+                        <dd>{{ proprietaire.email }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Vérification de l’email</dt>
+                        <dd>
+                            {% if proprietaire.email_est_verifie %}
+                                Vérifié
+                            {% else %}
+                                Non vérifié
+                            {% endif %}
+                        </dd>
+                    </div>
+                </dl>
+
+                <p class="proprietaire-note">
+                    Ces formulaires ne modifient pas votre email de connexion,
+                    votre mot de passe ou votre abonnement.
+                </p>
+
+                <p>
+                    <a href="{% url 'proprietaire_images:liste' %}">
+                        Gérer ma photo et le logo de mon entreprise
+                    </a>
+                </p>
+
+                {% if rubrique == "entreprise" %}
+                    <p class="proprietaire-note">
+                        L’email et le téléphone professionnels sont
+                        les coordonnées de contact de votre entreprise.
+                        Ils sont indépendants de votre email de connexion
+                        et de votre téléphone personnel.
+                    </p>
+
+                    <p class="proprietaire-note">
+                        L’email professionnel ne bénéficie pas automatiquement
+                        de la vérification de votre email de connexion.
+                    </p>
+                {% endif %}
+            </aside>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

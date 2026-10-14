@@ -10,6 +10,7 @@ from django.views.decorators.http import (
     require_http_methods,
 )
 
+from .abonnement_acces_services import exiger_ecriture_metier
 from .dette_fournisseur_forms import DetteFournisseurForm
 from .justificatif_fournisseur_services import (
     generer_fiche_dette_fournisseur_word,
@@ -63,7 +64,6 @@ def dette_fournisseur_liste(request):
             | Q(description__icontains=recherche)
         )
 
-        # Recherche possible par identifiant ou numéro DF-000001.
         numero = recherche.upper()
 
         if numero.startswith("DF-"):
@@ -106,6 +106,8 @@ def dette_fournisseur_creer(request):
 
     proprietaire = _proprietaire_de_la_requete(request)
 
+    exiger_ecriture_metier(proprietaire)
+
     if request.method == "POST":
         form = DetteFournisseurForm(
             request.POST,
@@ -123,8 +125,6 @@ def dette_fournisseur_creer(request):
     else:
         initial = {}
 
-        # Présélection depuis une fiche fournisseur :
-        # ?fournisseur=12
         fournisseur_pk = request.GET.get("fournisseur")
 
         if fournisseur_pk is not None:
@@ -174,7 +174,6 @@ def dette_fournisseur_detail(request, pk):
         pk,
     )
 
-    # Conserve les mouvements validés et annulés dans l'historique.
     mouvements = (
         ReglementFournisseur.objects.filter(
             dette=dette,

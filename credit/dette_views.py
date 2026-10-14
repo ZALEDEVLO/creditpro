@@ -10,6 +10,7 @@ from django.views.decorators.http import (
     require_http_methods,
 )
 
+from .abonnement_acces_services import exiger_ecriture_metier
 from .dette_forms import DetteClientForm
 from .models import Client, Dette, Paiement
 from .recu_services import generer_fiche_dette_word
@@ -57,7 +58,6 @@ def dette_liste(request):
             | Q(description__icontains=recherche)
         )
 
-        # Recherche possible par identifiant ou numéro DET-000001.
         numero = recherche.upper()
 
         if numero.startswith("DET-"):
@@ -100,6 +100,8 @@ def dette_creer(request):
 
     proprietaire = _proprietaire_de_la_requete(request)
 
+    exiger_ecriture_metier(proprietaire)
+
     if request.method == "POST":
         form = DetteClientForm(
             request.POST,
@@ -117,8 +119,6 @@ def dette_creer(request):
     else:
         initial = {}
 
-        # Préselection depuis une fiche client :
-        # /dettes/ajouter/?client=12
         client_pk = request.GET.get("client")
 
         if client_pk is not None:
@@ -166,7 +166,6 @@ def dette_detail(request, pk):
         pk,
     )
 
-    # Conserve les mouvements validés et annulés dans l'historique.
     mouvements = (
         Paiement.objects.filter(
             dette=dette,

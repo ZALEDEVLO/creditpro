@@ -7,11 +7,15 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
 
 from .administration_parametres_forms import (
+    ParametresAbonnementsAdministrationForm,
     ParametresGenerauxAdministrationForm,
     ParametresNotificationsAdministrationForm,
 )
 from .administration_views import _controle_acces_administration
-from .models import ParametresPlateforme
+from .models import (
+    ParametresAbonnement,
+    ParametresPlateforme,
+)
 
 
 # ==================================================
@@ -184,5 +188,89 @@ def parametres_notifications_administration(request):
             "parametres": parametres,
             "form": form,
             "evenements_notifications": form.evenements,
+        },
+    )
+
+
+# ==================================================
+# PARAMÈTRES DES ABONNEMENTS
+# ==================================================
+@never_cache
+@require_http_methods(["GET", "POST"])
+@csrf_protect
+def parametres_abonnements_administration(request):
+    reponse = _controle_acces_administration(request)
+
+    if reponse is not None:
+        return reponse
+
+    formulaire_valide = False
+    texte_message = ""
+
+    if request.method == "POST":
+        with transaction.atomic():
+            parametres = get_object_or_404(
+                ParametresAbonnement.objects.select_for_update(),
+                pk=1,
+            )
+
+            form = ParametresAbonnementsAdministrationForm(
+                request.POST,
+                instance=parametres,
+            )
+
+            formulaire_valide = form.is_valid()
+
+            if formulaire_valide:
+                if form.has_changed():
+                    parametres = form.save(commit=False)
+                    parametres.modifie_par = request.user
+
+                    parametres.save(
+                        update_fields=[
+                            *form.Meta.fields,
+                            "modifie_par",
+                            "modifie_le",
+                        ],
+                    )
+
+                    texte_message = (
+                        "Les paramètres des abonnements "
+                        "ont été enregistrés."
+                    )
+                else:
+                    texte_message = (
+                        "Aucune modification à enregistrer."
+                    )
+
+        if formulaire_valide:
+            messages.success(
+                request,
+                texte_message,
+            )
+
+            return redirect(
+                "administration:parametres_abonnements",
+            )
+
+    else:
+        parametres = get_object_or_404(
+            ParametresAbonnement,
+            pk=1,
+        )
+
+        form = ParametresAbonnementsAdministrationForm(
+            instance=parametres,
+        )
+
+    return render(
+        request,
+        "credit/administration/parametres/abonnements.html",
+        {
+            "administrateur": request.user,
+            "page_active": "parametres",
+            "onglet_actif": "abonnements",
+            "parametres": parametres,
+            "form": form,
         },
     )

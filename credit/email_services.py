@@ -12,9 +12,14 @@ les compteurs doivent rester enregistrés même si le service
 refuse ensuite une vérification.
 
 L'envoi d'email est effectué hors transaction.
+
+Lors d'une vérification d'inscription réussie, l'essai
+est attribué depuis la date d'inscription du propriétaire.
 """
 
+
 from datetime import timedelta
+import logging
 import re
 import secrets
 from smtplib import SMTPException
@@ -28,12 +33,20 @@ from django.core.validators import validate_email
 from django.db import transaction
 from django.utils import timezone
 
+from .abonnement_services import (
+    attribuer_essai_gratuit,
+    lire_parametres_abonnement,
+)
 from .models import (
+    Abonnement,
     CodeVerificationEmail,
     Proprietaire,
+    TypeOffreAbonnement,
     UsageCodeEmail,
 )
 
+
+logger = logging.getLogger(__name__)
 
 DUREE_CODE = timedelta(minutes=5)
 DELAI_RENVOI = timedelta(seconds=60)
@@ -147,6 +160,50 @@ def _sauver_compteurs(proprietaire):
 def _empreinte_source(demande_id, code):
     # Lie l'empreinte à cette demande précise.
     return f"{demande_id}:{code}"
+
+
+# ==================================================
+# ESSAI LIÉ À UNE VÉRIFICATION D'INSCRIPTION
+# ==================================================
+def _attribuer_essai_apres_verification(proprietaire):
+    """Attribue l'essai lorsque le parcours d'inscription le permet.
+
+    Doit être appelé dans la transaction de vérification,
+    après l'enregistrement de l'email vérifié.
+
+    Ne crée pas implicitement la configuration ou les offres.
+    Ne crée pas un essai supplémentaire sur un historique payant.
+    """
+
+    historique = Abonnement.objects.filter(
+        proprietaire_id=proprietaire.pk,
+    )
+
+    # Un essai existant reste la référence, même annulé ou expiré.
+    # Le service le retourne sans déplacer ses dates.
+    if historique.filter(
+        type_offre_applique=TypeOffreAbonnement.ESSAI,
+    ).exists():
+        return attribuer_essai_gratuit(
+            proprietaire_id=proprietaire.pk,
+        )
+
+    # Ne pas ajouter un essai initial après un historique payant.
+    if historique.exists():
+        return None, False
+
+    parametres = lire_parametres_abonnement()
+
+    # Une désactivation administrative des nouveaux essais
+    # ne doit pas empêcher la vérification de l'email.
+    if not parametres.essai_active:
+        return None, False
+
+    # Le service calcule le début depuis Proprietaire.cree_le.
+    # Aucune date extérieure n'est transmise.
+    return attribuer_essai_gratuit(
+        proprietaire_id=proprietaire.pk,
+    )
 
 
 # ==================================================
@@ -274,7 +331,7 @@ def envoyer_code_email(*, proprietaire_id, usage):
     # PHASE 3 : relire et finaliser la demande
     # --------------------------------------------------
     with transaction.atomic(durable=True):
-        # Même ordre de verrouillage que dans la vérification :
+        # Ordre de verrouillage :
         # propriétaire, puis demande.
         proprietaire = Proprietaire.objects.select_for_update().get(
             pk=proprietaire_id,
@@ -408,6 +465,9 @@ def verifier_code_email(
     """
     Vérifie et consomme le code.
 
+    Pour l'inscription, attribue l'essai depuis la date
+    de création du propriétaire lorsque les règles le permettent.
+
     Retourne le propriétaire après validation.
     Ne crée aucune session de connexion.
 
@@ -506,16 +566,52 @@ def verifier_code_email(
                     code="code_incorrect",
                 )
 
+            elif usage == UsageCodeEmail.INSCRIPTION:
+                verification_avant = proprietaire.email_verifie_le
+                utilisation_avant = demande.utilise_le
+
+                try:
+                    # Cette partie réussit entièrement ou est annulée :
+                    # email vérifié, essai et consommation du code.
+                    with transaction.atomic():
+                        proprietaire.email_verifie_le = maintenant
+                        proprietaire.save(update_fields=[
+                            "email_verifie_le",
+                            "modifie_le",
+                        ])
+
+                        _attribuer_essai_apres_verification(
+                            proprietaire,
+                        )
+
+                        demande.utilise_le = maintenant
+                        demande.save(update_fields=["utilise_le"])
+
+                except ValidationError:
+                    # Le rollback restaure la base, pas les objets
+                    # Python déjà modifiés en mémoire.
+                    proprietaire.email_verifie_le = verification_avant
+                    demande.utilise_le = utilisation_avant
+
+                    # Aucun code ou mot de passe n'est journalisé.
+                    logger.warning(
+                        "Activation de l'essai impossible pour "
+                        "le propriétaire %s.",
+                        proprietaire.pk,
+                    )
+
+                    erreur = ValidationError(
+                        "La vérification n'a pas pu être finalisée : "
+                        "l'activation de votre période d'essai "
+                        "est indisponible. Contactez l'administrateur "
+                        "puis réessayez avec un code encore valide.",
+                        code="activation_essai_indisponible",
+                    )
+
             else:
+                # Une connexion ne crée ni ne prolonge un essai.
                 demande.utilise_le = maintenant
                 demande.save(update_fields=["utilise_le"])
-
-                if usage == UsageCodeEmail.INSCRIPTION:
-                    proprietaire.email_verifie_le = maintenant
-                    proprietaire.save(update_fields=[
-                        "email_verifie_le",
-                        "modifie_le",
-                    ])
 
         _sauver_compteurs(proprietaire)
 

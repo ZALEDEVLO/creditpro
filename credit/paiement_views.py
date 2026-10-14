@@ -10,6 +10,10 @@ from django.views.decorators.http import (
     require_http_methods,
 )
 
+from .abonnement_acces_services import (
+    ecriture_metier_autorisee,
+    exiger_ecriture_metier,
+)
 from .models import Dette, Paiement, StatutPaiement
 from .paiement_forms import (
     AnnulationEncaissementForm,
@@ -124,6 +128,9 @@ def paiement_liste(request):
         "credit/paiements/liste.html",
         {
             "proprietaire": proprietaire,
+            "ecritures_autorisees": (
+                ecriture_metier_autorisee(proprietaire)
+            ),
             "page_obj": page_obj,
             "recherche": recherche,
             "statut": statut,
@@ -141,6 +148,9 @@ def paiement_creer(request):
     """Enregistre un encaissement sur une dette de cet espace."""
 
     proprietaire = _proprietaire_de_la_requete(request)
+
+    # Contrôle l'accès au formulaire en GET et au traitement en POST.
+    exiger_ecriture_metier(proprietaire)
 
     if request.method == "POST":
         form = EncaissementClientForm(
@@ -175,7 +185,7 @@ def paiement_creer(request):
     else:
         initial = {}
 
-        # Préselection depuis le détail d'une dette :
+        # Présélection depuis le détail d'une dette :
         # /encaissements/ajouter/?dette=12
         dette_pk = request.GET.get("dette")
 
@@ -228,6 +238,9 @@ def paiement_detail(request, pk):
         "credit/paiements/detail.html",
         {
             "proprietaire": proprietaire,
+            "ecritures_autorisees": (
+                ecriture_metier_autorisee(proprietaire)
+            ),
             "paiement": paiement,
             "dette": paiement.dette,
             "client_metier": paiement.dette.client,
@@ -251,11 +264,15 @@ def paiement_annuler(request, pk):
         pk,
     )
 
+    # Un paiement déjà annulé ne nécessite aucune nouvelle écriture.
     if paiement.statut == StatutPaiement.ANNULE:
         return redirect(
             "credit:paiement_detail",
             pk=paiement.pk,
         )
+
+    # Contrôle la confirmation en GET et l'annulation en POST.
+    exiger_ecriture_metier(proprietaire)
 
     if request.method == "POST":
         form = AnnulationEncaissementForm(request.POST)

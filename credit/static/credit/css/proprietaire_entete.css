@@ -1,0 +1,68 @@
+/* ==================================================
+   CRÉDITPRO — PHOTO ET LOGO DE L'EN-TÊTE
+   Conserve les dimensions définies dans commun.css.
+   ================================================== */
+
+/* ==================================================
+   CADRES DES IDENTITÉS
+   ================================================== */
+.owner-layout .workspace-header .company-icon,
+.owner-layout .workspace-header .owner-avatar {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* ==================================================
+   LOGO DE L'ENTREPRISE
+   ================================================== */
+.owner-layout .workspace-header .company-logo-image {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 4px;
+    border-radius: inherit;
+    background: #ffffff;
+    object-fit: contain;
+}
+
+.owner-layout .workspace-header .company-header-fallback {
+    position: relative;
+    z-index: 0;
+    flex-shrink: 0;
+}
+
+/* ==================================================
+   PHOTO DU PROPRIÉTAIRE
+   ================================================== */
+.owner-layout .workspace-header .owner-photo-image {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: #ffffff;
+    object-fit: cover;
+}
+
+.owner-layout .workspace-header .owner-header-fallback {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font: inherit;
+    line-height: 1;
+}
+
+/* Une image indisponible est masquée par le JavaScript.
+   Le remplacement présent derrière elle devient visible. */
+.owner-layout .workspace-header .owner-header-image[hidden] {
+    display: none !important;
+}

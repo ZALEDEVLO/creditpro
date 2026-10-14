@@ -20,13 +20,29 @@
         </p>
     </header>
 
+    {% if not ecritures_autorisees %}
+        <div class="paiements-notice" role="status">
+            <p>
+                Aucun abonnement en cours ou en période de grâce
+                n’autorise actuellement les écritures dans cet espace.
+            </p>
+
+            <p>
+                Vous pouvez consulter l’historique des encaissements,
+                mais l’enregistrement et l’annulation sont indisponibles.
+            </p>
+        </div>
+    {% endif %}
+
     <div class="paiements-toolbar">
-        <a
-            class="paiements-button"
-            href="{% url 'credit:paiement_creer' %}"
-        >
-            Enregistrer un encaissement
-        </a>
+        {% if ecritures_autorisees %}
+            <a
+                class="paiements-button"
+                href="{% url 'credit:paiement_creer' %}"
+            >
+                Enregistrer un encaissement
+            </a>
+        {% endif %}
 
         <a
             class="paiements-button paiements-button-secondary"

@@ -41,3 +41,8 @@ __pycache__/
 # Fichiers Windows
 Thumbs.db
 Desktop.ini
+# Images privees des proprietaires
+/private_media/
+
+# Images de validation MySQL
+/private_media_mysql_validation/

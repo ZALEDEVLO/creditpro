@@ -12,10 +12,17 @@
         type="image/png"
         href="{% static 'credit/images/logo-creditpro.png' %}"
     >
-
     <link
         rel="stylesheet"
         href="{% static 'credit/css/commun.css' %}"
+    >
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/proprietaire.css' %}"
+    >
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/proprietaire_entete.css' %}"
     >
 
     {% block extra_css %}{% endblock %}
@@ -119,7 +126,7 @@
         </defs>
     </svg>
 
-    <!-- Navigation commune de l'espace propriétaire -->
+    {% with route=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
     <aside class="sidebar">
         <a
             class="brand"
@@ -127,23 +134,16 @@
             aria-label="CréditPro — Tableau de bord"
         >
             <span class="brand-mark" aria-hidden="true">
-                <span></span>
-                <span></span>
-                <span></span>
+                <span></span><span></span><span></span>
             </span>
-
-            <span>
-                Crédit<span class="brand-accent">Pro</span>
-            </span>
+            <span>Crédit<span class="brand-accent">Pro</span></span>
         </a>
 
         <nav aria-label="Navigation principale">
             <a
-                class="nav-dashboard {% if request.resolver_match.url_name == 'tableau_de_bord' %}is-active{% endif %}"
+                class="nav-dashboard {% if route == 'tableau_de_bord' %}is-active{% endif %}"
                 href="{% url 'credit:tableau_de_bord' %}"
-                {% if request.resolver_match.url_name == "tableau_de_bord" %}
-                    aria-current="page"
-                {% endif %}
+                {% if route == "tableau_de_bord" %}aria-current="page"{% endif %}
             >
                 <svg
                     class="nav-icon"
@@ -159,7 +159,6 @@
                 >
                     <use href="#layout-dashboard"></use>
                 </svg>
-
                 <span>Tableau de bord</span>
             </a>
 
@@ -181,7 +180,6 @@
                         >
                             <use href="#layout-users"></use>
                         </svg>
-
                         <span>Clients</span>
                     </span>
                 </summary>
@@ -189,132 +187,54 @@
                 <div class="nav-submenu">
                     <a
                         href="{% url 'credit:client_liste' %}"
-                        {% if request.resolver_match.url_name == "client_liste" or request.resolver_match.url_name == "client_detail" or request.resolver_match.url_name == "client_modifier" or request.resolver_match.url_name == "client_desactiver" %}
-                            class="is-current"
-                        {% endif %}
-                        {% if request.resolver_match.url_name == "client_liste" %}
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "client_liste" or route == "client_detail" or route == "client_modifier" or route == "client_desactiver" %}class="is-current"{% endif %}
+                        {% if route == "client_liste" %}aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-users"></use>
                         </svg>
-
                         <span class="nav-item-label">Liste des clients</span>
                     </a>
 
                     <a
                         href="{% url 'credit:client_creer' %}"
-                        {% if request.resolver_match.url_name == "client_creer" %}
-                            class="is-current"
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "client_creer" %}class="is-current" aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-user-plus"></use>
                         </svg>
-
                         <span class="nav-item-label">Ajouter un client</span>
                     </a>
 
                     <a
                         href="{% url 'credit:dette_liste' %}"
-                        {% if request.resolver_match.url_name == "dette_liste" or request.resolver_match.url_name == "dette_creer" or request.resolver_match.url_name == "dette_detail" %}
-                            class="is-current"
-                        {% endif %}
-                        {% if request.resolver_match.url_name == "dette_liste" %}
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "dette_liste" or route == "dette_creer" or route == "dette_detail" %}class="is-current"{% endif %}
+                        {% if route == "dette_liste" %}aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-debt"></use>
                         </svg>
-
                         <span class="nav-item-label">Dettes clients</span>
                     </a>
 
                     <a
                         href="{% url 'credit:paiement_liste' %}"
-                        {% if request.resolver_match.url_name == "paiement_liste" or request.resolver_match.url_name == "paiement_creer" or request.resolver_match.url_name == "paiement_detail" or request.resolver_match.url_name == "paiement_annuler" %}
-                            class="is-current"
-                        {% endif %}
-                        {% if request.resolver_match.url_name == "paiement_liste" %}
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "paiement_liste" or route == "paiement_creer" or route == "paiement_detail" or route == "paiement_annuler" %}class="is-current"{% endif %}
+                        {% if route == "paiement_liste" %}aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-incoming"></use>
                         </svg>
-
                         <span class="nav-item-label">Encaissements</span>
                     </a>
 
                     <a
                         href="{% url 'credit:recu_liste' %}"
-                        {% if request.resolver_match.url_name == "recu_liste" %}
-                            class="is-current"
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "recu_liste" %}class="is-current" aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-receipt"></use>
                         </svg>
-
                         <span class="nav-item-label">Reçus clients</span>
                     </a>
                 </div>
@@ -338,7 +258,6 @@
                         >
                             <use href="#layout-truck"></use>
                         </svg>
-
                         <span>Fournisseurs</span>
                     </span>
                 </summary>
@@ -346,186 +265,79 @@
                 <div class="nav-submenu">
                     <a
                         href="{% url 'credit:fournisseur_liste' %}"
-                        {% if request.resolver_match.url_name == "fournisseur_liste" or request.resolver_match.url_name == "fournisseur_detail" or request.resolver_match.url_name == "fournisseur_modifier" or request.resolver_match.url_name == "fournisseur_desactiver" %}
-                            class="is-current"
-                        {% endif %}
-                        {% if request.resolver_match.url_name == "fournisseur_liste" %}
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "fournisseur_liste" or route == "fournisseur_detail" or route == "fournisseur_modifier" or route == "fournisseur_desactiver" %}class="is-current"{% endif %}
+                        {% if route == "fournisseur_liste" %}aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-users"></use>
                         </svg>
-
                         <span class="nav-item-label">Liste des fournisseurs</span>
                     </a>
 
                     <a
                         href="{% url 'credit:fournisseur_creer' %}"
-                        {% if request.resolver_match.url_name == "fournisseur_creer" %}
-                            class="is-current"
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "fournisseur_creer" %}class="is-current" aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-user-plus"></use>
                         </svg>
-
                         <span class="nav-item-label">Ajouter un fournisseur</span>
                     </a>
 
                     <a
                         href="{% url 'credit:dette_fournisseur_liste' %}"
-                        {% if request.resolver_match.url_name == "dette_fournisseur_liste" or request.resolver_match.url_name == "dette_fournisseur_creer" or request.resolver_match.url_name == "dette_fournisseur_detail" %}
-                            class="is-current"
-                        {% endif %}
-                        {% if request.resolver_match.url_name == "dette_fournisseur_liste" %}
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "dette_fournisseur_liste" or route == "dette_fournisseur_creer" or route == "dette_fournisseur_detail" %}class="is-current"{% endif %}
+                        {% if route == "dette_fournisseur_liste" %}aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-debt"></use>
                         </svg>
-
                         <span class="nav-item-label">Dettes fournisseurs</span>
                     </a>
 
                     <a
                         href="{% url 'credit:reglement_fournisseur_liste' %}"
-                        {% if request.resolver_match.url_name == "reglement_fournisseur_liste" or request.resolver_match.url_name == "reglement_fournisseur_detail" or request.resolver_match.url_name == "reglement_fournisseur_annuler" %}
-                            class="is-current"
-                        {% endif %}
-                        {% if request.resolver_match.url_name == "reglement_fournisseur_liste" %}
-                            aria-current="page"
-                        {% endif %}
+                        {% if route == "reglement_fournisseur_liste" or route == "reglement_fournisseur_detail" or route == "reglement_fournisseur_annuler" %}class="is-current"{% endif %}
+                        {% if route == "reglement_fournisseur_liste" %}aria-current="page"{% endif %}
                     >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
-                        >
+                        <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <use href="#layout-wallet"></use>
                         </svg>
-
                         <span class="nav-item-label">Règlements</span>
                     </a>
 
-                    <a
-                        href="{% url 'credit:reglement_fournisseur_creer' %}"
-                        {% if request.resolver_match.url_name == "reglement_fournisseur_creer" %}
-                            class="is-current"
-                            aria-current="page"
-                        {% endif %}
-                    >
-                        <svg
-                            class="nav-item-icon"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                            focusable="false"
+                    {% if ecritures_autorisees %}
+                        <a
+                            href="{% url 'credit:reglement_fournisseur_creer' %}"
+                            {% if route == "reglement_fournisseur_creer" %}class="is-current" aria-current="page"{% endif %}
                         >
-                            <use href="#layout-outgoing"></use>
-                        </svg>
+                            <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <use href="#layout-outgoing"></use>
+                            </svg>
+                            <span class="nav-item-label">
+                                Régler un fournisseur
+                            </span>
+                        </a>
+                    {% endif %}
 
-                        <span class="nav-item-label">Régler un fournisseur</span>
-                    </a>
-
-                    <!-- Justificatifs fournisseurs -->
                     {% url 'credit:justificatif_fournisseur_liste' as justificatifs_url %}
-
                     {% if justificatifs_url %}
                         <a
                             href="{{ justificatifs_url }}"
-                            {% if request.resolver_match.url_name == "justificatif_fournisseur_liste" %}
-                                class="is-current"
-                                aria-current="page"
-                            {% endif %}
+                            {% if route == "justificatif_fournisseur_liste" %}class="is-current" aria-current="page"{% endif %}
                         >
-                            <svg
-                                class="nav-item-icon"
-                                width="18"
-                                height="18"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                                focusable="false"
-                            >
+                            <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                                 <use href="#layout-receipt"></use>
                             </svg>
-
                             <span class="nav-item-label">Justificatifs</span>
                         </a>
                     {% else %}
-                        <span
-                            class="nav-unavailable"
-                            aria-disabled="true"
-                        >
-                            <svg
-                                class="nav-item-icon"
-                                width="18"
-                                height="18"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                                focusable="false"
-                            >
+                        <span class="nav-unavailable" aria-disabled="true">
+                            <svg class="nav-item-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                                 <use href="#layout-receipt"></use>
                             </svg>
-
                             <span class="nav-item-label">
-                                Justificatifs
-                                <small>À venir</small>
+                                Justificatifs <small>À venir</small>
                             </span>
                         </span>
                     {% endif %}
@@ -533,7 +345,6 @@
             </details>
         </nav>
 
-        <!-- Déconnexion par POST avec protection CSRF -->
         <form
             class="logout-form"
             method="post"
@@ -542,33 +353,21 @@
             {% csrf_token %}
 
             <button type="submit">
-                <svg
-                    class="nav-item-icon"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                >
+                <svg class="nav-item-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <use href="#layout-logout"></use>
                 </svg>
-
                 <span>Se déconnecter</span>
             </button>
         </form>
     </aside>
 
-    <!-- Contenu de l'espace propriétaire -->
     <div class="workspace">
         <header class="workspace-header">
-            <!-- Identité de l'entreprise -->
             <div class="company-profile">
                 <span class="company-icon" aria-hidden="true">
+                    <!-- Icône conservée derrière le logo. -->
                     <svg
+                        class="company-header-fallback"
                         width="26"
                         height="26"
                         fill="none"
@@ -580,12 +379,21 @@
                     >
                         <use href="#layout-company"></use>
                     </svg>
+
+                    {% if proprietaire.logo %}
+                        <img
+                            class="company-logo-image owner-header-image"
+                            src="{% url 'proprietaire_images:afficher' type_image='logo' %}"
+                            alt=""
+                            width="52"
+                            height="52"
+                            decoding="async"
+                        >
+                    {% endif %}
                 </span>
 
                 <div class="company-details">
-                    <span class="company-label">
-                        Entreprise
-                    </span>
+                    <span class="company-label">Entreprise</span>
 
                     <span class="company-name">
                         {% if proprietaire.nom_activite %}
@@ -601,34 +409,46 @@
                 </div>
             </div>
 
-            <!-- Identité du propriétaire et accès à son futur espace -->
             <div class="owner-header-actions">
                 <div class="owner-profile">
                     <span class="owner-avatar" aria-hidden="true">
-                        {{ proprietaire.nom|first|upper }}
+                        <!-- Initiale conservée derrière la photo. -->
+                        <span class="owner-header-fallback">
+                            {{ proprietaire.nom|default:"Propriétaire"|first|upper }}
+                        </span>
+
+                        {% if proprietaire.photo %}
+                            <img
+                                class="owner-photo-image owner-header-image"
+                                src="{% url 'proprietaire_images:afficher' type_image='photo' %}"
+                                alt=""
+                                width="48"
+                                height="48"
+                                decoding="async"
+                            >
+                        {% endif %}
                     </span>
 
                     <div class="owner-details">
                         <span class="owner-name">
                             {{ proprietaire.nom }}
                         </span>
-
-                        <span class="owner-role">
-                            Propriétaire
-                        </span>
+                        <span class="owner-role">Propriétaire</span>
                     </div>
                 </div>
 
-                <button
-                    class="owner-space-button"
-                    type="button"
-                    disabled
-                    title="Votre espace personnel sera bientôt disponible"
+                <a
+                    class="owner-space-button owner-space-link"
+                    href="{% url 'credit:proprietaire_accueil' %}"
+                    aria-label="Mon compte — Mon espace propriétaire"
+                    {% if route == "proprietaire_accueil" or route == "proprietaire_profil" or route == "proprietaire_entreprise" or namespace == "proprietaire_images" or namespace == "proprietaire_abonnement" or namespace == "proprietaire_securite" %}
+                        aria-current="page"
+                    {% endif %}
                 >
                     <svg
                         class="owner-space-icon"
-                        width="18"
-                        height="18"
+                        width="21"
+                        height="21"
                         fill="none"
                         stroke="currentColor"
                         stroke-width="1.8"
@@ -641,10 +461,12 @@
                     </svg>
 
                     <span class="owner-space-text">
-                        <span>Mon espace</span>
-                        <span class="owner-space-status">À venir</span>
+                        <span>Mon compte</span>
+                        <span class="owner-space-status">
+                            Mon espace propriétaire
+                        </span>
                     </span>
-                </button>
+                </a>
             </div>
         </header>
 
@@ -652,6 +474,17 @@
             {% block content %}{% endblock %}
         </main>
     </div>
+    {% endwith %}
+
+    <script
+        src="{% static 'credit/js/proprietaire_entete.js' %}"
+        defer
+    ></script>
+
+    <script
+        src="{% static 'credit/js/proprietaire.js' %}"
+        defer
+    ></script>
 
     {% block extra_js %}{% endblock %}
 </body>

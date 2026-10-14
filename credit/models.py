@@ -5,6 +5,7 @@ import uuid
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import (
+    MaxLengthValidator,
     MaxValueValidator,
     MinValueValidator,
     RegexValidator,
@@ -13,6 +14,11 @@ from django.db import models
 from django.db.models import Sum
 from django.db.models.functions import Lower
 from django.utils import timezone
+
+from .proprietaire_images import (
+    chemin_image_proprietaire,
+    valider_image_proprietaire,
+)
 
 
 ZERO = Decimal("0")
@@ -57,6 +63,7 @@ class Proprietaire(models.Model):
         editable=False,
     )
 
+    # Téléphone personnel du propriétaire.
     telephone = models.CharField(
         "Téléphone",
         max_length=30,
@@ -75,13 +82,61 @@ class Proprietaire(models.Model):
         blank=True,
     )
 
+    # ==================================================
+    # PROFIL ET ENTREPRISE
+    # ==================================================
+    photo = models.ImageField(
+        "Photo du propriétaire",
+        upload_to=chemin_image_proprietaire,
+        validators=[valider_image_proprietaire],
+        blank=True,
+    )
+
+    logo = models.ImageField(
+        "Logo de l'entreprise",
+        upload_to=chemin_image_proprietaire,
+        validators=[valider_image_proprietaire],
+        blank=True,
+    )
+
+    # Email de contact distinct de l'email de connexion.
+    email_professionnel = models.EmailField(
+        "Email professionnel de l'entreprise",
+        max_length=254,
+        blank=True,
+        default="",
+    )
+
+    telephone_professionnel = models.CharField(
+        "Téléphone professionnel de l'entreprise",
+        max_length=30,
+        blank=True,
+        default="",
+    )
+
+    secteur_activite = models.CharField(
+        "Secteur d'activité",
+        max_length=150,
+        blank=True,
+        default="",
+    )
+
+    description_activite = models.TextField(
+        "Description de l'activité",
+        max_length=2000,
+        validators=[MaxLengthValidator(2000)],
+        blank=True,
+        default="",
+    )
+
     actif = models.BooleanField(
         "Espace actif",
         default=True,
     )
 
-    # État persistant des limites d'envoi et de vérification.
-    # Les services appliqueront et mettront à jour ces limites.
+    # ==================================================
+    # LIMITES D'ENVOI ET DE VÉRIFICATION DES CODES
+    # ==================================================
     code_dernier_envoi_le = models.DateTimeField(
         "Dernier envoi réussi d'un code",
         null=True,
@@ -153,7 +208,10 @@ class Proprietaire(models.Model):
     @property
     def email_est_verifie(self):
         """Information de vérification, pas une autorisation de connexion."""
-        return bool(self.email and self.email_verifie_le is not None)
+        return bool(
+            self.email
+            and self.email_verifie_le is not None
+        )
 
     def clean(self):
         super().clean()
@@ -162,6 +220,22 @@ class Proprietaire(models.Model):
             self.email = self.email.strip().lower()
         else:
             self.email = None
+
+        self.email_professionnel = (
+            self.email_professionnel or ""
+        ).strip().lower()
+
+        self.telephone_professionnel = (
+            self.telephone_professionnel or ""
+        ).strip()
+
+        self.secteur_activite = (
+            self.secteur_activite or ""
+        ).strip()
+
+        self.description_activite = (
+            self.description_activite or ""
+        ).strip()
 
 
 # ==================================================
@@ -194,15 +268,11 @@ class CodeVerificationEmail(models.Model):
         choices=UsageCodeEmail.choices,
     )
 
-    # Adresse destinataire au moment de la demande.
-    # Le service vérifiera qu'elle correspond encore à celle du profil.
     email_destinataire = models.EmailField(
         "Adresse destinataire",
         max_length=254,
     )
 
-    # Contient une empreinte produite par le service,
-    # jamais les six chiffres envoyés au propriétaire.
     code_hache = models.CharField(
         "Empreinte du code",
         max_length=128,
@@ -680,8 +750,7 @@ class ReglementFournisseur(MouvementBase):
 
     def __str__(self):
         return self.numero or "Nouveau règlement"
-
-
+    
 # ==================================================
 # HISTORIQUE ADMINISTRATIF DES PROPRIÉTAIRES
 # ==================================================
@@ -700,10 +769,8 @@ class ActionAdministrationProprietaire(models.TextChoices):
         "reactivation_espace",
         "Réactivation de l'espace",
     )
-
-
 class HistoriqueAdministrationProprietaire(models.Model):
-    """Trace les actions effectuées depuis l'administration personnalisée."""
+    """Trace les actions de l'administration personnalisée."""
 
     proprietaire = models.ForeignKey(
         Proprietaire,
@@ -923,6 +990,25 @@ class Abonnement(models.Model):
         choices=TypeOffreAbonnement.choices,
     )
 
+    # Colonne calculée virtuelle :
+    # 1 pour un essai, NULL pour une période payante.
+    # Ne pas renseigner ce champ dans les services.
+    marqueur_essai = models.GeneratedField(
+        verbose_name="Marqueur technique de l'essai",
+        expression=models.Case(
+            models.When(
+                type_offre_applique="essai",
+                then=models.Value(1),
+            ),
+            default=models.Value(None),
+            output_field=models.IntegerField(),
+        ),
+        output_field=models.IntegerField(),
+        db_persist=False,
+        null=True,
+        blank=True,
+    )
+
     prix_applique = models.DecimalField(
         "Prix appliqué (FCFA)",
         max_digits=14,
@@ -1033,6 +1119,10 @@ class Abonnement(models.Model):
                 ),
                 name="credit_abo_annulation_valide",
             ),
+            models.UniqueConstraint(
+                fields=["proprietaire", "marqueur_essai"],
+                name="credit_abo_un_essai_owner",
+            ),
         ]
 
     def __str__(self):
@@ -1077,6 +1167,7 @@ class Abonnement(models.Model):
 
         if erreurs:
             raise ValidationError(erreurs)
+
 
 # ==================================================
 # PARAMÈTRES DE LA PLATEFORME
@@ -1321,8 +1412,13 @@ class ParametresPlateforme(models.Model):
     def clean(self):
         super().clean()
 
-        self.nom_plateforme = (self.nom_plateforme or "").strip()
-        self.organisation = (self.organisation or "").strip()
+        self.nom_plateforme = (
+            self.nom_plateforme or ""
+        ).strip()
+
+        self.organisation = (
+            self.organisation or ""
+        ).strip()
 
         self.email_contact = (
             self.email_contact or ""
@@ -1353,8 +1449,7 @@ class ParametresPlateforme(models.Model):
             self.adresse_notifications_requise
             and not self.email_notifications
         ):
-            # Erreur globale pour rester compatible avec
-            # le formulaire Général, qui exclut ces champs.
+            # Erreur globale compatible avec le formulaire Général.
             erreurs["__all__"] = (
                 "Indiquez une adresse destinataire lorsqu'une "
                 "préférence générale de notification ou un événement "
@@ -1363,3 +1458,175 @@ class ParametresPlateforme(models.Model):
 
         if erreurs:
             raise ValidationError(erreurs)
+
+
+# ==================================================
+# RÈGLES D'EXPIRATION DES ABONNEMENTS
+# ==================================================
+class RegleExpirationAbonnement(models.TextChoices):
+    LECTURE_SEULE = (
+        "lecture_seule",
+        "Lecture et export uniquement dès l'échéance",
+    )
+
+    DELAI_GRACE = (
+        "delai_grace",
+        "Délai de grâce, puis lecture et export uniquement",
+    )
+
+
+# ==================================================
+# PARAMÈTRES GLOBAUX DES ABONNEMENTS
+# ==================================================
+class ParametresAbonnement(models.Model):
+    """Configuration unique des règles d'abonnement de CréditPro."""
+
+    id = models.PositiveSmallIntegerField(
+        primary_key=True,
+        default=1,
+        editable=False,
+    )
+
+    # ==================================================
+    # PÉRIODE D'ESSAI
+    # ==================================================
+    essai_active = models.BooleanField(
+        "Activer la période d'essai",
+        default=True,
+    )
+
+    duree_essai_jours = models.PositiveSmallIntegerField(
+        "Durée de l'essai en jours",
+        default=30,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(365),
+        ],
+    )
+
+    # ==================================================
+    # EXPIRATION ET GRÂCE
+    # ==================================================
+    regle_expiration = models.CharField(
+        "Règle à l'expiration",
+        max_length=20,
+        choices=RegleExpirationAbonnement.choices,
+        default=RegleExpirationAbonnement.DELAI_GRACE,
+    )
+
+    duree_grace_jours = models.PositiveSmallIntegerField(
+        "Durée du délai de grâce en jours",
+        default=3,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(30),
+        ],
+    )
+
+    seuil_expiration_jours = models.PositiveSmallIntegerField(
+        "Seuil d'échéance proche en jours",
+        default=7,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(30),
+        ],
+    )
+
+    # ==================================================
+    # RENOUVELLEMENT
+    # ==================================================
+    renouvellement_anticipe_autorise = models.BooleanField(
+        "Autoriser le renouvellement avant échéance",
+        default=True,
+    )
+
+    # Le renouvellement automatique n'est pas activable ici.
+    # Il sera traité après vérification des possibilités
+    # de paiement récurrent et du consentement du propriétaire.
+
+    # ==================================================
+    # SUIVI DES MODIFICATIONS
+    # ==================================================
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="modifications_parametres_abonnement",
+        verbose_name="Dernier administrateur ayant modifié les règles",
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
+    cree_le = models.DateTimeField(
+        "Date de création",
+        auto_now_add=True,
+    )
+
+    modifie_le = models.DateTimeField(
+        "Dernière modification",
+        auto_now=True,
+    )
+
+    class Meta:
+        verbose_name = "Paramètres des abonnements"
+        verbose_name_plural = "Paramètres des abonnements"
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(id=1),
+                name="credit_param_abo_id_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    duree_essai_jours__gte=1,
+                    duree_essai_jours__lte=365,
+                ),
+                name="credit_param_abo_essai_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    regle_expiration__in=[
+                        "lecture_seule",
+                        "delai_grace",
+                    ],
+                ),
+                name="credit_param_abo_expiration",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    duree_grace_jours__gte=1,
+                    duree_grace_jours__lte=30,
+                ),
+                name="credit_param_abo_grace_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    seuil_expiration_jours__gte=1,
+                    seuil_expiration_jours__lte=30,
+                ),
+                name="credit_param_abo_seuil_valide",
+            ),
+        ]
+
+    def __str__(self):
+        return "Configuration des abonnements CréditPro"
+
+    @property
+    def duree_grace_effective_jours(self):
+        """Durée à appliquer aux nouvelles périodes."""
+        if (
+            self.regle_expiration
+            == RegleExpirationAbonnement.DELAI_GRACE
+        ):
+            return self.duree_grace_jours
+
+        return 0
+
+    def clean(self):
+        super().clean()
+
+        if self.pk != 1:
+            raise ValidationError(
+                "La configuration des abonnements doit avoir "
+                "l'identifiant 1."
+            )

@@ -10,6 +10,7 @@ from django.views.decorators.http import (
     require_http_methods,
 )
 
+from .abonnement_acces_services import exiger_ecriture_metier
 from .client_forms import ClientForm
 from .models import Client, Paiement
 from .views import _proprietaire_de_la_requete
@@ -33,8 +34,6 @@ def _ajouter_erreurs_validation(form, erreur):
 
     if hasattr(erreur, "error_dict"):
         for champ, erreurs in erreur.error_dict.items():
-            # Une erreur portant sur un champ absent du formulaire
-            # devient une erreur générale.
             champ_formulaire = (
                 champ if champ in form.fields else None
             )
@@ -119,6 +118,8 @@ def client_liste(request):
 def client_creer(request):
     proprietaire = _proprietaire_de_la_requete(request)
 
+    exiger_ecriture_metier(proprietaire)
+
     if request.method == "POST":
         form = ClientForm(request.POST)
 
@@ -201,9 +202,9 @@ def client_modifier(request, pk):
     proprietaire = _proprietaire_de_la_requete(request)
     client_metier = _client_autorise(proprietaire, pk)
 
+    exiger_ecriture_metier(proprietaire)
+
     if request.method == "POST":
-        # Conserve l'état avant que le formulaire ne modifie
-        # son instance en mémoire.
         actif_initial = client_metier.actif
 
         form = ClientForm(
@@ -214,8 +215,6 @@ def client_modifier(request, pk):
         if form.is_valid():
             client_metier = form.save(commit=False)
 
-            # Le formulaire ne décide ni du propriétaire
-            # ni d'une éventuelle réactivation.
             client_metier.proprietaire = proprietaire
             client_metier.actif = actif_initial
 
@@ -224,7 +223,6 @@ def client_modifier(request, pk):
             except ValidationError as erreur:
                 _ajouter_erreurs_validation(form, erreur)
             else:
-                # Ne réécrit ni le propriétaire ni le statut actif.
                 client_metier.save(update_fields=[
                     "nom",
                     "telephone",
@@ -262,9 +260,9 @@ def client_desactiver(request, pk):
     proprietaire = _proprietaire_de_la_requete(request)
     client_metier = _client_autorise(proprietaire, pk)
 
+    exiger_ecriture_metier(proprietaire)
+
     if request.method == "POST":
-        # Répéter la confirmation laisse simplement
-        # la fiche inactive, sans supprimer ses dettes.
         client_metier.actif = False
 
         client_metier.save(update_fields=[
@@ -277,7 +275,6 @@ def client_desactiver(request, pk):
             pk=client_metier.pk,
         )
 
-    # GET affiche uniquement la confirmation.
     return render(
         request,
         "credit/clients/desactivation.html",

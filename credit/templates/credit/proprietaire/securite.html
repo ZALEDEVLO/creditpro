@@ -1,0 +1,176 @@
+{% extends "credit/base.html" %}
+
+{% block title %}Sécurité du compte — CréditPro{% endblock %}
+
+{% block content %}
+<div class="proprietaire-page">
+    <header class="proprietaire-heading">
+        <p class="proprietaire-eyebrow">Compte propriétaire</p>
+        <h1>Sécurité du compte</h1>
+        <p>
+            Consultez vos informations de connexion
+            et protégez votre accès à CréditPro.
+        </p>
+    </header>
+
+    {% include "credit/proprietaire/navigation.html" %}
+
+    {% if messages %}
+        <div class="proprietaire-messages" role="status">
+            {% for message in messages %}
+                <p class="proprietaire-message {{ message.tags }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="proprietaire-grid">
+        <section
+            class="proprietaire-card"
+            aria-labelledby="titre-connexion"
+        >
+            <h2 id="titre-connexion">Informations de connexion</h2>
+
+            <dl class="proprietaire-details">
+                <div>
+                    <dt>Identifiant</dt>
+                    <dd>{{ proprietaire.utilisateur.get_username }}</dd>
+                </div>
+
+                <div>
+                    <dt>Email de connexion</dt>
+                    <dd>{{ proprietaire.email }}</dd>
+                </div>
+
+                <div>
+                    <dt>Vérification de l’email</dt>
+                    <dd>
+                        {% if proprietaire.email_est_verifie %}
+                            Vérifié
+                        {% else %}
+                            Non vérifié
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Date de vérification</dt>
+                    <dd>
+                        {{ proprietaire.email_verifie_le|date:"d/m/Y H:i"|default:"Non renseignée" }}
+                    </dd>
+                </div>
+            </dl>
+
+            <p class="proprietaire-note">
+                Votre mot de passe enregistré n’est jamais affiché
+                sur cette page.
+            </p>
+
+            <p class="proprietaire-note">
+                Le changement d’email de connexion sera ajouté
+                dans un lot séparé.
+            </p>
+        </section>
+
+        <section
+            class="proprietaire-card"
+            aria-labelledby="titre-mot-de-passe"
+        >
+            <h2 id="titre-mot-de-passe">Changer mon mot de passe</h2>
+
+            <p class="proprietaire-note">
+                Saisissez votre mot de passe actuel,
+                puis choisissez et confirmez le nouveau.
+            </p>
+
+            <form
+                class="proprietaire-form"
+                method="post"
+                action="{% url 'proprietaire_securite:changer_mot_de_passe' %}"
+                novalidate
+            >
+                {% csrf_token %}
+
+                {% if form_mot_de_passe.errors %}
+                    <div class="proprietaire-alert" role="alert">
+                        Veuillez corriger les erreurs ci-dessous.
+                        Les mots de passe doivent être saisis à nouveau.
+                        {{ form_mot_de_passe.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for champ in form_mot_de_passe %}
+                    <div class="proprietaire-field">
+                        <label for="{{ champ.id_for_label }}">
+                            {{ champ.label }}
+                            <span class="proprietaire-required">
+                                (obligatoire)
+                            </span>
+                        </label>
+
+                        {{ champ }}
+
+                        {% if champ.help_text %}
+                            <div class="proprietaire-help">
+                                {{ champ.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% if champ.errors %}
+                            {{ champ.errors }}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="proprietaire-form-actions">
+                    <button
+                        class="proprietaire-button"
+                        type="submit"
+                    >
+                        Modifier mon mot de passe
+                    </button>
+
+                    <a
+                        class="proprietaire-button proprietaire-button-secondary"
+                        href="{% url 'proprietaire_securite:detail' %}"
+                    >
+                        Réinitialiser le formulaire
+                    </a>
+                </div>
+            </form>
+
+            <p class="proprietaire-note">
+                Après réussite, votre session actuelle reste ouverte.
+                Les autres sessions utilisant l’ancien mot de passe
+                devront se reconnecter.
+            </p>
+        </section>
+    </div>
+
+    <section
+        class="proprietaire-card"
+        aria-labelledby="titre-protection"
+        style="margin-top: 24px;"
+    >
+        <h2 id="titre-protection">Protection de votre accès</h2>
+
+        <p class="proprietaire-note">
+            L’accès à cet espace nécessite un compte actif,
+            un espace actif et une preuve de connexion valide.
+        </p>
+
+        <p class="proprietaire-note">
+            La rubrique Sécurité et le changement de mot de passe
+            restent accessibles après expiration de votre abonnement.
+        </p>
+
+        <a
+            class="proprietaire-button proprietaire-button-secondary"
+            href="{% url 'credit:proprietaire_accueil' %}"
+        >
+            Retour à Profil et entreprise
+        </a>
+    </section>
+</div>
+{% endblock %}

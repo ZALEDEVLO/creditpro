@@ -4,6 +4,9 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+from .abonnement_acces_services import (
+    ecriture_metier_autorisee,
+)
 from .models import (
     ZERO,
     Dette,
@@ -19,6 +22,9 @@ from .models import (
 def _verifier_proprietaire(proprietaire_id):
     """
     Verrouille et vérifie l'espace propriétaire et son compte.
+
+    Vérifie également qu'une période d'abonnement en cours
+    ou en grâce autorise les écritures métier.
 
     Cette fonction doit être appelée dans une transaction.
 
@@ -47,6 +53,13 @@ def _verifier_proprietaire(proprietaire_id):
             "Cet espace propriétaire n'est pas autorisé "
             "à enregistrer des mouvements.",
             code="proprietaire_non_autorise",
+        )
+
+    if not ecriture_metier_autorisee(proprietaire):
+        raise ValidationError(
+            "Les encaissements et leurs annulations nécessitent "
+            "une période d'abonnement en cours ou en grâce.",
+            code="abonnement_non_valable",
         )
 
     return proprietaire
@@ -94,7 +107,7 @@ def enregistrer_encaissement(
     reference="",
     note_interne="",
 ):
-    """Enregistre un paiement sans dépasser le solde de la dette."""
+    """Enregistre un paiement autorisé sans dépasser le solde."""
 
     proprietaire = _verifier_proprietaire(proprietaire_id)
 
@@ -152,7 +165,7 @@ def annuler_encaissement(
     paiement_id,
     motif_annulation,
 ):
-    """Annule un encaissement sans supprimer son historique."""
+    """Annule un encaissement autorisé sans supprimer son historique."""
 
     proprietaire = _verifier_proprietaire(proprietaire_id)
 
@@ -178,7 +191,8 @@ def annuler_encaissement(
         dette__client__proprietaire=proprietaire,
     )
 
-    # Une répétition ne change ni le motif ni la date initiale.
+    # Pour un espace autorisé, une répétition ne change
+    # ni le motif ni la date initiale.
     # Aucun nouveau motif n'est nécessaire pour retourner
     # une opération déjà annulée.
     if paiement.statut == StatutPaiement.ANNULE:
@@ -192,11 +206,13 @@ def annuler_encaissement(
 
     paiement.full_clean()
 
-    paiement.save(update_fields=[
-        "statut",
-        "motif_annulation",
-        "annule_le",
-        "modifie_le",
-    ])
+    paiement.save(
+        update_fields=[
+            "statut",
+            "motif_annulation",
+            "annule_le",
+            "modifie_le",
+        ],
+    )
 
     return paiement
