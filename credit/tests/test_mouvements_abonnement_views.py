@@ -434,12 +434,8 @@ class MouvementsAbonnementViewsTests(TestCase):
                         response["Content-Disposition"],
                     )
 
-                    try:
-                        contenu = b"".join(
-                            response.streaming_content,
-                        )
-                    finally:
-                        response.close()
+                    contenu = b"".join(response.streaming_content)
+                    self.assertTrue(response.closed)
 
                     self.assertTrue(contenu)
 
