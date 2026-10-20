@@ -750,10 +750,12 @@ class ReglementFournisseur(MouvementBase):
 
     def __str__(self):
         return self.numero or "Nouveau règlement"
-    
+
 # ==================================================
 # HISTORIQUE ADMINISTRATIF DES PROPRIÉTAIRES
 # ==================================================
+
+
 class ActionAdministrationProprietaire(models.TextChoices):
     MODIFICATION_PROFIL = (
         "modification_profil",
@@ -769,6 +771,8 @@ class ActionAdministrationProprietaire(models.TextChoices):
         "reactivation_espace",
         "Réactivation de l'espace",
     )
+
+
 class HistoriqueAdministrationProprietaire(models.Model):
     """Trace les actions de l'administration personnalisée."""
 
@@ -952,11 +956,11 @@ class OffreAbonnement(models.Model):
             raise ValidationError({
                 "prix": "Une offre payante doit avoir un prix positif.",
             })
-
-
 # ==================================================
 # PÉRIODES D'ABONNEMENT DES PROPRIÉTAIRES
 # ==================================================
+
+
 class Abonnement(models.Model):
     """Une période attribuée à un propriétaire.
 
@@ -1630,3 +1634,509 @@ class ParametresAbonnement(models.Model):
                 "La configuration des abonnements doit avoir "
                 "l'identifiant 1."
             )
+
+
+# ==================================================
+# TRANSACTIONS DES ABONNEMENTS
+# ==================================================
+class StatutTransactionAbonnement(models.TextChoices):
+    PREPAREE = "preparee", "Préparée"
+    CREATION_EN_COURS = (
+        "creation_en_cours",
+        "Création du paiement en cours",
+    )
+    EN_ATTENTE = "en_attente", "En attente de paiement"
+    PAYEE = "payee", "Payée"
+    ECHOUEE = "echouee", "Échouée"
+    ANNULEE = "annulee", "Annulée"
+
+
+class EnvironnementPaiementAbonnement(models.TextChoices):
+    TEST = "test", "Test"
+    PRODUCTION = "production", "Production"
+
+
+class MoyenPaiementAbonnement(models.TextChoices):
+    WAVE = "wave", "Wave"
+    ORANGE_MONEY = "orange_money", "Orange Money"
+
+
+class TransactionAbonnement(models.Model):
+    """Tentative de paiement pour une offre d'abonnement.
+
+    Les conditions commerciales sont copiées à la préparation.
+
+    Le statut de paiement et l'attribution de la période sont
+    distincts. Une transaction payée peut nécessiter une
+    intervention avant l'attribution de sa période.
+
+    Les changements de statut doivent passer par les services
+    de paiement, pas par les données reçues du navigateur.
+    """
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    proprietaire = models.ForeignKey(
+        Proprietaire,
+        on_delete=models.PROTECT,
+        related_name="transactions_abonnement",
+        verbose_name="Propriétaire",
+    )
+
+    offre = models.ForeignKey(
+        OffreAbonnement,
+        on_delete=models.PROTECT,
+        related_name="transactions_abonnement",
+        verbose_name="Offre choisie",
+    )
+
+    nom_offre_applique = models.CharField(
+        "Nom de l'offre au paiement",
+        max_length=100,
+    )
+
+    type_offre_applique = models.CharField(
+        "Type de l'offre au paiement",
+        max_length=20,
+        choices=TypeOffreAbonnement.choices,
+    )
+
+    montant = models.DecimalField(
+        "Montant attendu (FCFA)",
+        max_digits=14,
+        decimal_places=0,
+        validators=[MinValueValidator(Decimal("1"))],
+    )
+
+    devise = models.CharField(
+        "Devise",
+        max_length=3,
+        default="XOF",
+        editable=False,
+    )
+
+    environnement = models.CharField(
+        "Environnement de paiement",
+        max_length=20,
+        choices=EnvironnementPaiementAbonnement.choices,
+        default=EnvironnementPaiementAbonnement.TEST,
+        editable=False,
+    )
+
+    moyen_paiement = models.CharField(
+        "Moyen de paiement choisi",
+        max_length=20,
+        choices=MoyenPaiementAbonnement.choices,
+        blank=True,
+        default="",
+    )
+
+    statut = models.CharField(
+        "Statut du paiement",
+        max_length=20,
+        choices=StatutTransactionAbonnement.choices,
+        default=StatutTransactionAbonnement.PREPAREE,
+        editable=False,
+    )
+
+    reference_prestataire = models.CharField(
+        "Référence du paiement chez le prestataire",
+        max_length=255,
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
+    paiement_confirme_le = models.DateTimeField(
+        "Date de confirmation du paiement",
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
+    abonnement = models.OneToOneField(
+        Abonnement,
+        on_delete=models.PROTECT,
+        related_name="transaction_paiement",
+        verbose_name="Période attribuée",
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
+    attribution_effectuee_le = models.DateTimeField(
+        "Date d'attribution de la période",
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
+    a_verifier = models.BooleanField(
+        "Nécessite une vérification",
+        default=False,
+        editable=False,
+    )
+
+    motif_verification = models.TextField(
+        "Motif de la vérification",
+        blank=True,
+        editable=False,
+    )
+
+    # Suivi PayDunya : valeurs renseignees par les services serveur.
+    url_paiement = models.URLField(
+        "Lien de paiement PayDunya", max_length=2048,
+        blank=True, default="", editable=False,
+    )
+    url_recu = models.URLField(
+        "Lien du justificatif PayDunya", max_length=2048,
+        blank=True, default="", editable=False,
+    )
+    facture_creee_le = models.DateTimeField(
+        "Creation confirmee de la facture", null=True,
+        blank=True, editable=False,
+    )
+    creation_resultat_incertain = models.BooleanField(
+        "Resultat de creation incertain", default=False, editable=False,
+    )
+    derniere_verification_le = models.DateTimeField(
+        "Derniere tentative de verification", null=True,
+        blank=True, editable=False,
+    )
+    derniere_verification_reussie_le = models.DateTimeField(
+        "Derniere verification reussie", null=True,
+        blank=True, editable=False,
+    )
+    statut_prestataire = models.CharField(
+        "Dernier statut verifie chez PayDunya", max_length=20,
+        choices=[
+            ("pending", "En attente"),
+            ("completed", "Termine"),
+            ("cancelled", "Annule"),
+            ("failed", "Echoue"),
+        ],
+        blank=True, default="", editable=False,
+    )
+    dernier_code_prestataire = models.CharField(
+        "Dernier code de reponse filtre", max_length=5,
+        blank=True, default="", editable=False,
+    )
+    montant_verifie = models.DecimalField(
+        "Montant retourne lors de la verification (FCFA)",
+        max_digits=14, decimal_places=0,
+        validators=[MinValueValidator(Decimal("0"))],
+        null=True, blank=True, editable=False,
+    )
+    dernier_ipn_valide_le = models.DateTimeField(
+        "Dernier IPN dont le hash a ete valide", null=True,
+        blank=True, editable=False,
+    )
+    email_facturation = models.EmailField(
+        "Adresse de facturation utilisee", max_length=254,
+        blank=True, default="", editable=False,
+    )
+
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-cree_le", "-pk"]
+        verbose_name = "Transaction d'abonnement"
+        verbose_name_plural = "Transactions d'abonnement"
+
+        indexes = [
+            models.Index(
+                fields=["proprietaire", "-cree_le"],
+                name="credit_txabo_owner_date_idx",
+            ),
+            models.Index(
+                fields=["statut", "a_verifier"],
+                name="credit_txabo_statut_idx",
+            ),
+        ]
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    type_offre_applique__in=[
+                        "mensuelle",
+                        "annuelle",
+                    ],
+                ),
+                name="credit_txabo_type_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(montant__gt=0),
+                name="credit_txabo_montant_positif",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(devise="XOF"),
+                name="credit_txabo_devise_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    environnement__in=["test", "production"],
+                ),
+                name="credit_txabo_env_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    statut__in=[
+                        "preparee",
+                        "en_attente",
+                        "creation_en_cours",
+                        "payee",
+                        "echouee",
+                        "annulee",
+                    ],
+                ),
+                name="credit_txabo_statut_valide",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        statut="payee",
+                        paiement_confirme_le__isnull=False,
+                    )
+                    | (
+                        ~models.Q(statut="payee")
+                        & models.Q(
+                            paiement_confirme_le__isnull=True,
+                        )
+                    )
+                ),
+                name="credit_txabo_confirmation",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        abonnement__isnull=True,
+                        attribution_effectuee_le__isnull=True,
+                    )
+                    | models.Q(
+                        abonnement__isnull=False,
+                        attribution_effectuee_le__isnull=False,
+                        statut="payee",
+                    )
+                ),
+                name="credit_txabo_attribution",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        reference_prestataire__isnull=True,
+                    )
+                    | ~models.Q(reference_prestataire="")
+                ),
+                name="credit_txabo_reference",
+            ),
+            models.UniqueConstraint(
+                fields=[
+                    "environnement",
+                    "reference_prestataire",
+                ],
+                name="credit_txabo_ref_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    moyen_paiement__in=[
+                        "",
+                        "wave",
+                        "orange_money",
+                    ],
+                ),
+                name="credit_txabo_moyen_valide",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.nom_offre_applique} "
+            f"— {self.get_statut_display()} "
+            f"— {self.pk}"
+        )
+
+    def clean(self):
+        super().clean()
+
+        erreurs = {}
+
+        self.reference_prestataire = (
+            self.reference_prestataire or ""
+        ).strip() or None
+
+        if self.abonnement_id:
+            periode = self.abonnement
+
+            if periode.proprietaire_id != self.proprietaire_id:
+                erreurs["abonnement"] = (
+                    "La période doit appartenir au même propriétaire."
+                )
+            elif (
+                periode.offre_id != self.offre_id
+                or periode.nom_offre_applique
+                != self.nom_offre_applique
+                or periode.type_offre_applique
+                != self.type_offre_applique
+                or periode.prix_applique != self.montant
+            ):
+                erreurs["abonnement"] = (
+                    "Les conditions de la période doivent correspondre "
+                    "à celles de la transaction."
+                )
+
+        if self.a_verifier and not (
+            self.motif_verification or ""
+        ).strip():
+            erreurs["motif_verification"] = (
+                "Indiquez le motif de la vérification."
+            )
+
+        if erreurs:
+            raise ValidationError(erreurs)
+
+
+# ==================================================
+# EVENEMENTS IPN VALIDES — ABONNEMENTS
+# ==================================================
+class EvenementIPNAbonnement(models.Model):
+    """Journal minimal des IPN reconnus et dont le hash est valide.
+
+    Ne pas y stocker le corps brut, les cles API ou le hash recu.
+    Plusieurs receptions du meme evenement sont permises.
+    La deduplication des effets metier appartient au service.
+    Un hash valide ne suffit pas a confirmer un paiement.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    transaction = models.ForeignKey(
+        TransactionAbonnement, on_delete=models.PROTECT,
+        related_name="evenements_ipn", verbose_name="Transaction d'abonnement",
+    )
+    statut_annonce = models.CharField(
+        "Statut annonce, non encore confirme", max_length=20,
+        choices=[
+            ("pending", "En attente"), ("completed", "Termine"),
+            ("cancelled", "Annule"), ("failed", "Echoue"),
+        ],
+        editable=False,
+    )
+    recu_le = models.DateTimeField(auto_now_add=True)
+    traite_le = models.DateTimeField(null=True, blank=True, editable=False)
+    resultat = models.CharField(
+        max_length=20,
+        choices=[
+            ("a_traiter", "A traiter"),
+            ("traite", "Traite"),
+            ("sans_effet", "Deja applique ou sans effet"),
+            ("a_verifier", "A verifier"),
+        ],
+        default="a_traiter", editable=False,
+    )
+    code_diagnostic = models.CharField(
+        "Code interne sans donnees sensibles", max_length=50,
+        blank=True, default="", editable=False,
+    )
+
+    class Meta:
+        ordering = ["-recu_le", "-pk"]
+        verbose_name = "Evenement IPN d'abonnement"
+        verbose_name_plural = "Evenements IPN d'abonnement"
+        indexes = [
+            models.Index(fields=["transaction", "-recu_le"],
+                         name="credit_ipn_tx_date_idx"),
+            models.Index(fields=["resultat", "recu_le"],
+                         name="credit_ipn_resultat_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(statut_annonce__in=[
+                    "pending", "completed", "cancelled", "failed",
+                ]), name="credit_ipn_statut_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(resultat__in=[
+                    "a_traiter", "traite", "sans_effet", "a_verifier",
+                ]), name="credit_ipn_resultat_valide",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(resultat="a_traiter", traite_le__isnull=True)
+                    | models.Q(
+                        resultat__in=["traite", "sans_effet", "a_verifier"],
+                        traite_le__isnull=False,
+                    )
+                ), name="credit_ipn_traitement_date",
+            ),
+        ]
+
+    def __str__(self):
+        return f"IPN {self.transaction_id} — {self.resultat}"
+
+
+# ==================================================
+# NOTIFICATIONS DU PROPRIETAIRE — ABONNEMENTS
+# ==================================================
+class TypeNotificationAbonnement(models.TextChoices):
+    PAIEMENT_CONFIRME = "paiement_confirme", "Paiement confirme"
+    ABONNEMENT_ATTRIBUE = "abonnement_attribue", "Abonnement attribue"
+    PAIEMENT_ECHOUE = "paiement_echoue", "Paiement echoue"
+    PAIEMENT_ANNULE = "paiement_annule", "Paiement annule"
+    VERIFICATION_REQUISE = "verification_requise", "Verification requise"
+    RECU_DISPONIBLE = "recu_disponible", "Justificatif disponible"
+
+
+class NotificationAbonnement(models.Model):
+    """Une notification par type et transaction.
+
+    Le destinataire est transaction.proprietaire : pas de copie
+    du proprietaire pouvant diverger de celui de la transaction.
+    Les vues doivent filtrer par le proprietaire connecte.
+    La presence d'un recu ne prouve pas la livraison d'un email.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    transaction = models.ForeignKey(
+        TransactionAbonnement, on_delete=models.PROTECT,
+        related_name="notifications_proprietaire",
+        verbose_name="Transaction d'abonnement",
+    )
+    type_notification = models.CharField(
+        max_length=30, choices=TypeNotificationAbonnement.choices,
+        editable=False,
+    )
+    cree_le = models.DateTimeField(auto_now_add=True)
+    lue_le = models.DateTimeField(null=True, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["-cree_le", "-pk"]
+        verbose_name = "Notification d'abonnement"
+        verbose_name_plural = "Notifications d'abonnement"
+        indexes = [
+            models.Index(fields=["transaction", "-cree_le"],
+                         name="credit_notif_tx_date_idx"),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["transaction", "type_notification"],
+                name="credit_notif_tx_type_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(type_notification__in=[
+                    "paiement_confirme", "abonnement_attribue",
+                    "paiement_echoue", "paiement_annule",
+                    "verification_requise", "recu_disponible",
+                ]), name="credit_notif_type_valide",
+            ),
+        ]
+
+    @property
+    def est_lue(self):
+        return self.lue_le is not None
+
+    def __str__(self):
+        return f"{self.get_type_notification_display()} — {self.transaction_id}"

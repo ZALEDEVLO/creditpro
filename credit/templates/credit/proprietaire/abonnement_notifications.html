@@ -1,0 +1,125 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Notifications — CréditPro{% endblock %}
+
+{% block content %}
+<div class="proprietaire-page notifications-page">
+
+    <header class="proprietaire-heading cp-heading-row">
+        <h1>Notifications</h1>
+
+        <span class="cp-badge">
+            {{ nombre_non_lues }} non lue{{ nombre_non_lues|pluralize }}
+        </span>
+    </header>
+
+    {% include "credit/proprietaire/navigation.html" %}
+
+    <section
+        class="cp-notifications"
+        aria-label="Notifications d’abonnement"
+    >
+        {% for notification in page_obj %}
+            <article
+                class="cp-notification {% if not notification.lue_le %}est-non-lue{% endif %}"
+                aria-labelledby="notification-{{ notification.pk }}"
+            >
+                <div class="cp-heading-row">
+                    <h2 id="notification-{{ notification.pk }}">
+                        {{ notification.get_type_notification_display }}
+                    </h2>
+
+                    {% if notification.lue_le %}
+                        <span class="cp-badge">
+                            Lue
+                        </span>
+                    {% else %}
+                        <span class="cp-badge cp-badge-info">
+                            Non lue
+                        </span>
+                    {% endif %}
+                </div>
+
+                <p class="cp-muted">
+                    {{ notification.transaction.nom_offre_applique }}
+                    ·
+                    {{ notification.cree_le|date:"d/m/Y H:i" }}
+                </p>
+
+                <div class="cp-actions">
+                    <a
+                        class="cp-button cp-button-secondary"
+                        href="{% url 'proprietaire_abonnement:transaction_detail' pk=notification.transaction_id %}"
+                    >
+                        Voir le paiement
+                    </a>
+
+                    {% if not notification.lue_le %}
+                        <form
+                            method="post"
+                            action="{% url 'proprietaire_abonnement:notification_lire' pk=notification.pk %}"
+                        >
+                            {% csrf_token %}
+
+                            <button
+                                class="cp-button"
+                                type="submit"
+                            >
+                                Marquer comme lue
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="cp-empty">
+                <h2>Aucune notification</h2>
+                <p>
+                    Vos nouvelles notifications apparaîtront ici.
+                </p>
+            </div>
+        {% endfor %}
+    </section>
+
+    {% if page_obj.has_other_pages %}
+        <nav
+            class="cp-pagination"
+            aria-label="Pagination des notifications"
+        >
+            {% if page_obj.has_previous %}
+                <a
+                    class="cp-button cp-button-secondary"
+                    href="?page={{ page_obj.previous_page_number }}"
+                >
+                    Précédente
+                </a>
+            {% endif %}
+
+            <span>
+                Page {{ page_obj.number }}
+                sur {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a
+                    class="cp-button cp-button-secondary"
+                    href="?page={{ page_obj.next_page_number }}"
+                >
+                    Suivante
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
+
+    <div class="cp-actions cp-page-footer">
+        <a
+            class="cp-button cp-button-secondary"
+            href="{% url 'proprietaire_abonnement:detail' %}"
+        >
+            Mon abonnement
+        </a>
+    </div>
+
+</div>
+{% endblock %}

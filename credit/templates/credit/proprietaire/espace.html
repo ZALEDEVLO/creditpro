@@ -3,26 +3,14 @@
 
 {% block title %}{{ titre_page }} — CréditPro{% endblock %}
 
-{% block extra_css %}
-    <link
-        rel="stylesheet"
-        href="{% static 'credit/css/proprietaire_identite.css' %}"
-    >
-{% endblock %}
-
 {% block content %}
 <div class="proprietaire-page">
     <header class="proprietaire-heading">
-        <p class="proprietaire-eyebrow">Compte propriétaire</p>
 
         {% if rubrique == "accueil" %}
             <h1>Mon espace propriétaire</h1>
-            <p>
-                Gérez votre profil, votre entreprise et votre abonnement.
-            </p>
         {% else %}
-            <h1>{{ titre_page }}</h1>
-            <p>{{ description_page }}</p>
+           <h1>{{ titre_page }}</h1>
         {% endif %}
     </header>
 
@@ -76,22 +64,9 @@
                         <span class="proprietaire-identite-nom">
                             {{ proprietaire.nom }}
                         </span>
-
-                        <p class="proprietaire-identite-legende">
-                            {% if proprietaire.photo %}
-                                Photo de profil enregistrée
-                            {% else %}
-                                Ajoutez une photo pour personnaliser votre profil.
-                            {% endif %}
-                        </p>
                     </div>
                 </div>
-
                 <dl class="proprietaire-details">
-                    <div>
-                        <dt>Nom</dt>
-                        <dd>{{ proprietaire.nom }}</dd>
-                    </div>
 
                     <div>
                         <dt>Téléphone personnel</dt>
@@ -166,14 +141,6 @@
                         <span class="proprietaire-identite-nom">
                             {{ proprietaire.nom_activite|default:"Mon entreprise" }}
                         </span>
-
-                        <p class="proprietaire-identite-legende">
-                            {% if proprietaire.logo %}
-                                Logo de l’entreprise enregistré
-                            {% else %}
-                                Ajoutez un logo pour identifier votre entreprise.
-                            {% endif %}
-                        </p>
                     </div>
                 </div>
 
@@ -231,11 +198,6 @@
                 </div>
             </section>
         </div>
-
-        <p class="proprietaire-note">
-            La gestion de votre profil et de votre entreprise reste accessible
-            même lorsque votre abonnement est expiré.
-        </p>
     {% else %}
         <div class="proprietaire-form-layout">
             <section
@@ -249,11 +211,6 @@
                         Informations de l’entreprise
                     {% endif %}
                 </h2>
-
-                <p class="proprietaire-note">
-                    Les champs indiqués comme obligatoires
-                    doivent être renseignés.
-                </p>
 
                 <form
                     class="proprietaire-form"
@@ -342,29 +299,14 @@
                     </div>
                 </dl>
 
-                <p class="proprietaire-note">
-                    Ces formulaires ne modifient pas votre email de connexion,
-                    votre mot de passe ou votre abonnement.
-                </p>
-
                 <p>
-                    <a href="{% url 'proprietaire_images:liste' %}">
-                        Gérer ma photo et le logo de mon entreprise
+                    <a class="proprietaire-button proprietaire-button-secondary" href="{% url 'proprietaire_images:liste' %}">
+                        Photo et logo
                     </a>
                 </p>
 
                 {% if rubrique == "entreprise" %}
-                    <p class="proprietaire-note">
-                        L’email et le téléphone professionnels sont
-                        les coordonnées de contact de votre entreprise.
-                        Ils sont indépendants de votre email de connexion
-                        et de votre téléphone personnel.
-                    </p>
-
-                    <p class="proprietaire-note">
-                        L’email professionnel ne bénéficie pas automatiquement
-                        de la vérification de votre email de connexion.
-                    </p>
+<p class="proprietaire-note">Ces coordonnées professionnelles sont distinctes de vos informations de connexion.</p>
                 {% endif %}
             </aside>
         </div>

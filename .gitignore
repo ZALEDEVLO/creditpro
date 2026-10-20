@@ -46,3 +46,18 @@ Desktop.ini
 
 # Images de validation MySQL
 /private_media_mysql_validation/
+
+
+# Secrets locaux
+.env
+
+# Base, fichiers privés et fichiers générés du sandbox
+sandbox_data/
+
+
+# Configuration locale du tunnel
+/ngrok-creditpro.yml
+
+# Comptes rendus locaux de préparation et de tests
+/resultat_tests.txt
+/preparation_espace_proprietaire.txt

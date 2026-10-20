@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
@@ -520,7 +521,18 @@ class ProprietaireImageViewsTests(TestCase):
             200,
         )
 
-        token = client_csrf.cookies["csrftoken"].value
+        nom_cookie_csrf = settings.CSRF_COOKIE_NAME
+
+        self.assertIn(
+            nom_cookie_csrf,
+            client_csrf.cookies,
+            (
+                "Le cookie CSRF attendu est absent "
+                "après la requête préalable."
+            ),
+        )
+
+        token = client_csrf.cookies[nom_cookie_csrf].value
 
         response = client_csrf.post(
             self._url("modifier", "photo"),

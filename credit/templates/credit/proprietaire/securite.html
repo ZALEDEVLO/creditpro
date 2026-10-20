@@ -1,16 +1,12 @@
 {% extends "credit/base.html" %}
+{% load static %}
 
 {% block title %}Sécurité du compte — CréditPro{% endblock %}
 
 {% block content %}
 <div class="proprietaire-page">
     <header class="proprietaire-heading">
-        <p class="proprietaire-eyebrow">Compte propriétaire</p>
         <h1>Sécurité du compte</h1>
-        <p>
-            Consultez vos informations de connexion
-            et protégez votre accès à CréditPro.
-        </p>
     </header>
 
     {% include "credit/proprietaire/navigation.html" %}
@@ -61,16 +57,6 @@
                     </dd>
                 </div>
             </dl>
-
-            <p class="proprietaire-note">
-                Votre mot de passe enregistré n’est jamais affiché
-                sur cette page.
-            </p>
-
-            <p class="proprietaire-note">
-                Le changement d’email de connexion sera ajouté
-                dans un lot séparé.
-            </p>
         </section>
 
         <section
@@ -78,11 +64,6 @@
             aria-labelledby="titre-mot-de-passe"
         >
             <h2 id="titre-mot-de-passe">Changer mon mot de passe</h2>
-
-            <p class="proprietaire-note">
-                Saisissez votre mot de passe actuel,
-                puis choisissez et confirmez le nouveau.
-            </p>
 
             <form
                 class="proprietaire-form"
@@ -135,7 +116,7 @@
                         class="proprietaire-button proprietaire-button-secondary"
                         href="{% url 'proprietaire_securite:detail' %}"
                     >
-                        Réinitialiser le formulaire
+                        Effacer la saisie
                     </a>
                 </div>
             </form>
@@ -147,30 +128,5 @@
             </p>
         </section>
     </div>
-
-    <section
-        class="proprietaire-card"
-        aria-labelledby="titre-protection"
-        style="margin-top: 24px;"
-    >
-        <h2 id="titre-protection">Protection de votre accès</h2>
-
-        <p class="proprietaire-note">
-            L’accès à cet espace nécessite un compte actif,
-            un espace actif et une preuve de connexion valide.
-        </p>
-
-        <p class="proprietaire-note">
-            La rubrique Sécurité et le changement de mot de passe
-            restent accessibles après expiration de votre abonnement.
-        </p>
-
-        <a
-            class="proprietaire-button proprietaire-button-secondary"
-            href="{% url 'credit:proprietaire_accueil' %}"
-        >
-            Retour à Profil et entreprise
-        </a>
-    </section>
 </div>
 {% endblock %}

@@ -7,7 +7,7 @@ racine du projet.
 Les variables déjà définies dans l'environnement sont prioritaires.
 
 Ce fichier conserve le fonctionnement de développement local.
-La configuration de production sera définie séparément pour
+La configuration de production est définie séparément pour
 PythonAnywhere.
 """
 
@@ -27,6 +27,29 @@ load_dotenv(BASE_DIR / ".env", override=False)
 
 
 # ==================================================
+# LECTURE DES BOOLÉENS D'ENVIRONNEMENT
+# ==================================================
+def _lire_booleen_environnement(nom, *, defaut=False):
+    valeur = os.environ.get(nom)
+
+    if valeur is None:
+        return defaut
+
+    valeur = valeur.strip().lower()
+
+    if valeur in {"1", "true", "yes", "on"}:
+        return True
+
+    if valeur in {"0", "false", "no", "off"}:
+        return False
+
+    raise ImproperlyConfigured(
+        f"La variable {nom} doit contenir un booléen valide "
+        "(true/false ou 1/0)."
+    )
+
+
+# ==================================================
 # CLÉ SECRÈTE ET ENVIRONNEMENT LOCAL
 # ==================================================
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
@@ -43,6 +66,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
     "[::1]",
+    "shading-untamed-curtsy.ngrok-free.dev",
 ]
 
 
@@ -257,3 +281,119 @@ CSRF_COOKIE_SECURE = False
 # ==================================================
 SECURE_SSL_REDIRECT = False
 SECURE_HSTS_SECONDS = 0
+
+
+# ==================================================
+# PAYDUNYA — INTEGRATION SANDBOX DES ABONNEMENTS
+# ==================================================
+
+# Interrupteur de l'integration.
+# Les services devront verifier ce reglage avant tout appel.
+PAYDUNYA_ENABLED = _lire_booleen_environnement(
+    "PAYDUNYA_ENABLED",
+    defaut=False,
+)
+
+# Cette premiere integration accepte exclusivement le mode test.
+PAYDUNYA_MODE = os.environ.get(
+    "PAYDUNYA_MODE",
+    "test",
+).strip().lower()
+
+if PAYDUNYA_MODE != "test":
+    raise ImproperlyConfigured(
+        "Cette integration PayDunya accepte uniquement "
+        "PAYDUNYA_MODE=test. "
+        "Le passage en production n'est pas encore implemente."
+    )
+
+
+# Identifiants : ne jamais les afficher dans les logs,
+# les templates ou les reponses HTTP.
+PAYDUNYA_MASTER_KEY = os.environ.get(
+    "PAYDUNYA_MASTER_KEY",
+    "",
+).strip()
+
+PAYDUNYA_PRIVATE_KEY = os.environ.get(
+    "PAYDUNYA_PRIVATE_KEY",
+    "",
+).strip()
+
+PAYDUNYA_TOKEN = os.environ.get(
+    "PAYDUNYA_TOKEN",
+    "",
+).strip()
+
+
+# Nom affiche sur les factures de test.
+PAYDUNYA_STORE_NAME = os.environ.get(
+    "PAYDUNYA_STORE_NAME",
+    "CreditPro — Abonnements TEST",
+).strip()
+
+
+# Endpoint fixe : aucune URL de prestataire issue du navigateur.
+PAYDUNYA_SANDBOX_API_BASE_URL = (
+    "https://app.paydunya.com/sandbox-api/v1"
+)
+
+
+# Origine publique HTTPS du serveur de developpement.
+# A renseigner plus tard pour les retours et l'IPN.
+# Exemple de forme attendue : https://domaine-de-test
+# Ne pas mettre de chemin ni de slash final.
+PAYDUNYA_PUBLIC_BASE_URL = os.environ.get(
+    "PAYDUNYA_PUBLIC_BASE_URL",
+    "",
+).strip().rstrip("/")
+
+
+# Autorisation distincte pour attribuer des periodes
+# a partir de paiements sandbox.
+# A laisser desactivee hors d'une base de developpement isolee.
+# Le futur service d'attribution devra verifier ce reglage.
+PAYDUNYA_TEST_ATTRIBUTION_ENABLED = _lire_booleen_environnement(
+    "PAYDUNYA_TEST_ATTRIBUTION_ENABLED",
+    defaut=False,
+)
+
+
+# Controle de presence uniquement, pas validation des cles.
+if PAYDUNYA_ENABLED:
+    identifiants_paydunya = {
+        "PAYDUNYA_MASTER_KEY": PAYDUNYA_MASTER_KEY,
+        "PAYDUNYA_PRIVATE_KEY": PAYDUNYA_PRIVATE_KEY,
+        "PAYDUNYA_TOKEN": PAYDUNYA_TOKEN,
+    }
+
+    identifiants_manquants = [
+        nom
+        for nom, valeur in identifiants_paydunya.items()
+        if (
+            not valeur
+            or valeur.upper().startswith("REMPLACER")
+            or set(valeur) == {"*"}
+        )
+    ]
+
+    if identifiants_manquants:
+        raise ImproperlyConfigured(
+            "Configuration PayDunya incomplete. "
+            "Variables absentes ou non renseignees : "
+            + ", ".join(identifiants_manquants)
+            + "."
+        )
+
+    if not PAYDUNYA_STORE_NAME:
+        raise ImproperlyConfigured(
+            "PAYDUNYA_STORE_NAME ne doit pas etre vide."
+        )
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://shading-untamed-curtsy.ngrok-free.dev",
+]
+
+# Paiements désactivés en production.
+PAYDUNYA_ENABLED = False
+PAYDUNYA_TEST_ATTRIBUTION_ENABLED = False

@@ -1,0 +1,1261 @@
+/* ==================================================
+   CHOIX DES OFFRES ET RÉCAPITULATIF DES TRANSACTIONS
+   ================================================== */
+
+.offres-page {
+    --offres-marine: #123154;
+    --offres-turquoise: #008f8b;
+    --offres-turquoise-hover: #00736f;
+    --offres-secondaire: #64748b;
+    --offres-bordure: #dce6ef;
+    --offres-surface: #f5f8fc;
+
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    color: var(--offres-marine);
+}
+
+.offres-page *,
+.offres-page *::before,
+.offres-page *::after {
+    box-sizing: border-box;
+}
+
+.offres-page svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* En-tête */
+
+.offres-page .proprietaire-heading {
+    margin-bottom: 24px;
+}
+
+.offres-page .proprietaire-heading h1 {
+    margin: 0 0 10px;
+    color: var(--offres-marine);
+    font-size: clamp(1.65rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.offres-page .proprietaire-heading > p {
+    margin: 0;
+    color: var(--offres-secondaire);
+    line-height: 1.7;
+}
+
+.offres-page .proprietaire-heading .proprietaire-eyebrow {
+    margin: 0 0 8px;
+    color: var(--offres-turquoise-hover);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Onglets */
+
+.offres-page .proprietaire-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--offres-bordure);
+}
+
+.offres-page .proprietaire-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 10px;
+    border-bottom: 3px solid transparent;
+    color: var(--offres-secondaire);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.offres-page .proprietaire-tabs a.is-current {
+    border-bottom-color: var(--offres-turquoise);
+    color: var(--offres-turquoise-hover);
+}
+
+.offres-page .proprietaire-tabs a:hover {
+    color: var(--offres-turquoise-hover);
+}
+
+.offres-page .proprietaire-tabs svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Situation actuelle */
+
+.offres-page .offres-situation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 24px 0 30px;
+    padding: 22px 24px;
+    border: 1px solid #b9dfdc;
+    border-left: 5px solid var(--offres-turquoise);
+    border-radius: 12px;
+    background: linear-gradient(110deg, #edf9f7, #f8fcfc);
+}
+
+.offres-page .offres-situation-contenu {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+}
+
+.offres-page .offres-situation-contenu > div {
+    min-width: 0;
+}
+
+.offres-page .offres-situation-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border: 1px solid #c7e8e3;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--offres-turquoise-hover);
+}
+
+.offres-page .offres-situation h2 {
+    margin: 0 0 5px;
+    color: var(--offres-secondaire);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.offres-page .offres-situation-etat {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.offres-page .offres-situation .offres-texte-secondaire {
+    margin: 5px 0 0;
+    font-size: 0.85rem;
+}
+
+.offres-page .offres-texte-secondaire {
+    color: var(--offres-secondaire);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* Titres de section */
+
+.offres-page .offres-section-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.offres-page .offres-section-titre {
+    margin: 0 0 6px;
+    color: var(--offres-marine);
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+.offres-page .offres-section-entete .offres-texte-secondaire {
+    margin: 0;
+}
+
+.offres-page .offres-indication {
+    padding: 7px 11px;
+    border: 1px solid var(--offres-bordure);
+    border-radius: 999px;
+    background: #fff;
+    color: #52667c;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Cartes des offres */
+
+.offres-page .offres-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.offres-page .offre-carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 28px;
+    border: 2px solid var(--offres-bordure);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 24px rgb(18 49 84 / 4%);
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.offres-page .offre-carte:hover {
+    border-color: #a6ccc9;
+    box-shadow: 0 8px 28px rgb(18 49 84 / 7%);
+}
+
+.offres-page .offre-carte.est-selectionnee {
+    border-color: var(--offres-turquoise);
+    background: linear-gradient(180deg, #f6fdfb, #fff 55%);
+    box-shadow: 0 8px 28px rgb(0 143 139 / 10%);
+}
+
+.offres-page .offre-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 30px;
+}
+
+.offres-page .offre-type,
+.offres-page .offre-selection-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.offres-page .offre-type {
+    background: #edf3f9;
+    color: #405c78;
+}
+
+.offres-page .offre-selection-badge {
+    background: #ddf5ec;
+    color: #08684e;
+}
+
+.offres-page .offre-presentation {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 24px 0 20px;
+}
+
+.offres-page .offre-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border: 1px solid #deeeed;
+    border-radius: 12px;
+    background: #eff8f7;
+    color: var(--offres-turquoise-hover);
+}
+
+.offres-page .offre-carte h3 {
+    min-width: 0;
+    margin: 0;
+    color: var(--offres-marine);
+    font-size: 1.25rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.offres-page .offre-prix {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    color: var(--offres-turquoise-hover);
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.offres-page .offre-unite {
+    color: var(--offres-secondaire);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.offres-page .offre-duree {
+    margin: 10px 0 0;
+    color: var(--offres-secondaire);
+    font-size: 0.86rem;
+    line-height: 1.6;
+}
+
+.offres-page .offre-description {
+    flex: 1;
+    margin: 24px 0;
+    padding-top: 22px;
+    border-top: 1px solid #e9eef4;
+    color: #475569;
+    font-size: 0.94rem;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.offres-page .offre-note {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 16px;
+    color: var(--offres-secondaire);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.offres-page .offre-note > span {
+    color: var(--offres-turquoise-hover);
+    font-weight: 700;
+}
+
+.offres-page .offre-pied .offres-bouton {
+    width: 100%;
+}
+
+/* Boutons et liens */
+
+.offres-page .offres-bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 12px 20px;
+    border: 1px solid var(--offres-turquoise);
+    border-radius: 8px;
+    background: var(--offres-turquoise);
+    color: #fff;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.offres-page .offres-bouton:hover:not(:disabled) {
+    border-color: var(--offres-turquoise-hover);
+    background: var(--offres-turquoise-hover);
+    color: #fff;
+}
+
+.offres-page .offres-bouton-selectionne {
+    border-color: #80c5bf;
+    background: #edf9f6;
+    color: var(--offres-turquoise-hover);
+}
+
+.offres-page .offres-bouton-selectionne:hover {
+    color: #fff;
+}
+
+.offres-page .offres-bouton:disabled {
+    border-color: #d7e0e8;
+    background: #e7edf2;
+    color: #596b7d;
+    cursor: not-allowed;
+}
+
+.offres-page .offres-bouton.est-en-cours {
+    border-color: #526e7b;
+    background: #526e7b;
+    color: #fff;
+    cursor: wait;
+}
+
+.offres-page .offres-lien {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--offres-turquoise-hover);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.6;
+    text-underline-offset: 4px;
+}
+
+.offres-page .offres-lien:hover {
+    color: var(--offres-marine);
+}
+
+.offres-page a:focus-visible,
+.offres-page button:focus-visible {
+    outline: 3px solid var(--offres-marine);
+    outline-offset: 4px;
+}
+
+/* Récapitulatif */
+
+.offres-page .offres-recapitulatif {
+    margin-top: 28px;
+    padding: 28px;
+    border: 1px solid var(--offres-bordure);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgb(18 49 84 / 3%);
+    scroll-margin-top: 24px;
+}
+
+.offres-page .offres-recapitulatif:target {
+    border-color: #8bc9c3;
+}
+
+.offres-page .offres-recap-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.offres-page .offres-petite-etiquette {
+    margin: 0 0 5px;
+    color: var(--offres-turquoise-hover);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.offres-page .offres-recapitulatif h2 {
+    margin: 0 0 18px;
+    color: var(--offres-marine);
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.offres-page .offres-recap-entete h2 {
+    margin: 0;
+}
+
+.offres-page .offres-details {
+    margin: 0;
+}
+
+.offres-page .offres-details > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 15px 0;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.offres-page .offres-details dt {
+    color: var(--offres-secondaire);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.offres-page .offres-details dd {
+    min-width: 0;
+    max-width: 65%;
+    margin: 0;
+    color: var(--offres-marine);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.6;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.offres-page .offres-details .offres-ligne-total {
+    align-items: center;
+    margin-top: 10px;
+    padding: 18px;
+    border: 0;
+    border-radius: 9px;
+    background: #f0faf7;
+}
+
+.offres-page .offres-details .offres-total {
+    color: var(--offres-turquoise-hover);
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.offres-page .offres-recap-bas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(220px, 1fr);
+    align-items: center;
+    gap: 28px;
+    margin-top: 24px;
+}
+
+.offres-page .offres-recap-explication h3 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+}
+
+.offres-page .offres-recap-explication p {
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+}
+
+.offres-page .offres-preparation form {
+    margin: 0;
+}
+
+.offres-page .offres-preparation .offres-bouton {
+    width: 100%;
+}
+
+.offres-page .offres-preparation-note {
+    margin: 10px 0 0;
+    color: var(--offres-secondaire);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.offres-page .offres-envoi-statut {
+    margin: 8px 0 0;
+    color: var(--offres-turquoise-hover);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.offres-page .offres-envoi-statut:empty {
+    margin: 0;
+}
+
+.offres-page .offres-recap-retour {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #edf2f7;
+}
+
+.offres-page .offres-selection-vide {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border: 1px dashed #cddce8;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: var(--offres-secondaire);
+}
+
+.offres-page .offres-selection-vide > span {
+    color: var(--offres-turquoise-hover);
+    font-size: 1.8rem;
+}
+
+.offres-page .offres-selection-vide p {
+    margin: 0;
+    line-height: 1.7;
+}
+
+/* Alertes et informations */
+
+.offres-page .offres-alerte {
+    margin: 20px 0;
+    padding: 16px 20px;
+    border: 1px solid #efcf86;
+    border-radius: 10px;
+    background: #fffbeb;
+    color: #855b13;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.offres-page .offres-alerte h2 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+}
+
+.offres-page .offres-alerte ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.offres-page .offres-vide {
+    grid-column: 1 / -1;
+    padding: 32px;
+    border: 1px dashed var(--offres-bordure);
+    border-radius: 12px;
+    background: #fff;
+    text-align: center;
+}
+
+.offres-page .offres-vide h3 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+}
+
+.offres-page .offres-vide p {
+    margin: 0;
+    color: var(--offres-secondaire);
+    line-height: 1.7;
+}
+
+.offres-page .offres-information {
+    margin: 22px 0 0;
+    color: var(--offres-secondaire);
+    font-size: 0.82rem;
+    line-height: 1.8;
+}
+
+/* Adaptation aux écrans */
+
+@media (max-width: 1000px) {
+    .offres-page .offres-recap-bas {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 850px) {
+    .offres-page .offres-grille {
+        grid-template-columns: 1fr;
+    }
+
+    .offres-page .offres-situation {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 560px) {
+    .offres-page .proprietaire-tabs {
+        gap: 4px 8px;
+    }
+
+    .offres-page .proprietaire-tabs a {
+        gap: 5px;
+        padding: 12px 4px;
+        font-size: 0.8rem;
+    }
+
+    .offres-page .proprietaire-tabs svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .offres-page .offres-situation,
+    .offres-page .offre-carte,
+    .offres-page .offres-recapitulatif {
+        padding: 20px;
+    }
+
+    .offres-page .offres-situation-icone {
+        display: none;
+    }
+
+    .offres-page .offres-details > div {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .offres-page .offres-details dd {
+        max-width: 100%;
+        text-align: left;
+    }
+
+    .offres-page .offres-details .offres-ligne-total {
+        align-items: flex-start;
+    }
+
+    .offres-page .offres-selection-vide {
+        align-items: flex-start;
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .offres-page .offre-carte,
+    .offres-page .offres-bouton {
+        transition: none;
+    }
+}
+
+/* ==================================================
+   CHOIX DU MOYEN DE PAIEMENT
+   ================================================== */
+
+.offres-page .transaction-moyen-form {
+    margin-top: 28px;
+}
+
+.offres-page .transaction-moyens {
+    min-width: 0;
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+}
+
+.offres-page .transaction-moyens legend {
+    margin-bottom: 8px;
+    padding: 0;
+    color: var(--offres-marine);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.offres-page .transaction-moyens > p {
+    margin: 0 0 18px;
+}
+
+.offres-page .transaction-moyens-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.offres-page .transaction-moyen {
+    position: relative;
+    display: block;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.offres-page .transaction-moyen input {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--offres-turquoise);
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.offres-page .transaction-moyen-contenu {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 96px;
+    padding: 18px 18px 18px 48px;
+    border: 2px solid var(--offres-bordure);
+    border-radius: 12px;
+    background: #fff;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.offres-page .transaction-moyen:hover .transaction-moyen-contenu {
+    border-color: #94c8c3;
+}
+
+.offres-page .transaction-moyen input:checked
+    + .transaction-moyen-contenu {
+    border-color: var(--offres-turquoise);
+    background: #effaf7;
+}
+
+.offres-page .transaction-moyen input:focus-visible
+    + .transaction-moyen-contenu {
+    outline: 3px solid var(--offres-marine);
+    outline-offset: 4px;
+}
+
+.offres-page .transaction-operateur {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.offres-page .transaction-operateur-wave {
+    background: #e4f5fd;
+    color: #076690;
+}
+
+.offres-page .transaction-operateur-orange {
+    background: #fff0df;
+    color: #9d4b00;
+}
+
+.offres-page .transaction-moyen-nom {
+    display: block;
+    color: var(--offres-marine);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.offres-page .transaction-moyen-description {
+    display: block;
+    margin-top: 3px;
+    color: var(--offres-secondaire);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.offres-page .transaction-confirmation {
+    margin: 22px 0 16px;
+    padding: 14px 16px;
+    border: 1px solid #bce6d7;
+    border-radius: 9px;
+    background: #effaf4;
+    color: #126548;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 650px) {
+    .offres-page .transaction-moyens-grille {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .offres-page .transaction-moyen-contenu {
+        transition: none;
+    }
+}
+
+
+/* ==================================================
+   CATALOGUE DES OFFRES — VERSION SIMPLIFIÉE
+   ================================================== */
+
+.offres-catalogue {
+    --offres-turquoise: #00827e;
+    --offres-turquoise-hover: #006b67;
+    --offres-secondaire: #5a6e82;
+
+    max-width: 1200px;
+    min-width: 0;
+    padding-bottom: 24px;
+}
+
+/* EN-TÊTE */
+
+.offres-catalogue .proprietaire-heading {
+    margin-bottom: 20px;
+}
+
+.offres-catalogue .proprietaire-heading h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+}
+
+.offres-catalogue .proprietaire-heading > p {
+    margin-top: 8px;
+    font-size: 0.87rem;
+    line-height: 1.6;
+}
+
+/* NAVIGATION IDENTIQUE À LA PAGE ABONNEMENT */
+
+.offres-catalogue .proprietaire-tabs {
+    gap: 4px 20px;
+    margin: 0 0 28px;
+    padding: 0;
+    border-bottom: 1px solid var(--offres-bordure);
+}
+
+.offres-catalogue .proprietaire-tabs a {
+    min-height: 48px;
+    padding: 12px 8px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font-size: 0.87rem;
+    line-height: 1.4;
+    box-shadow: none;
+}
+
+.offres-catalogue .proprietaire-tabs a.is-current {
+    border-bottom-color: var(--offres-turquoise);
+}
+
+.offres-catalogue .proprietaire-tabs svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+/* SITUATION ACTUELLE */
+
+.offres-catalogue .offres-situation {
+    gap: 20px;
+    margin: 0 0 28px;
+    padding: 20px 22px;
+    border: 1px solid var(--offres-bordure);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.offres-catalogue .offres-situation h2 {
+    margin-bottom: 5px;
+    font-size: 0.75rem;
+}
+
+.offres-catalogue .offres-situation-etat {
+    font-size: 0.96rem;
+    line-height: 1.5;
+}
+
+.offres-catalogue .offres-situation .offres-texte-secondaire {
+    margin-top: 4px;
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+
+.offres-catalogue .catalogue-separateur {
+    padding: 0 5px;
+}
+
+/* TITRE DU CATALOGUE */
+
+.offres-catalogue .offres-section-entete {
+    margin-bottom: 18px;
+}
+
+.offres-catalogue .offres-section-titre {
+    margin: 0;
+    font-size: 1.08rem;
+}
+
+.offres-catalogue .offres-indication {
+    padding: 5px 10px;
+    background: #f4f7fa;
+    font-size: 0.72rem;
+}
+
+/* CARTES */
+
+.offres-catalogue .offres-grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.offres-catalogue .offre-carte {
+    padding: 26px;
+    border: 1px solid var(--offres-bordure);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 14px rgb(18 49 84 / 3%);
+}
+
+.offres-catalogue .offre-carte:hover {
+    border-color: #abcfc9;
+    box-shadow: 0 3px 14px rgb(18 49 84 / 3%);
+}
+
+.offres-catalogue .offre-carte.est-selectionnee {
+    border-color: var(--offres-turquoise);
+    background: linear-gradient(135deg, #eff9f5, #fff 80%);
+    box-shadow: 0 0 0 1px var(--offres-turquoise);
+}
+
+.offres-catalogue .offre-entete {
+    min-height: 28px;
+    gap: 8px;
+}
+
+.offres-catalogue .offre-type,
+.offres-catalogue .offre-selection-badge {
+    font-size: 0.7rem;
+}
+
+.offres-catalogue .catalogue-offre-nom {
+    margin: 24px 0 14px;
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+.offres-catalogue .offre-prix {
+    gap: 7px;
+    font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+    line-height: 1.3;
+    letter-spacing: -0.035em;
+}
+
+.offres-catalogue .catalogue-devise {
+    font-size: 1rem;
+    letter-spacing: 0;
+}
+
+.offres-catalogue .offre-unite {
+    font-size: 0.83rem;
+    letter-spacing: 0;
+}
+
+.offres-catalogue .offre-duree {
+    margin-top: 9px;
+    font-size: 0.81rem;
+}
+
+.offres-catalogue .catalogue-offre-complement {
+    flex: 1;
+    margin: 22px 0;
+}
+
+.offres-catalogue .catalogue-description {
+    border-top: 1px solid #e8eef3;
+}
+
+.offres-catalogue .catalogue-description summary {
+    width: fit-content;
+    padding: 13px 0;
+    color: var(--offres-secondaire);
+    font-size: 0.79rem;
+    line-height: 1.6;
+    cursor: pointer;
+    list-style: none;
+}
+
+.offres-catalogue .catalogue-description summary::-webkit-details-marker {
+    display: none;
+}
+
+.offres-catalogue .catalogue-description summary::marker {
+    content: "";
+}
+
+.offres-catalogue .catalogue-description summary::after {
+    margin-left: 8px;
+    color: var(--offres-turquoise-hover);
+    font-size: 0.7rem;
+    content: "+";
+}
+
+.offres-catalogue .catalogue-description[open] summary::after {
+    content: "−";
+}
+
+.offres-catalogue .catalogue-description summary:hover {
+    color: var(--offres-turquoise-hover);
+}
+
+.offres-catalogue .catalogue-description > div {
+    padding: 0 0 14px;
+    color: var(--offres-secondaire);
+    font-size: 0.82rem;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+/* BOUTONS SANS FLÈCHES */
+
+.offres-catalogue .offres-bouton {
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 18px;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.offres-catalogue .catalogue-bouton-secondaire {
+    border-color: #d5e0e9;
+    background: #fff;
+    color: var(--offres-marine);
+}
+
+.offres-catalogue .catalogue-bouton-secondaire:hover {
+    border-color: #9dc8c2;
+    background: #edf7f4;
+    color: var(--offres-turquoise-hover);
+}
+
+.offres-catalogue .offres-bouton-selectionne {
+    border-color: #b4d8ce;
+    background: #eaf6ef;
+    color: var(--offres-turquoise-hover);
+}
+
+.offres-catalogue .offres-bouton-selectionne:hover {
+    border-color: var(--offres-turquoise-hover);
+    background: var(--offres-turquoise-hover);
+    color: #fff;
+}
+
+/* MESSAGE UNIQUE DU CATALOGUE */
+
+.offres-catalogue .catalogue-mode-note {
+    margin: 15px 0 0;
+    color: var(--offres-secondaire);
+    font-size: 0.75rem;
+    line-height: 1.7;
+}
+
+/* RÉCAPITULATIF */
+
+.offres-catalogue .offres-recapitulatif {
+    margin-top: 26px;
+    padding: 26px;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgb(18 49 84 / 3%);
+    scroll-margin-top: 24px;
+}
+
+.offres-catalogue .offres-recapitulatif:target {
+    border-color: #81bdb1;
+}
+
+.offres-catalogue .offres-recap-entete {
+    margin-bottom: 16px;
+}
+
+.offres-catalogue .offres-recapitulatif h2 {
+    margin: 0;
+    font-size: 1.08rem;
+}
+
+.offres-catalogue .offres-details > div {
+    padding: 13px 0;
+}
+
+.offres-catalogue .offres-details dt {
+    font-size: 0.81rem;
+}
+
+.offres-catalogue .offres-details dd {
+    font-size: 0.84rem;
+}
+
+.offres-catalogue .offres-details .offres-ligne-total {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+}
+
+.offres-catalogue .offres-details .offres-total {
+    font-size: 1.4rem;
+}
+
+.offres-catalogue .catalogue-total-devise {
+    font-size: 0.83rem;
+    font-weight: 600;
+}
+
+.offres-catalogue .catalogue-recap-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.offres-catalogue .catalogue-recap-actions form {
+    margin: 0;
+}
+
+.offres-catalogue .catalogue-recap-note {
+    margin: 14px 0 0;
+    color: var(--offres-secondaire);
+    font-size: 0.75rem;
+    line-height: 1.7;
+    text-align: right;
+}
+
+.offres-catalogue .offres-alerte {
+    margin: 0 0 20px;
+    padding: 13px 16px;
+    font-size: 0.8rem;
+}
+
+.offres-catalogue summary:focus-visible {
+    outline: 3px solid var(--offres-marine);
+    outline-offset: 4px;
+}
+
+/* MOBILES */
+
+@media (max-width: 850px) {
+    .offres-catalogue .offres-grille {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .offres-catalogue .proprietaire-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 8px;
+        margin-bottom: 20px;
+    }
+
+    .offres-catalogue .proprietaire-tabs a {
+        gap: 6px;
+        padding: 12px 4px;
+        font-size: 0.77rem;
+    }
+
+    .offres-catalogue .offres-situation,
+    .offres-catalogue .offre-carte,
+    .offres-catalogue .offres-recapitulatif {
+        padding: 19px;
+    }
+
+    .offres-catalogue .offres-situation {
+        align-items: stretch;
+    }
+
+    .offres-catalogue .offres-situation > .offres-bouton {
+        width: 100%;
+    }
+
+    .offres-catalogue .catalogue-recap-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .offres-catalogue .catalogue-recap-actions > a,
+    .offres-catalogue .catalogue-recap-actions form,
+    .offres-catalogue .catalogue-recap-actions button {
+        width: 100%;
+    }
+
+    .offres-catalogue .catalogue-recap-note {
+        text-align: left;
+    }
+}

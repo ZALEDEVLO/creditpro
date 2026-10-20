@@ -111,3 +111,12 @@ X_FRAME_OPTIONS = "DENY"
 SECURE_HSTS_SECONDS = 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_HSTS_PRELOAD = False
+
+
+# ==================================================
+# PAIEMENTS — DÉSACTIVÉS EN PRODUCTION
+# ==================================================
+
+# Le parcours réel n'est pas encore implémenté et validé.
+PAYDUNYA_ENABLED = False
+PAYDUNYA_TEST_ATTRIBUTION_ENABLED = False

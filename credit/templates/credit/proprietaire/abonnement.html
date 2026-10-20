@@ -3,143 +3,194 @@
 
 {% block title %}Mon abonnement — CréditPro{% endblock %}
 
-{% block extra_css %}
-    <link
-        rel="stylesheet"
-        href="{% static 'credit/css/proprietaire_abonnement.css' %}"
-    >
-{% endblock %}
-
 {% block content %}
-<div class="proprietaire-page">
+<div class="proprietaire-page abonnement-page">
+
     <header class="proprietaire-heading">
-        <p class="proprietaire-eyebrow">Compte propriétaire</p>
-        <h1>Mon abonnement</h1>
-        <p>
-            Consultez vos périodes d’abonnement et leur historique.
-        </p>
+        <h1>Mon espace propriétaire</h1>
     </header>
 
     {% include "credit/proprietaire/navigation.html" %}
 
     {% if not configuration_presente %}
-        <div class="proprietaire-alert" role="status">
-            Les paramètres des abonnements ne sont pas initialisés.
-            Les dates enregistrées restent affichées.
-            Le seuil d’échéance proche utilise provisoirement
-            la valeur par défaut du modèle.
-        </div>
+        <p class="ab-alerte" role="status">
+            Certaines informations sont temporairement indisponibles.
+            Les périodes enregistrées restent consultables.
+        </p>
     {% endif %}
 
-    <div class="proprietaire-grid">
-        <section class="proprietaire-card" aria-labelledby="titre-periode">
-            <h2 id="titre-periode">Votre période de référence</h2>
+    <!-- RÉSUMÉ DE L’ABONNEMENT -->
+    <section
+        class="ab-resume"
+        aria-labelledby="titre-abonnement"
+    >
+        <div class="ab-resume-entete">
+            <h2 id="titre-abonnement">Mon abonnement</h2>
 
             {% if periode_selectionnee %}
-                <p>
-                    <span class="abonnement-badge etat-{{ periode_selectionnee.etat }}">
-                        {{ periode_selectionnee.libelle }}
-                    </span>
-                </p>
+                <span class="ab-badge etat-{{ periode_selectionnee.etat }}">
+                    {{ periode_selectionnee.libelle }}
+                </span>
+            {% else %}
+                <span class="ab-badge">
+                    Sans abonnement
+                </span>
+            {% endif %}
+        </div>
 
-                {% with abonnement=periode_selectionnee.abonnement %}
-                    <dl class="proprietaire-details">
-                        <div>
-                            <dt>Offre attribuée</dt>
-                            <dd>{{ abonnement.nom_offre_applique }}</dd>
-                        </div>
-                        <div>
-                            <dt>Type</dt>
-                            <dd>{{ abonnement.get_type_offre_applique_display }}</dd>
-                        </div>
-                        <div>
-                            <dt>Prix appliqué</dt>
-                            <dd>
-                                {{ abonnement.prix_applique|floatformat:"0g" }} FCFA
-                            </dd>
-                        </div>
-                        <div>
-                            <dt>Début</dt>
-                            <dd>{{ abonnement.debut_le|date:"d/m/Y H:i" }}</dd>
-                        </div>
-                        <div>
-                            <dt>Échéance</dt>
-                            <dd>{{ abonnement.echeance_le|date:"d/m/Y H:i" }}</dd>
-                        </div>
-                        <div>
-                            <dt>Fin de grâce</dt>
-                            <dd>{{ abonnement.fin_grace_le|date:"d/m/Y H:i" }}</dd>
-                        </div>
+        {% if periode_selectionnee %}
+            <div class="ab-resume-contenu">
+                <div class="ab-formule">
+                    <h3>
+                        {{ periode_selectionnee.abonnement.nom_offre_applique }}
+                    </h3>
 
-                        {% if abonnement.annule_le %}
-                            <div>
-                                <dt>Annulation</dt>
-                                <dd>{{ abonnement.annule_le|date:"d/m/Y H:i" }}</dd>
-                            </div>
-                            <div>
-                                <dt>Motif</dt>
-                                <dd>{{ abonnement.motif_annulation }}</dd>
-                            </div>
+                    <p class="ab-prix">
+                        {% if periode_selectionnee.abonnement.type_offre_applique == "essai" %}
+                            Gratuit
+                        {% else %}
+                            {{ periode_selectionnee.abonnement.prix_applique|floatformat:"0g" }}
+                            <span>FCFA</span>
+
+                            {% if periode_selectionnee.abonnement.type_offre_applique == "mensuelle" %}
+                                <small>/ mois</small>
+                            {% elif periode_selectionnee.abonnement.type_offre_applique == "annuelle" %}
+                                <small>/ an</small>
+                            {% endif %}
                         {% endif %}
-                    </dl>
-                {% endwith %}
-            {% else %}
-                <p>Aucune période d’abonnement n’est enregistrée.</p>
-                <p class="proprietaire-note">
-                    Cette page ne crée pas automatiquement d’essai
-                    ou d’abonnement.
+                    </p>
+                </div>
+
+                <dl class="ab-echeance">
+                    <dt>Échéance de la période</dt>
+                    <dd>
+                        {{ periode_selectionnee.abonnement.echeance_le|date:"d/m/Y" }}
+                    </dd>
+                </dl>
+
+                <a
+                    class="ab-bouton"
+                    href="{% url 'proprietaire_abonnement:offres' %}"
+                >
+                    Consulter les offres
+                </a>
+            </div>
+
+            <details class="ab-details">
+                <summary>Détails de la période</summary>
+
+                <dl class="ab-details-dates">
+                    <div>
+                        <dt>Début</dt>
+                        <dd>
+                            {{ periode_selectionnee.abonnement.debut_le|date:"d/m/Y H:i" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Échéance</dt>
+                        <dd>
+                            {{ periode_selectionnee.abonnement.echeance_le|date:"d/m/Y H:i" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Fin de grâce</dt>
+                        <dd>
+                            {{ periode_selectionnee.abonnement.fin_grace_le|date:"d/m/Y H:i" }}
+                        </dd>
+                    </div>
+                </dl>
+
+                {% if periode_selectionnee.etat == "a_venir" %}
+                    <p>
+                        Cette période n’a pas encore commencé.
+                    </p>
+                {% elif periode_selectionnee.etat == "grace" %}
+                    <p>
+                        Cette période est actuellement en grâce.
+                    </p>
+                {% endif %}
+
+                {% if periode_selectionnee.abonnement.annule_le %}
+                    <div class="ab-annulation">
+                        <p>
+                            Annulée le
+                            {{ periode_selectionnee.abonnement.annule_le|date:"d/m/Y H:i" }}.
+                        </p>
+
+                        {% if periode_selectionnee.abonnement.motif_annulation %}
+                            <p>
+                                {{ periode_selectionnee.abonnement.motif_annulation }}
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </details>
+        {% else %}
+            <div class="ab-vide">
+                <p>
+                    Aucune période d’abonnement enregistrée.
                 </p>
-            {% endif %}
-        </section>
 
-        <section class="proprietaire-card" aria-labelledby="titre-acces">
-            <h2 id="titre-acces">Accès à l’application</h2>
+                <a
+                    class="ab-bouton"
+                    href="{% url 'proprietaire_abonnement:offres' %}"
+                >
+                    Consulter les offres
+                </a>
+            </div>
+        {% endif %}
 
+        <div class="ab-acces">
             {% if ecritures_autorisees %}
-                <p class="abonnement-acces">
-                    Les écritures métier sont actuellement autorisées.
-                </p>
+                <span
+                    class="ab-point ab-point-actif"
+                    aria-hidden="true"
+                ></span>
+
+                <span>
+                    Écritures métier autorisées
+                </span>
             {% else %}
-                <p class="abonnement-acces">
-                    Les écritures métier sont actuellement indisponibles.
-                </p>
+                <span
+                    class="ab-point ab-point-inactif"
+                    aria-hidden="true"
+                ></span>
+
+                <span>
+                    Écritures métier indisponibles
+                </span>
             {% endif %}
+        </div>
+    </section>
 
-            <p class="proprietaire-note">
-                La consultation de votre abonnement reste accessible
-                pendant l’essai, une période valide, la grâce,
-                après expiration ou annulation, et sans abonnement.
-            </p>
-
-            <p class="proprietaire-note">
-                Le profil, l’entreprise et les images restent gérables
-                tant que votre accès propriétaire est valide.
-            </p>
-
-            <a
-                class="proprietaire-button proprietaire-button-secondary"
-                href="{% url 'credit:tableau_de_bord' %}"
-            >
-                Retour au tableau de bord
-            </a>
-        </section>
-    </div>
-
+    <!-- HISTORIQUE DES PÉRIODES -->
     <section
-        class="proprietaire-card abonnement-historique"
+        class="ab-historique"
         aria-labelledby="titre-historique"
     >
-        <h2 id="titre-historique">Historique des périodes</h2>
+        <h2 id="titre-historique">
+            Historique des périodes
+        </h2>
 
-        <div class="abonnement-table-scroll">
-            <table class="abonnement-table">
+        <div
+            class="ab-table-scroll"
+            role="region"
+            aria-labelledby="titre-historique"
+            tabindex="0"
+        >
+            <table class="ab-table">
                 <thead>
                     <tr>
                         <th scope="col">Offre</th>
                         <th scope="col">Début</th>
                         <th scope="col">Échéance</th>
-                        <th scope="col">Fin de grâce</th>
-                        <th scope="col">Prix appliqué</th>
+
+                        <th scope="col" class="ab-montant">
+                            Prix appliqué
+                        </th>
+
                         <th scope="col">État</th>
                     </tr>
                 </thead>
@@ -147,23 +198,33 @@
                 <tbody>
                     {% for ligne in historique %}
                         <tr>
-                            <td>{{ ligne.abonnement.nom_offre_applique }}</td>
-                            <td>{{ ligne.abonnement.debut_le|date:"d/m/Y H:i" }}</td>
-                            <td>{{ ligne.abonnement.echeance_le|date:"d/m/Y H:i" }}</td>
-                            <td>{{ ligne.abonnement.fin_grace_le|date:"d/m/Y H:i" }}</td>
-                            <td class="abonnement-montant">
-                                {{ ligne.abonnement.prix_applique|floatformat:"0g" }} FCFA
-                            </td>
+                            <th scope="row">
+                                {{ ligne.abonnement.nom_offre_applique }}
+                            </th>
+
                             <td>
-                                <span class="abonnement-badge etat-{{ ligne.etat }}">
+                                {{ ligne.abonnement.debut_le|date:"d/m/Y" }}
+                            </td>
+
+                            <td>
+                                {{ ligne.abonnement.echeance_le|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="ab-montant">
+                                {{ ligne.abonnement.prix_applique|floatformat:"0g" }}
+                                FCFA
+                            </td>
+
+                            <td>
+                                <span class="ab-badge etat-{{ ligne.etat }}">
                                     {{ ligne.libelle }}
                                 </span>
                             </td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="6">
-                                Aucun historique d’abonnement.
+                            <td colspan="5" class="ab-table-vide">
+                                Aucune période enregistrée.
                             </td>
                         </tr>
                     {% endfor %}
@@ -173,11 +234,14 @@
 
         {% if page_obj.has_other_pages %}
             <nav
-                class="abonnement-pagination"
+                class="ab-pagination"
                 aria-label="Pagination de l’historique"
             >
                 {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}">
+                    <a
+                        class="cp-button cp-button-secondary"
+                        href="?page={{ page_obj.previous_page_number }}"
+                    >
                         Précédente
                     </a>
                 {% endif %}
@@ -188,17 +252,20 @@
                 </span>
 
                 {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}">
+                    <a
+                        class="cp-button cp-button-secondary"
+                        href="?page={{ page_obj.next_page_number }}"
+                    >
                         Suivante
                     </a>
                 {% endif %}
             </nav>
         {% endif %}
 
-        <p class="proprietaire-note">
-            Les prix affichés sont les conditions attribuées aux périodes.
-            Cet historique n’est pas un relevé de paiements.
+        <p class="ab-note">
+            Cet historique présente les périodes, pas les paiements.
         </p>
     </section>
+
 </div>
 {% endblock %}

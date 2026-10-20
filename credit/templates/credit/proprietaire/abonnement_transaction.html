@@ -1,0 +1,136 @@
+{% extends "credit/base.html" %}
+{% load static %}
+{% block title %}Mon paiement — CréditPro{% endblock %}
+{% block content %}
+<div class="proprietaire-page transaction-page">
+    <header class="proprietaire-heading"><h1>Mon paiement</h1></header>
+    {% include "credit/proprietaire/navigation.html" %}
+
+    {% if erreurs %}
+        <div class="cp-alert" role="alert">Votre demande n’a pas abouti. Vérifiez l’état du paiement ci-dessous avant de réessayer. Si le problème persiste, contactez l’administration.</div>
+    {% endif %}
+
+    {% if paiement %}
+        {% if paiement.environnement == "test" %}
+            <p class="cp-alert" role="status">Démonstration : cette opération ne correspond à aucun paiement réel.</p>
+        {% endif %}
+        <section class="cp-card" aria-labelledby="titre-paiement">
+            <div class="cp-heading-row">
+                <h2 id="titre-paiement">{{ paiement.nom_offre_applique }}</h2>
+                <span class="cp-badge statut-{{ paiement.statut }}">{{ paiement.get_statut_display }}</span>
+            </div>
+            <p class="cp-payment-amount">{{ paiement.montant|floatformat:"0g" }} <span>{{ paiement.devise }}</span></p>
+            <p class="cp-muted">Créé le {{ paiement.cree_le|date:"d/m/Y H:i" }}</p>
+            {% if paiement.a_verifier %}
+                <p class="cp-alert" role="status">Une vérification est nécessaire. Contactez l’administration sans effectuer de nouveau paiement.</p>
+            {% endif %}
+            {% if paiement.creation_resultat_incertain %}
+                <p class="cp-alert" role="status">Le résultat de la demande est incertain. Ne relancez pas le paiement ; contactez l’administration.</p>
+            {% elif paiement.statut == "creation_en_cours" %}
+                <p class="cp-alert" role="status">Demande en cours de traitement. Ne créez pas un nouveau paiement. Si cette situation persiste, contactez l’administration.</p>
+            {% elif paiement.statut == "en_attente" %}
+                <p class="cp-alert" role="status">Paiement en attente de confirmation. Utilisez la vérification si elle est disponible, sans payer une deuxième fois.</p>
+            {% elif paiement.statut == "annulee" %}
+                <p class="cp-muted">Ce paiement a été annulé.</p>
+            {% elif paiement.statut == "echouee" %}
+                <p class="cp-muted">Le paiement n’a pas abouti.</p>
+            {% endif %}
+
+            {% if moyen_modifiable %}
+                <section class="cp-subsection" aria-labelledby="titre-moyen">
+                    <h3 id="titre-moyen">Moyen de paiement préféré</h3>
+                    <form method="post" action="{% url 'proprietaire_abonnement:transaction_choisir_moyen' pk=paiement.pk %}">
+                        {% csrf_token %}
+                        <div class="proprietaire-field">
+                            <label for="moyen-paiement">Votre préférence — facultatif</label>
+                            <select id="moyen-paiement" name="moyen_paiement" aria-describedby="aide-moyen">
+                                <option value="" {% if not paiement.moyen_paiement %}selected{% endif %}>Choisir lors du paiement</option>
+                                {% for valeur, libelle in moyens_paiement %}
+                                    <option value="{{ valeur }}" {% if paiement.moyen_paiement == valeur %}selected{% endif %}>{{ libelle }}</option>
+                                {% endfor %}
+                            </select>
+                            <p id="aide-moyen" class="proprietaire-help">Enregistrez votre préférence avant de continuer. Le choix final reste disponible sur la page de paiement.</p>
+                        </div>
+                        <button type="submit" class="cp-button cp-button-secondary">Enregistrer ma préférence</button>
+                    </form>
+                </section>
+            {% elif paiement.moyen_paiement %}
+                <p class="cp-muted">Préférence : {{ paiement.get_moyen_paiement_display }}</p>
+            {% endif %}
+
+            <section class="cp-subsection" aria-label="Actions du paiement">
+                {% if not paiement_disponible %}
+                    <p class="cp-muted">Les actions de paiement sont temporairement indisponibles.</p>
+                {% elif paiement.environnement != "test" %}
+                    <p class="cp-muted">Les actions de paiement ne sont pas disponibles pour cette opération.</p>
+                {% else %}
+                    <div class="cp-actions">
+                        {% if lancement_disponible %}
+                            <form method="post" action="{% url 'proprietaire_abonnement:transaction_lancer_paiement' pk=paiement.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="cp-button">Procéder au paiement</button>
+                            </form>
+                        {% endif %}
+                        {% if lien_paiement_disponible %}
+                            <a class="cp-button" href="{{ paiement.url_paiement }}" rel="noreferrer noopener" referrerpolicy="no-referrer">Reprendre le paiement</a>
+                        {% endif %}
+                        {% if verification_disponible %}
+                            <form method="post" action="{% url 'proprietaire_abonnement:transaction_verifier' pk=paiement.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="cp-button cp-button-secondary">Vérifier le paiement</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    {% if not lancement_disponible and not lien_paiement_disponible and not verification_disponible %}
+                        <p class="cp-muted">Aucune action de paiement disponible actuellement.</p>
+                    {% endif %}
+                {% endif %}
+            </section>
+
+            <details class="cp-details">
+                <summary>Informations du paiement</summary>
+                <dl class="proprietaire-details">
+                    <div><dt>Référence</dt><dd>{{ paiement.pk }}</dd></div>
+                    <div><dt>Formule</dt><dd>{{ paiement.get_type_offre_applique_display }}</dd></div>
+                    <div><dt>Date</dt><dd>{{ paiement.cree_le|date:"d/m/Y H:i" }}</dd></div>
+                </dl>
+            </details>
+        </section>
+
+        {% if paiement.abonnement %}
+            <section class="cp-card cp-section-space" aria-labelledby="titre-periode">
+                <h2 id="titre-periode">Période rattachée</h2>
+                <dl class="cp-date-grid">
+                    <div><dt>Début</dt><dd>{{ paiement.abonnement.debut_le|date:"d/m/Y H:i" }}</dd></div>
+                    <div><dt>Échéance</dt><dd>{{ paiement.abonnement.echeance_le|date:"d/m/Y H:i" }}</dd></div>
+                    <div><dt>Fin de grâce</dt><dd>{{ paiement.abonnement.fin_grace_le|date:"d/m/Y H:i" }}</dd></div>
+                </dl>
+            </section>
+        {% elif paiement.statut == "payee" %}
+            <p class="cp-alert cp-section-space" role="status">Paiement confirmé, mais aucune période n’est encore rattachée. Contactez l’administration et ne refaites pas le paiement.</p>
+        {% endif %}
+
+        {% if url_recu_affichable %}
+            <section class="cp-card cp-section-space" aria-labelledby="titre-recu">
+                <h2 id="titre-recu">Justificatif</h2>
+                <div class="cp-actions">
+                    <a class="cp-button cp-button-secondary" href="{{ url_recu_affichable }}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Consulter le justificatif</a>
+                </div>
+                <p class="cp-muted">Ouverture dans un nouvel onglet.</p>
+            </section>
+        {% elif paiement.statut == "payee" %}
+            <p class="cp-muted cp-section-space">Justificatif indisponible pour le moment. Aucun nouveau paiement n’est nécessaire.</p>
+        {% endif %}
+    {% else %}
+        <section class="cp-empty">
+            <h2>Aucun paiement à afficher</h2>
+            <p>Consultez les offres pour revenir au choix d’une formule.</p>
+        </section>
+    {% endif %}
+
+    <div class="cp-actions cp-page-footer">
+        <a class="cp-button cp-button-secondary" href="{% url 'proprietaire_abonnement:offres' %}">Consulter les offres</a>
+        <a class="cp-button cp-button-secondary" href="{% url 'proprietaire_abonnement:detail' %}">Mon abonnement</a>
+    </div>
+</div>
+{% endblock %}

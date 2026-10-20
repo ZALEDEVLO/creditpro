@@ -1,92 +1,517 @@
-.abonnement-historique {
-    margin-top: 24px;
-}
+/* MON ABONNEMENT — CRÉDITPRO */
 
-.abonnement-badge {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 7px;
-    background: #edf2f7;
-    color: #334155;
-    font-size: 0.85rem;
-    font-weight: 600;
-    line-height: 1.4;
-}
+.abonnement-page {
+    --ab-marine: #123154;
+    --ab-turquoise: #00827e;
+    --ab-turquoise-hover: #006b67;
+    --ab-texte: #5a6e82;
+    --ab-bordure: #dfe7ef;
 
-.abonnement-badge.etat-actif,
-.abonnement-badge.etat-essai {
-    background: #dcfce7;
-    color: #166534;
-}
-
-.abonnement-badge.etat-grace,
-.abonnement-badge.etat-expire_bientot {
-    background: #fef3c7;
-    color: #92400e;
-}
-
-.abonnement-badge.etat-expire,
-.abonnement-badge.etat-annule {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.abonnement-badge.etat-a_venir {
-    background: #dbeafe;
-    color: #1e40af;
-}
-
-.abonnement-acces {
-    line-height: 1.6;
-    font-weight: 600;
-}
-
-.abonnement-table-scroll {
-    overflow-x: auto;
-}
-
-.abonnement-table {
     width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
+    max-width: 1200px;
+    min-width: 0;
+    margin: 0 auto;
+    padding-bottom: 24px;
+    color: var(--ab-marine);
 }
 
-.abonnement-table th,
-.abonnement-table td {
-    padding: 14px 12px;
-    border-bottom: 1px solid #e2e8f0;
-    text-align: left;
-    vertical-align: top;
+.abonnement-page *,
+.abonnement-page *::before,
+.abonnement-page *::after {
+    box-sizing: border-box;
 }
 
-.abonnement-table th {
-    background: #f8fafc;
-    color: #526079;
-    font-weight: 600;
+/* TITRE */
+
+.abonnement-page .proprietaire-heading {
+    margin: 0 0 20px;
 }
 
-.abonnement-table .abonnement-montant {
-    white-space: nowrap;
-    text-align: right;
+.abonnement-page .proprietaire-heading h1 {
+    margin: 0;
+    color: var(--ab-marine);
+    font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
 }
 
-.abonnement-pagination {
+/* ONGLETS */
+
+.abonnement-page .proprietaire-tabs {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 24px;
+    gap: 4px 20px;
+    margin: 0 0 28px;
+    padding: 0;
+    border-bottom: 1px solid var(--ab-bordure);
 }
 
-.abonnement-pagination a {
-    padding: 8px 12px;
-    border: 1px solid #cbd5e1;
+.abonnement-page .proprietaire-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 8px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ab-texte);
+    font-size: 0.87rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    box-shadow: none;
+}
+
+.abonnement-page .proprietaire-tabs a:hover,
+.abonnement-page .proprietaire-tabs a.is-current {
+    color: var(--ab-turquoise);
+}
+
+.abonnement-page .proprietaire-tabs a.is-current {
+    border-bottom-color: var(--ab-turquoise);
+}
+
+.abonnement-page .proprietaire-tab-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+/* CARTES */
+
+.abonnement-page .ab-resume,
+.abonnement-page .ab-historique {
+    min-width: 0;
+    padding: 26px;
+    border: 1px solid var(--ab-bordure);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 14px rgb(18 49 84 / 3%);
+}
+
+.abonnement-page .ab-resume {
+    border-color: #b8dcd6;
+    border-top: 3px solid var(--ab-turquoise);
+    background: linear-gradient(120deg, #f1faf7, #fff 75%);
+}
+
+.abonnement-page .ab-resume h2,
+.abonnement-page .ab-historique h2 {
+    margin: 0;
+    color: var(--ab-marine);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.abonnement-page .ab-resume-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.abonnement-page .ab-resume-contenu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 30px;
+    padding: 30px 0 24px;
+}
+
+.abonnement-page .ab-formule {
+    min-width: 0;
+}
+
+.abonnement-page .ab-formule h3 {
+    margin: 0 0 7px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.abonnement-page .ab-prix {
+    margin: 0;
+    color: var(--ab-turquoise);
+    font-size: clamp(1.7rem, 3vw, 2.15rem);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+}
+
+.abonnement-page .ab-prix span {
+    font-size: 1.05rem;
+    letter-spacing: 0;
+}
+
+.abonnement-page .ab-prix small {
+    color: var(--ab-texte);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.abonnement-page .ab-echeance {
+    margin: 0;
+}
+
+.abonnement-page .ab-echeance dt {
+    margin-bottom: 6px;
+    color: var(--ab-texte);
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.abonnement-page .ab-echeance dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* BOUTON */
+
+.abonnement-page .ab-bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 44px;
+    padding: 11px 18px;
+    border: 1px solid var(--ab-turquoise);
     border-radius: 7px;
-    color: #047857;
+    background: var(--ab-turquoise);
+    color: #fff;
+    font-size: 0.83rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
     text-decoration: none;
 }
 
-.abonnement-pagination a:hover {
-    background: #ecfdf5;
+.abonnement-page .ab-bouton:hover {
+    border-color: var(--ab-turquoise-hover);
+    background: var(--ab-turquoise-hover);
+    color: #fff;
+}
+
+/* DÉTAILS REPLIABLES */
+
+.abonnement-page .ab-details {
+    border-top: 1px solid #dceae5;
+}
+
+.abonnement-page .ab-details summary {
+    width: fit-content;
+    padding: 14px 0;
+    color: var(--ab-texte);
+    font-size: 0.79rem;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.abonnement-page .ab-details summary:hover {
+    color: var(--ab-turquoise-hover);
+}
+
+.abonnement-page .ab-details-dates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 4px 0 20px;
+}
+
+.abonnement-page .ab-details-dates dt {
+    margin-bottom: 5px;
+    color: var(--ab-texte);
+    font-size: 0.76rem;
+}
+
+.abonnement-page .ab-details-dates dd {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.abonnement-page .ab-details p {
+    margin: 0 0 16px;
+    color: var(--ab-texte);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.abonnement-page .ab-details .ab-annulation p {
+    color: #9a3434;
+}
+
+.abonnement-page .ab-acces {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid #dceae5;
+    color: var(--ab-texte);
+    font-size: 0.77rem;
+    line-height: 1.6;
+}
+
+.abonnement-page .ab-point {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.abonnement-page .ab-point-actif {
+    background: #16815d;
+}
+
+.abonnement-page .ab-point-inactif {
+    background: #ab6411;
+}
+
+.abonnement-page .ab-vide {
+    padding: 22px 0;
+}
+
+.abonnement-page .ab-vide p {
+    margin: 0 0 18px;
+    color: var(--ab-texte);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* BADGES */
+
+.abonnement-page .ab-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    padding: 5px 10px;
+    border: 1px solid #dce4ec;
+    border-radius: 999px;
+    background: #eef3f7;
+    color: #52667a;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.abonnement-page .ab-badge::before {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.abonnement-page .etat-actif,
+.abonnement-page .etat-essai {
+    border-color: #bde5d6;
+    background: #e7f7ef;
+    color: #09674d;
+}
+
+.abonnement-page .etat-a_venir {
+    border-color: #cadff3;
+    background: #edf5ff;
+    color: #245b90;
+}
+
+.abonnement-page .etat-grace,
+.abonnement-page .etat-expire_bientot {
+    border-color: #eedaa7;
+    background: #fff6df;
+    color: #80550e;
+}
+
+.abonnement-page .etat-expire,
+.abonnement-page .etat-annule {
+    border-color: #efcaca;
+    background: #fff0f0;
+    color: #9a3434;
+}
+
+/* HISTORIQUE */
+
+.abonnement-page .ab-historique {
+    margin-top: 24px;
+}
+
+.abonnement-page .ab-historique h2 {
+    margin-bottom: 20px;
+}
+
+.abonnement-page .ab-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e6edf3;
+    border-radius: 8px;
+    scrollbar-width: thin;
+}
+
+.abonnement-page .ab-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 0.82rem;
+}
+
+.abonnement-page .ab-table th,
+.abonnement-page .ab-table td {
+    padding: 16px;
+    border-bottom: 1px solid #e9eff4;
+    text-align: left;
+    vertical-align: middle;
+    line-height: 1.6;
+}
+
+.abonnement-page .ab-table thead th {
+    background: #f5f8fb;
+    color: var(--ab-texte);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.abonnement-page .ab-table tbody th {
+    font-weight: 600;
+}
+
+.abonnement-page .ab-table td {
+    font-variant-numeric: tabular-nums;
+}
+
+.abonnement-page .ab-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.abonnement-page .ab-table tbody tr:hover {
+    background: #f8fbfa;
+}
+
+.abonnement-page .ab-table .ab-montant {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.abonnement-page .ab-table .ab-table-vide {
+    padding: 28px;
+    color: var(--ab-texte);
+    text-align: center;
+}
+
+.abonnement-page .ab-note {
+    margin: 14px 0 0;
+    color: var(--ab-texte);
+    font-size: 0.73rem;
+    line-height: 1.6;
+}
+
+.abonnement-page .ab-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+    color: var(--ab-texte);
+    font-size: 0.8rem;
+}
+
+.abonnement-page .ab-pagination a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ab-turquoise-hover);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.abonnement-page .ab-pagination a:hover {
+    text-decoration: underline;
+}
+
+.abonnement-page .ab-alerte {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border: 1px solid #eedaa7;
+    border-radius: 8px;
+    background: #fff8e8;
+    color: #80550e;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+/* FOCUS */
+
+.abonnement-page a:focus-visible,
+.abonnement-page summary:focus-visible,
+.abonnement-page [tabindex="0"]:focus-visible {
+    outline: 3px solid var(--ab-marine);
+    outline-offset: 4px;
+}
+
+/* ADAPTATION */
+
+@media (max-width: 1000px) {
+    .abonnement-page .ab-resume-contenu {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 22px;
+    }
+
+    .abonnement-page .ab-resume-contenu > .ab-bouton {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+}
+
+@media (max-width: 600px) {
+    .abonnement-page .proprietaire-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 8px;
+        margin-bottom: 20px;
+    }
+
+    .abonnement-page .proprietaire-tabs a {
+        gap: 6px;
+        padding: 12px 4px;
+        font-size: 0.77rem;
+    }
+
+    .abonnement-page .ab-resume,
+    .abonnement-page .ab-historique {
+        padding: 19px;
+    }
+
+    .abonnement-page .ab-resume-contenu {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 24px 0;
+    }
+
+    .abonnement-page .ab-resume-contenu > .ab-bouton {
+        justify-self: stretch;
+    }
+
+    .abonnement-page .ab-details-dates {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .abonnement-page .ab-historique {
+        margin-top: 18px;
+    }
 }

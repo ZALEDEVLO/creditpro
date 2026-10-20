@@ -1,6 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import Client, TestCase, override_settings
@@ -161,6 +162,7 @@ class ProprietaireViewsTests(TestCase):
         )
 
         self.proprietaire.refresh_from_db()
+
         self.assertEqual(self.proprietaire.nom, "Nom modifié")
         self.assertEqual(self.proprietaire.telephone, "779876543")
 
@@ -263,7 +265,10 @@ class ProprietaireViewsTests(TestCase):
 
         for route, donnees in self.cas:
             with self.subTest(route=route, methode="post"):
-                response = self.client.post(reverse(route), donnees)
+                response = self.client.post(
+                    reverse(route),
+                    donnees,
+                )
                 self.assertRedirects(
                     response,
                     reverse(route),
@@ -291,7 +296,10 @@ class ProprietaireViewsTests(TestCase):
                 )
 
         for route, donnees in self.cas:
-            response = self.client.post(reverse(route), donnees)
+            response = self.client.post(
+                reverse(route),
+                donnees,
+            )
             self.assertEqual(response.status_code, 302)
 
         self.assertEqual(self._etat_base(), avant)
@@ -373,7 +381,10 @@ class ProprietaireViewsTests(TestCase):
             self.proprietaire.email_verifie_le,
             verification_avant,
         )
-        self.assertEqual(self.proprietaire.cree_le, inscription_avant)
+        self.assertEqual(
+            self.proprietaire.cree_le,
+            inscription_avant,
+        )
         self.assertTrue(self.proprietaire.actif)
         self.assertFalse(self.utilisateur.is_staff)
         self.assertFalse(self.utilisateur.is_superuser)
@@ -400,11 +411,14 @@ class ProprietaireViewsTests(TestCase):
             reverse("credit:proprietaire_accueil"),
             {},
         )
+
         self.assertEqual(response.status_code, 405)
         self.assertEqual(self._etat_base(), avant)
 
     def test_csrf_obligatoire_pour_enregistrement(self):
-        client_csrf = Client(enforce_csrf_checks=True)
+        client_csrf = Client(
+            enforce_csrf_checks=True,
+        )
         self._connecter(client_csrf)
 
         route, donnees = self.cas[0]
@@ -417,9 +431,21 @@ class ProprietaireViewsTests(TestCase):
         self.assertEqual(self._etat_base(), avant)
 
         response = client_csrf.get(url)
+
         self.assertEqual(response.status_code, 200)
 
-        token = client_csrf.cookies["csrftoken"].value
+        nom_cookie_csrf = settings.CSRF_COOKIE_NAME
+
+        self.assertIn(
+            nom_cookie_csrf,
+            client_csrf.cookies,
+            (
+                "Le cookie CSRF attendu est absent "
+                "après la requête préalable."
+            ),
+        )
+
+        token = client_csrf.cookies[nom_cookie_csrf].value
 
         response = client_csrf.post(
             url,

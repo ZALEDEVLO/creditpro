@@ -1,5 +1,2 @@
-# Dépendances communes du projet
 -r requirements.txt
-
-# Pilote MySQL utilisé sur PythonAnywhere
 mysqlclient==2.3.0

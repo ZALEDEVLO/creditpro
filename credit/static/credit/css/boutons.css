@@ -1,0 +1,51 @@
+/* Boutons communs CréditPro */
+.owner-layout .cp-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid #00827e;
+    border-radius: 7px;
+    background: #00827e;
+    color: #fff;
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.owner-layout .cp-button:hover:not(:disabled) {
+    border-color: #006b67;
+    background: #006b67;
+    color: #fff;
+    text-decoration: none;
+}
+
+.owner-layout .cp-button-secondary {
+    border-color: #d5e0e9;
+    background: #fff;
+    color: #123154;
+}
+
+.owner-layout .cp-button-secondary:hover:not(:disabled) {
+    border-color: #9dc8c2;
+    background: #edf7f4;
+    color: #006b67;
+}
+
+.owner-layout .cp-button:focus-visible {
+    outline: 3px solid #123154;
+    outline-offset: 3px;
+}
+
+.owner-layout .cp-button:disabled {
+    border-color: #dce4eb;
+    background: #edf1f5;
+    color: #64748b;
+    cursor: not-allowed;
+}

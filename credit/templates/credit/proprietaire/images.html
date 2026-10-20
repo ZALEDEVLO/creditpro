@@ -3,22 +3,10 @@
 
 {% block title %}Photo et logo — CréditPro{% endblock %}
 
-{% block extra_css %}
-    <link
-        rel="stylesheet"
-        href="{% static 'credit/css/proprietaire_images.css' %}"
-    >
-{% endblock %}
-
 {% block content %}
 <div class="proprietaire-page">
     <header class="proprietaire-heading">
-        <p class="proprietaire-eyebrow">Compte propriétaire</p>
         <h1>Photo et logo</h1>
-        <p>
-            Personnalisez votre profil et l’identité visuelle
-            de votre entreprise.
-        </p>
     </header>
 
     {% include "credit/proprietaire/navigation.html" %}
@@ -129,11 +117,7 @@
         {% endfor %}
     </div>
 
-    <p class="proprietaire-note">
-        Pour remplacer une image, choisissez un fichier et enregistrez.
-        Pour la supprimer, cochez la suppression sans sélectionner de fichier.
-        Une image invalide doit être sélectionnée à nouveau après correction.
-    </p>
+    <p class="proprietaire-note">Pour supprimer une image, cochez la suppression sans sélectionner de nouveau fichier.</p>
 
     <p>
         <a

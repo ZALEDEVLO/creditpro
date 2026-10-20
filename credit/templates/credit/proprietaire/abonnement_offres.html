@@ -1,0 +1,277 @@
+{% extends "credit/base.html" %}
+{% load static %}
+
+{% block title %}Choisir une offre — CréditPro{% endblock %}
+
+{% block content %}
+<div class="proprietaire-page offres-page offres-catalogue">
+
+    <header class="proprietaire-heading">
+        <h1>Choisir une offre</h1>
+        <p>Une formule adaptée à votre activité.</p>
+    </header>
+
+    {% include "credit/proprietaire/navigation.html" %}
+
+    <!-- SITUATION ACTUELLE -->
+    <section
+        class="offres-situation"
+        aria-labelledby="titre-situation"
+    >
+        <div class="offres-situation-contenu">
+            <div>
+                <h2 id="titre-situation">Votre abonnement</h2>
+
+                {% if periode_reference %}
+                    <p class="offres-situation-etat">
+                        {{ periode_reference.libelle }}
+                    </p>
+
+                    {% with abonnement=periode_reference.abonnement %}
+                        <p class="offres-texte-secondaire">
+                            {{ abonnement.nom_offre_applique }}
+                            <span class="catalogue-separateur" aria-hidden="true">
+                                ·
+                            </span>
+                            Échéance : {{ abonnement.echeance_le|date:"d/m/Y" }}
+                        </p>
+
+                        {% if periode_reference.etat == "a_venir" %}
+                            <p class="offres-texte-secondaire">
+                                Début prévu :
+                                {{ abonnement.debut_le|date:"d/m/Y H:i" }}
+                            </p>
+                        {% elif periode_reference.etat == "grace" %}
+                            <p class="offres-texte-secondaire">
+                                Fin de grâce :
+                                {{ abonnement.fin_grace_le|date:"d/m/Y H:i" }}
+                            </p>
+                        {% endif %}
+                    {% endwith %}
+                {% else %}
+                    <p class="offres-situation-etat">
+                        Aucune période enregistrée
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <a
+            class="offres-bouton catalogue-bouton-secondaire"
+            href="{% url 'proprietaire_abonnement:detail' %}"
+        >
+            Mon abonnement
+        </a>
+    </section>
+
+    <!-- AVERTISSEMENTS UTILES -->
+    {% if not configuration_presente %}
+        <div class="offres-alerte" role="status">
+            Certaines informations sont temporairement indisponibles.
+        </div>
+    {% endif %}
+
+    {% if selection_invalide %}
+        <div class="offres-alerte" role="status">
+            Cette offre n’est pas disponible.
+            Choisissez une offre ci-dessous.
+        </div>
+    {% endif %}
+
+    <!-- CATALOGUE -->
+    <section aria-labelledby="titre-offres">
+        <div class="offres-section-entete">
+            <h2 id="titre-offres" class="offres-section-titre">
+                Nos offres
+            </h2>
+
+            <span class="offres-indication">
+                {% if preparation_disponible %}
+                    Démonstration
+                {% else %}
+                    Consultation uniquement
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="offres-grille">
+            {% for offre in offres %}
+                <article
+                    class="offre-carte {% if offre_selectionnee.pk == offre.pk %}est-selectionnee{% endif %}"
+                    aria-labelledby="offre-titre-{{ offre.pk }}"
+                >
+                    <div class="offre-entete">
+                        <span class="offre-type">
+                            {{ offre.get_type_offre_display }}
+                        </span>
+
+                        {% if offre_selectionnee.pk == offre.pk %}
+                            <span class="offre-selection-badge">
+                                Sélectionnée
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <h3
+                        id="offre-titre-{{ offre.pk }}"
+                        class="catalogue-offre-nom"
+                    >
+                        {{ offre.nom }}
+                    </h3>
+
+                    <p class="offre-prix">
+                        <span>
+                            {{ offre.prix|floatformat:"0g" }}
+                            <span class="catalogue-devise">FCFA</span>
+                        </span>
+
+                        {% if offre.type_offre == "mensuelle" %}
+                            <span class="offre-unite">/ mois</span>
+                        {% elif offre.type_offre == "annuelle" %}
+                            <span class="offre-unite">/ an</span>
+                        {% endif %}
+                    </p>
+
+                    <p class="offre-duree">
+                        {% if offre.type_offre == "mensuelle" %}
+                            Un mois calendaire
+                        {% elif offre.type_offre == "annuelle" %}
+                            Douze mois calendaires
+                        {% else %}
+                            {{ offre.get_type_offre_display }}
+                        {% endif %}
+                    </p>
+
+                    <div class="catalogue-offre-complement">
+                        {% if offre.description %}
+                            <details class="catalogue-description">
+                                <summary>Détails de l’offre</summary>
+                                <div>
+                                    {{ offre.description|linebreaksbr }}
+                                </div>
+                            </details>
+                        {% endif %}
+                    </div>
+
+                    <div class="offre-pied">
+                        <a
+                            class="offres-bouton {% if offre_selectionnee.pk == offre.pk %}offres-bouton-selectionne{% endif %}"
+                            href="{% url 'proprietaire_abonnement:offres' %}?offre={{ offre.code|urlencode }}#recapitulatif"
+                            aria-label="{% if offre_selectionnee.pk == offre.pk %}Voir le récapitulatif de{% else %}Choisir{% endif %} {{ offre.nom }}"
+                        >
+                            {% if offre_selectionnee.pk == offre.pk %}
+                                Voir le récapitulatif
+                            {% else %}
+                                Choisir cette offre
+                            {% endif %}
+                        </a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="offres-vide">
+                    <h3>Aucune offre disponible</h3>
+                    <p>Les offres seront affichées ici dès leur disponibilité.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <p class="catalogue-mode-note">
+            {% if preparation_disponible %}
+                Démonstration : aucun débit réel. Continuer ne lance aucun paiement.
+            {% else %}
+                La préparation des paiements est actuellement indisponible.
+            {% endif %}
+        </p>
+    </section>
+
+    <!-- RÉCAPITULATIF APRÈS SÉLECTION -->
+    {% if offre_selectionnee %}
+        <section
+            id="recapitulatif"
+            class="offres-recapitulatif"
+            aria-labelledby="titre-recapitulatif"
+        >
+            <div class="offres-recap-entete">
+                <h2 id="titre-recapitulatif">Votre sélection</h2>
+
+                <span class="offre-selection-badge">
+                    {{ offre_selectionnee.get_type_offre_display }}
+                </span>
+            </div>
+
+            <dl class="offres-details">
+                <div>
+                    <dt>Offre</dt>
+                    <dd>{{ offre_selectionnee.nom }}</dd>
+                </div>
+
+                <div>
+                    <dt>Durée</dt>
+                    <dd>
+                        {% if offre_selectionnee.type_offre == "mensuelle" %}
+                            Un mois calendaire
+                        {% elif offre_selectionnee.type_offre == "annuelle" %}
+                            Douze mois calendaires
+                        {% else %}
+                            {{ offre_selectionnee.get_type_offre_display }}
+                        {% endif %}
+                    </dd>
+                </div>
+
+                <div class="offres-ligne-total">
+                    <dt>Tarif de l’offre</dt>
+                    <dd class="offres-total">
+                        {{ offre_selectionnee.prix|floatformat:"0g" }}
+                        <span class="catalogue-total-devise">FCFA</span>
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="catalogue-recap-actions">
+                <a
+                    class="offres-bouton catalogue-bouton-secondaire"
+                    href="{% url 'proprietaire_abonnement:offres' %}"
+                >
+                    Modifier mon choix
+                </a>
+
+                {% if preparation_disponible %}
+                    <form
+                        method="post"
+                        action="{% url 'proprietaire_abonnement:transaction_preparer' %}"
+                    >
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="offre_code"
+                            value="{{ offre_selectionnee.code }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="offres-bouton"
+                            aria-describedby="explication-preparation"
+                        >
+                            Continuer
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            <p
+                id="explication-preparation"
+                class="catalogue-recap-note"
+            >
+                {% if preparation_disponible %}
+                    Vous accéderez au récapitulatif du paiement. Aucun débit à cette étape.
+                {% else %}
+                    Paiement temporairement indisponible.
+                    Votre abonnement reste inchangé.
+                {% endif %}
+            </p>
+        </section>
+    {% endif %}
+
+</div>
+{% endblock %}
