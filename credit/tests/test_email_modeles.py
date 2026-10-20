@@ -5,7 +5,7 @@ import uuid
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
+from django.db import DataError, IntegrityError, connection, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
@@ -331,7 +331,12 @@ class ModelesVerificationEmailTests(TestCase):
     def test_tentatives_hors_limites_refusees(self):
         for tentatives in (-1, 6):
             with self.subTest(tentatives=tentatives):
-                with self.assertRaises(IntegrityError):
+                erreur_attendue = (
+                    DataError
+                    if connection.vendor == "mysql" and tentatives == -1
+                    else IntegrityError
+                )
+                with self.assertRaises(erreur_attendue):
                     with transaction.atomic():
                         self.creer_demande(
                             tentatives=tentatives,

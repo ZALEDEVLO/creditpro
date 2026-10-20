@@ -220,12 +220,8 @@ class ProprietaireImageViewsTests(TestCase):
             response["Cache-Control"],
         )
 
-        try:
-            contenu = b"".join(
-                response.streaming_content,
-            )
-        finally:
-            response.close()
+        contenu = b"".join(response.streaming_content)
+        self.assertTrue(response.closed)
 
         with Image.open(BytesIO(contenu)) as image:
             self.assertEqual(
@@ -428,7 +424,9 @@ class ProprietaireImageViewsTests(TestCase):
             response.status_code,
             200,
         )
-        response.close()
+        self.assertTrue(response.streaming)
+        self.assertTrue(b"".join(response.streaming_content))
+        self.assertTrue(response.closed)
 
         response = self.client.post(
             self._url("modifier", "logo"),
@@ -586,7 +584,9 @@ class ProprietaireImageViewsTests(TestCase):
             response.status_code,
             200,
         )
-        response.close()
+        self.assertTrue(response.streaming)
+        self.assertTrue(b"".join(response.streaming_content))
+        self.assertTrue(response.closed)
 
         self.assertEqual(
             list(
