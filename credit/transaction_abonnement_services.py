@@ -1,4 +1,4 @@
-"""Preparation locale des transactions d'abonnement sandbox.
+"""Preparation locale des transactions d'abonnement test/live.
 
 Aucun appel PayDunya et aucune attribution de periode.
 Les fonctions publiques exigent un proprietaire identifie par le serveur.
@@ -12,6 +12,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .abonnement_services import _verifier_date
+from .paydunya_configuration import environnement_configure
 from .models import (
     Abonnement, EnvironnementPaiementAbonnement,
     MoyenPaiementAbonnement, OffreAbonnement, ParametresAbonnement,
@@ -20,13 +21,17 @@ from .models import (
 )
 
 
-def _exiger_mode_test(environnement=EnvironnementPaiementAbonnement.TEST):
-    if (
-        environnement != EnvironnementPaiementAbonnement.TEST
-        or getattr(settings, "PAYDUNYA_MODE", None) != "test"
-    ):
+_ENVIRONNEMENT_PAR_DEFAUT = object()
+
+
+def _exiger_mode_test(environnement=_ENVIRONNEMENT_PAR_DEFAUT):
+    # Nom historique conserve ; accepte le mode configure, jamais None explicite.
+    attendu = environnement_configure()
+    if environnement is _ENVIRONNEMENT_PAR_DEFAUT:
+        environnement = attendu
+    if environnement != attendu:
         raise ImproperlyConfigured(
-            "Ce service accepte uniquement le mode test.")
+            "L'environnement de la transaction ne correspond pas au deploiement.")
 
 
 def _verrouiller_proprietaire_autorise(proprietaire_id):
@@ -81,13 +86,15 @@ def _determiner_debut_propose(proprietaire, *, maintenant, parametres):
 
 @transaction.atomic
 def preparer_transaction_abonnement(*, proprietaire_id, offre_code,
-                                    environnement=EnvironnementPaiementAbonnement.TEST, maintenant=None):
+                                    environnement=_ENVIRONNEMENT_PAR_DEFAUT, maintenant=None):
     """Retourne (transaction_locale, creee).
 
     Peut preparer localement avec PAYDUNYA_ENABLED=False : aucun reseau.
     Reutilise uniquement une preparation identique jamais lancee.
     Ne remplace pas silencieusement une transaction existante a examiner.
     """
+    if environnement is _ENVIRONNEMENT_PAR_DEFAUT:
+        environnement = environnement_configure()
     _exiger_mode_test(environnement)
     if not isinstance(offre_code, str) or not offre_code.strip() or len(offre_code) > 50:
         raise ValidationError(
@@ -177,7 +184,7 @@ def choisir_moyen_paiement_abonnement(*, proprietaire_id, transaction_id, moyen_
     try:
         paiement = TransactionAbonnement.objects.select_for_update().get(
             pk=transaction_id, proprietaire=proprietaire,
-            environnement=EnvironnementPaiementAbonnement.TEST,
+            environnement=environnement_configure(),
         )
     except TransactionAbonnement.DoesNotExist:
         raise ValidationError(

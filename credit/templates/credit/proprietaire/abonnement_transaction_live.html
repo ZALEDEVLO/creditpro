@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abonnement — CréditPro</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#172b3a}main{max-width:850px;margin:35px auto;padding:24px;background:white;border-radius:14px}nav{display:flex;gap:16px;flex-wrap:wrap}a{color:#08785c}h1{font-size:1.7rem}article,.avis{padding:16px;margin:16px 0;border:1px solid #d7e4df;border-radius:10px}button,.bouton{display:inline-block;background:#08785c;color:white;padding:11px 18px;border:0;border-radius:7px;cursor:pointer;text-decoration:none}button:disabled{background:#6a7479;cursor:not-allowed}.erreur{color:#912c25}dt{font-weight:600;margin-top:12px}dd{margin:4px 0;overflow-wrap:anywhere}small{color:#4e606b}form{margin:12px 0}select{padding:8px}code{overflow-wrap:anywhere}@media(max-width:600px){main{margin:12px;padding:16px}}
+</style></head><body><main>
+<nav><a href="{% url 'credit:proprietaire_accueil' %}">Mon espace</a><a href="{% url 'proprietaire_abonnement:detail' %}">Mon abonnement</a><a href="{% url 'proprietaire_abonnement:offres' %}">Offres</a></nav>
+{% if mode_test %}<p class="avis">Environnement de test — aucun paiement réel.</p>{% endif %}
+{% for message in messages %}<p class="avis" role="status">{{ message }}</p>{% endfor %}
+<h1>Paiement de l’abonnement</h1>
+{% for erreur in erreurs %}<p class="erreur" role="alert">{{ erreur }}</p>{% endfor %}
+{% if paiement %}
+<dl><dt>Offre</dt><dd>{{ paiement.nom_offre_applique }}</dd><dt>Montant</dt><dd>{{ paiement.montant }} FCFA</dd><dt>Référence</dt><dd><code>{{ paiement.pk }}</code></dd><dt>État du paiement</dt><dd>{{ paiement.get_statut_display }}</dd></dl>
+{% if paiement.abonnement_id %}<article><h2>Période attribuée</h2><p>Du {{ paiement.abonnement.debut_le|date:"d/m/Y H:i" }} au {{ paiement.abonnement.echeance_le|date:"d/m/Y H:i" }}.</p></article>
+{% elif paiement.paiement_confirme_le %}<p class="avis">Le paiement est confirmé. L’attribution est en cours ou nécessite une vérification. Ne payez pas une deuxième fois.</p>{% endif %}
+{% if paiement.a_verifier or paiement.creation_resultat_incertain %}<p class="avis">Cette transaction nécessite une vérification. Ne créez pas une deuxième facture.</p>{% endif %}
+{% if moyen_modifiable %}<form method="post" action="{% url 'proprietaire_abonnement:transaction_choisir_moyen' paiement.pk %}">{% csrf_token %}<label for="moyen">Préférence de paiement</label> <select name="moyen_paiement" id="moyen"><option value="">Choisir sur la page de paiement</option>{% for code,libelle in moyens_paiement %}<option value="{{ code }}" {% if paiement.moyen_paiement == code %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><button type="submit">Enregistrer</button></form><small>La préférence ne garantit pas le moyen disponible. Le choix final se fait chez le prestataire.</small>{% endif %}
+{% if lancement_disponible %}<form method="post" action="{% url 'proprietaire_abonnement:transaction_lancer_paiement' paiement.pk %}">{% csrf_token %}<button type="submit">Payer {{ paiement.montant }} FCFA</button></form>{% endif %}
+{% if lien_paiement_disponible %}<p><a class="bouton" href="{{ paiement.url_paiement }}" rel="noreferrer">Continuer le paiement</a></p>{% endif %}
+{% if verification_disponible %}<form method="post" action="{% url 'proprietaire_abonnement:transaction_verifier' paiement.pk %}">{% csrf_token %}<button type="submit">Vérifier le paiement et mon abonnement</button></form>{% endif %}
+{% if url_recu_affichable %}<p><a href="{{ url_recu_affichable }}" rel="noreferrer noopener" target="_blank">Consulter le justificatif du prestataire</a></p>{% endif %}
+{% else %}<p>Sélectionnez une offre pour préparer votre paiement.</p>{% endif %}
+{% if not paiement_disponible %}<p class="avis">Le paiement est temporairement indisponible.</p>{% endif %}
+<p><small>Le retour sur cette page ne constitue pas une preuve de paiement. L’abonnement est attribué après confirmation serveur.</small></p>
+</main></body></html>

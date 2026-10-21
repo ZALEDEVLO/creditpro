@@ -1,4 +1,4 @@
-"""Reception IPN PayDunya sandbox, sans donnees brutes en base.
+"""Reception IPN PayDunya test/live, sans donnees brutes en base.
 
 Le hash SHA-512 documente est constant par MasterKey : il ne signe
 pas chaque champ. La consultation API reste obligatoire.
@@ -18,10 +18,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .abonnement_attribution_services import attribuer_periode_transaction_test
+from .abonnement_attribution_services import attribuer_periode_transaction as attribuer_periode_transaction_test
 from .models import EvenementIPNAbonnement, TransactionAbonnement
 from .paydunya_services import ErreurPayDunya
-from .paydunya_verification_services import verifier_paiement_abonnement_test
+from .paydunya_verification_services import verifier_paiement_abonnement as verifier_paiement_abonnement_test
+from .paydunya_configuration import paiement_active, attribution_active, mode_configure, environnement_configure
+from .paydunya_protocol import token_valide
 
 
 MAX_CORPS = 131072
@@ -78,14 +80,14 @@ def _lire_notification(request):
                 valeurs[nom] = elements[0] if elements else None
     except (ValueError, UnicodeError, RecursionError, RequestDataTooBig):
         raise ValidationError("notification_illisible") from None
-    if valeurs["mode"] != "test" or valeurs["code"] != "00":
+    if valeurs["mode"] != mode_configure() or valeurs["code"] != "00":
         raise ValidationError("mode_ou_code_invalide")
     if not isinstance(valeurs["statut"], str) or valeurs["statut"] not in {
         "pending", "completed", "cancelled", "failed",
     }:
         raise ValidationError("statut_invalide")
     token = valeurs["token"]
-    if not isinstance(token, str) or len(token) > 255 or not re.fullmatch(r"test_[A-Za-z0-9_-]+", token):
+    if not token_valide(token, mode_configure()):
         raise ValidationError("token_invalide")
     empreinte = valeurs["hash"]
     if not isinstance(empreinte, str) or not re.fullmatch(r"[a-fA-F0-9]{128}", empreinte):
@@ -111,11 +113,7 @@ def _terminer(evenement, resultat, code=""):
 @require_POST
 def paydunya_ipn(request):
     """Endpoint serveur, sans session. Ne pas appliquer csrf_exempt ailleurs."""
-    if not (
-        getattr(settings, "DEBUG", False)
-        and getattr(settings, "PAYDUNYA_ENABLED", False)
-        and getattr(settings, "PAYDUNYA_MODE", None) == "test"
-    ):
+    if not paiement_active():
         return JsonResponse({"recu": False, "code": "ipn_desactive"}, status=503)
     master = getattr(settings, "PAYDUNYA_MASTER_KEY", "")
     if not isinstance(master, str) or not master.strip():
@@ -130,7 +128,7 @@ def paydunya_ipn(request):
 
     # Retrouver uniquement une facture deja rattachee a une transaction locale.
     paiement = TransactionAbonnement.objects.filter(
-        environnement="test", reference_prestataire=valeurs["token"],
+        environnement=environnement_configure(), reference_prestataire=valeurs["token"],
     ).first()
     if paiement is None:
         # IPN possible avant que le resultat de creation soit persiste.
@@ -154,7 +152,7 @@ def paydunya_ipn(request):
         except (ErreurPayDunya, ValidationError, ImproperlyConfigured):
             _terminer(evenement, "a_verifier", "consultation_non_aboutie")
             return JsonResponse({"recu": True, "code": "verification_non_aboutie"}, status=503)
-        if paiement.statut == "payee" and getattr(settings, "PAYDUNYA_TEST_ATTRIBUTION_ENABLED", False):
+        if paiement.statut == "payee" and attribution_active():
             try:
                 attribuer_periode_transaction_test(
                     proprietaire_id=paiement.proprietaire_id, transaction_id=paiement.pk,
@@ -162,7 +160,12 @@ def paydunya_ipn(request):
             except (ValidationError, ImproperlyConfigured):
                 _terminer(evenement, "a_verifier", "attribution_bloquee")
                 # Le paiement est verifie, l'alerte d'attribution est persistante.
-                return JsonResponse({"recu": True, "code": "paiement_verifie_attribution_a_examiner"})
+                # Compatibilite sandbox : diagnostic conserve et accuse HTTP 200.
+                # Live : 503 signale qu'un traitement/reessai reste necessaire.
+                return JsonResponse(
+                    {"recu": True, "code": "paiement_verifie_attribution_a_examiner"},
+                    status=503 if mode_configure() == "live" else 200,
+                )
         _terminer(evenement, "traite")
     except DatabaseError:
         return JsonResponse({"recu": False, "code": "stockage_indisponible"}, status=503)

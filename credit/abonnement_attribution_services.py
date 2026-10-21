@@ -1,6 +1,6 @@
-"""Attribution locale apres verification d'un paiement sandbox.
+"""Attribution locale apres verification serveur d'un paiement test/live.
 
-Ne jamais activer sur une base partagee avec la production : Abonnement
+Ne jamais attribuer un paiement TEST sur une base de production : Abonnement
 ne porte pas de champ d'environnement. Les periodes de test ouvrent donc
 les droits ordinaires dans la base de developpement ou elles sont creees.
 Aucun appel PayDunya n'est effectue par ce module.
@@ -13,6 +13,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from .abonnement_services import calculer_dates_abonnement
+from .paydunya_configuration import exiger_attribution, mode_configure, environnement_configure
+from .paydunya_protocol import token_valide
 from .models import (
     Abonnement, NotificationAbonnement, ParametresAbonnement, Proprietaire,
     StatutTransactionAbonnement, TypeNotificationAbonnement,
@@ -23,7 +25,8 @@ from .transaction_abonnement_services import (
 )
 
 
-PREFIXE_ATTRIBUTION = "Attribution sandbox : "
+PREFIXE_ATTRIBUTION = "Attribution abonnement : "
+PREFIXES_ATTRIBUTION = (PREFIXE_ATTRIBUTION, "Attribution sandbox : ")
 
 
 def _exiger_attribution_test():
@@ -52,28 +55,29 @@ def _verifier_preuves_locales(paiement):
         or paiement.devise != "XOF"
         or paiement.creation_resultat_incertain
         or not isinstance(token, str) or len(token) > 255
-        or re.fullmatch(r"test_[A-Za-z0-9_-]+", token) is None
+        or not token_valide(token, mode_configure())
+        or paiement.environnement != environnement_configure()
     ):
         raise ValidationError(
             "Les preuves locales de verification du paiement sont incompletes.",
             code="preuves_paiement_incompletes",
         )
     # Autoriser seulement la reprise d'une ancienne alerte d'attribution.
-    if paiement.a_verifier and not paiement.motif_verification.startswith(PREFIXE_ATTRIBUTION):
+    if paiement.a_verifier and not paiement.motif_verification.startswith(PREFIXES_ATTRIBUTION):
         raise ValidationError(
             "Une anomalie de paiement doit etre resolue avant l'attribution.",
             code="paiement_a_verifier",
         )
 
 
-def attribuer_periode_transaction_test(*, proprietaire_id, transaction_id):
+def attribuer_periode_transaction(*, proprietaire_id, transaction_id):
     """Retourne (abonnement, cree).
 
     L'appelant doit verifier l'identite et l'autorisation de l'utilisateur.
     Une confirmation locale ne doit provenir que du service de verification.
     La repetition renvoie la periode liee sans modifier ses dates.
     """
-    _exiger_attribution_test()
+    exiger_attribution()
     erreur = None
     resultat = None
     with transaction.atomic():
@@ -140,7 +144,7 @@ def attribuer_periode_transaction_test(*, proprietaire_id, transaction_id):
             if paiement.statut == StatutTransactionAbonnement.PAYEE:
                 paiement.a_verifier = True
                 # Ne pas remplacer une alerte preexistante d'une autre origine.
-                if not paiement.motif_verification or paiement.motif_verification.startswith(PREFIXE_ATTRIBUTION):
+                if not paiement.motif_verification or paiement.motif_verification.startswith(PREFIXES_ATTRIBUTION):
                     code = getattr(exc, "code", None) or "validation_bloquante"
                     paiement.motif_verification = PREFIXE_ATTRIBUTION + code
                 paiement.save(
@@ -156,3 +160,8 @@ def attribuer_periode_transaction_test(*, proprietaire_id, transaction_id):
     if erreur is not None:
         raise erreur
     return resultat
+
+
+def attribuer_periode_transaction_test(**kwargs):
+    _exiger_attribution_test()
+    return attribuer_periode_transaction(**kwargs)

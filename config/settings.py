@@ -284,7 +284,7 @@ SECURE_HSTS_SECONDS = 0
 
 
 # ==================================================
-# PAYDUNYA — INTEGRATION SANDBOX DES ABONNEMENTS
+# PAYDUNYA — CONFIGURATION DES ABONNEMENTS
 # ==================================================
 
 # Interrupteur de l'integration.
@@ -294,18 +294,17 @@ PAYDUNYA_ENABLED = _lire_booleen_environnement(
     defaut=False,
 )
 
-# Cette premiere integration accepte exclusivement le mode test.
+# Modes distincts : test en developpement, live en production.
 PAYDUNYA_MODE = os.environ.get(
     "PAYDUNYA_MODE",
     "test",
 ).strip().lower()
 
-if PAYDUNYA_MODE != "test":
-    raise ImproperlyConfigured(
-        "Cette integration PayDunya accepte uniquement "
-        "PAYDUNYA_MODE=test. "
-        "Le passage en production n'est pas encore implemente."
-    )
+if PAYDUNYA_MODE not in {"test", "live"}:
+    raise ImproperlyConfigured("PAYDUNYA_MODE doit etre test ou live.")
+
+PAYDUNYA_DEPLOYMENT_ENVIRONMENT = "development"
+PAYDUNYA_LIVE_ATTRIBUTION_ENABLED = False
 
 
 # Identifiants : ne jamais les afficher dans les logs,
@@ -329,7 +328,7 @@ PAYDUNYA_TOKEN = os.environ.get(
 # Nom affiche sur les factures de test.
 PAYDUNYA_STORE_NAME = os.environ.get(
     "PAYDUNYA_STORE_NAME",
-    "CreditPro — Abonnements TEST",
+    "CreditPro — Abonnements TEST" if PAYDUNYA_MODE == "test" else "CreditPro — Abonnements",
 ).strip()
 
 
@@ -360,40 +359,12 @@ PAYDUNYA_TEST_ATTRIBUTION_ENABLED = _lire_booleen_environnement(
 
 
 # Controle de presence uniquement, pas validation des cles.
-if PAYDUNYA_ENABLED:
-    identifiants_paydunya = {
-        "PAYDUNYA_MASTER_KEY": PAYDUNYA_MASTER_KEY,
-        "PAYDUNYA_PRIVATE_KEY": PAYDUNYA_PRIVATE_KEY,
-        "PAYDUNYA_TOKEN": PAYDUNYA_TOKEN,
-    }
-
-    identifiants_manquants = [
-        nom
-        for nom, valeur in identifiants_paydunya.items()
-        if (
-            not valeur
-            or valeur.upper().startswith("REMPLACER")
-            or set(valeur) == {"*"}
-        )
-    ]
-
-    if identifiants_manquants:
-        raise ImproperlyConfigured(
-            "Configuration PayDunya incomplete. "
-            "Variables absentes ou non renseignees : "
-            + ", ".join(identifiants_manquants)
-            + "."
-        )
-
-    if not PAYDUNYA_STORE_NAME:
-        raise ImproperlyConfigured(
-            "PAYDUNYA_STORE_NAME ne doit pas etre vide."
-        )
+# Les identifiants sont controles par le client avant tout appel reseau.
+# La production valide aussi ses identifiants live au demarrage si activee.
 
 CSRF_TRUSTED_ORIGINS = [
     "https://shading-untamed-curtsy.ngrok-free.dev",
 ]
 
-# Paiements désactivés en production.
-PAYDUNYA_ENABLED = False
-PAYDUNYA_TEST_ATTRIBUTION_ENABLED = False
+# Les restrictions de production sont definies dans settings_production.py.
+# Aucun paiement live n'est autorise par la configuration locale.

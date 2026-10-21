@@ -1,4 +1,4 @@
-"""Lancement sandbox : reservation locale, reseau, enregistrement.
+"""Lancement test/live : reservation locale, reseau, enregistrement.
 
 Appeler hors de toute transaction de base, avec un proprietaire
 provenant du controle d'acces serveur. Les URL viennent du serveur.
@@ -15,9 +15,11 @@ from .models import (
 )
 from .paydunya_services import (
     ErreurPayDunya, _configuration, _verifier_actions,
-    creer_facture_sandbox,
+    creer_facture as creer_facture_sandbox,
 )
 from .transaction_abonnement_services import _verrouiller_proprietaire_autorise
+from .paydunya_configuration import exiger_paiement_active, environnement_configure, mode_configure, exiger_sandbox
+from .paydunya_protocol import token_valide, liens_facture
 
 
 DOMAINES_PAIEMENT = ("paydunya.com", "app.paydunya.com")
@@ -30,33 +32,24 @@ def _exiger_execution_hors_transaction():
         )
     if not getattr(settings, "PAYDUNYA_ENABLED", False):
         raise ImproperlyConfigured("L'integration PayDunya est desactivee.")
-    if getattr(settings, "PAYDUNYA_MODE", None) != "test":
-        raise ImproperlyConfigured("Seul le mode test est accepte.")
+    exiger_paiement_active()
 
 
 def _lien_local_valide(paiement):
-    import re
-    token = paiement.reference_prestataire
-    if (
-        not isinstance(token, str) or len(token) > 255
-        or re.fullmatch(r"test_[A-Za-z0-9_-]+", token) is None
-    ):
+    if paiement.environnement != environnement_configure():
         return False
-    return paiement.url_paiement in {
-        f"https://{domaine}/sandbox-checkout/invoice/{token}"
-        for domaine in DOMAINES_PAIEMENT
-    }
+    return paiement.url_paiement in liens_facture(paiement.reference_prestataire, mode_configure())
 
 
 def _transaction_verrouillee(proprietaire, transaction_id):
     try:
         return TransactionAbonnement.objects.select_for_update().get(
             pk=transaction_id, proprietaire=proprietaire,
-            environnement=EnvironnementPaiementAbonnement.TEST,
+            environnement=environnement_configure(),
         )
     except TransactionAbonnement.DoesNotExist:
         raise ValidationError(
-            "Cette transaction de test est introuvable.",
+            "Cette transaction est introuvable.",
             code="transaction_introuvable",
         ) from None
 
@@ -80,7 +73,7 @@ def _enregistrer_incertain(*, proprietaire_id, transaction_id, erreur):
         paiement.save(update_fields=champs)
 
 
-def lancer_paiement_abonnement_test(*, proprietaire_id, transaction_id,
+def lancer_paiement_abonnement(*, proprietaire_id, transaction_id,
                                     callback_url, return_url, cancel_url):
     """Retourne (transaction_locale, facture_deja_existante).
 
@@ -89,6 +82,7 @@ def lancer_paiement_abonnement_test(*, proprietaire_id, transaction_id,
     Les erreurs apres reservation laissent la tentative non relancable.
     """
     _exiger_execution_hors_transaction()
+    _configuration()
 
     # Phase 1 : reserver durablement la tentative.
     with transaction.atomic(durable=True):
@@ -183,3 +177,8 @@ def lancer_paiement_abonnement_test(*, proprietaire_id, transaction_id,
             "dernier_code_prestataire", "statut", "creation_resultat_incertain", "modifie_le",
         ])
         return paiement, False
+
+
+def lancer_paiement_abonnement_test(**kwargs):
+    exiger_sandbox()
+    return lancer_paiement_abonnement(**kwargs)

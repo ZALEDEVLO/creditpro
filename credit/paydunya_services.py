@@ -1,4 +1,4 @@
-"""Client PayDunya sandbox, sans ecriture en base ni attribution.
+"""Client PayDunya test/live, sans ecriture en base ni attribution.
 
 Les appels reseau doivent avoir lieu hors des transactions de base.
 L'appelant doit persister la tentative avant la creation, puis son
@@ -16,6 +16,8 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.validators import validate_email
 from django.db import connection
+from .paydunya_configuration import mode_configure, exiger_paiement_active, exiger_sandbox
+from .paydunya_protocol import API_BASES, token_valide, liens_facture
 
 
 API_SANDBOX = "https://app.paydunya.com/sandbox-api/v1"
@@ -39,11 +41,7 @@ class ErreurPayDunya(Exception):
 
 
 def _token_valide(token):
-    return (
-        isinstance(token, str)
-        and len(token) <= 255
-        and re.fullmatch(r"test_[A-Za-z0-9_-]+", token) is not None
-    )
+    return token_valide(token, mode_configure())
 
 
 def _montant_entier(valeur, *, strictement_positif=True):
@@ -67,11 +65,9 @@ def _montant_entier(valeur, *, strictement_positif=True):
 def _configuration():
     if not getattr(settings, "PAYDUNYA_ENABLED", False):
         raise ImproperlyConfigured("L'integration PayDunya est desactivee.")
-    if getattr(settings, "PAYDUNYA_MODE", None) != "test":
-        raise ImproperlyConfigured("Seul le mode PayDunya test est accepte.")
-    if getattr(settings, "PAYDUNYA_SANDBOX_API_BASE_URL", None) != API_SANDBOX:
-        raise ImproperlyConfigured(
-            "L'endpoint sandbox configure est inattendu.")
+    mode = exiger_paiement_active()
+    if mode == "test" and getattr(settings, "PAYDUNYA_SANDBOX_API_BASE_URL", API_SANDBOX) != API_SANDBOX:
+        raise ImproperlyConfigured("L'endpoint sandbox configure est inattendu.")
     if connection.in_atomic_block or not connection.get_autocommit():
         raise ImproperlyConfigured(
             "Les appels PayDunya doivent etre effectues hors transaction de base."
@@ -96,6 +92,8 @@ def _configuration():
         ):
             raise ImproperlyConfigured(
                 "Identifiants PayDunya incomplets ou invalides.")
+        if mode == "live" and nom == "PAYDUNYA_PRIVATE_KEY" and valeur.startswith("test_"):
+            raise ImproperlyConfigured("Une cle privee sandbox ne peut pas etre utilisee en live.")
         headers[entete] = valeur
     return headers
 
@@ -148,7 +146,7 @@ def _appeler(method, chemin, *, payload=None, creation=False):
             follow_redirects=False, trust_env=False, verify=True,
         ) as client:
             response = client.request(
-                method, API_SANDBOX + chemin,
+                method, API_BASES[mode_configure()] + chemin,
                 headers=headers, json=payload,
             )
     except httpx.RequestError:
@@ -181,7 +179,7 @@ def _appeler(method, chemin, *, payload=None, creation=False):
     return donnees
 
 
-def creer_facture_sandbox(*, transaction_id, montant, nom_offre,
+def creer_facture(*, transaction_id, montant, nom_offre,
                           nom_client, email_facturation,
                           callback_url, return_url, cancel_url):
     """Un appel cree une nouvelle facture : ne pas appeler deux fois.
@@ -211,7 +209,7 @@ def creer_facture_sandbox(*, transaction_id, montant, nom_offre,
     payload = {
         "invoice": {
             "total_amount": int(montant),
-            "description": f"Abonnement CreditPro TEST - {nom_offre.strip()}",
+            "description": f"Abonnement CreditPro{' TEST' if mode_configure() == 'test' else ''} - {nom_offre.strip()}",
             "customer": {"name": nom_client.strip(), "email": email_facturation},
         },
         "store": {"name": boutique.strip()},
@@ -229,10 +227,7 @@ def creer_facture_sandbox(*, transaction_id, montant, nom_offre,
             "token_creation_inattendu", creation_incertaine=True,
             http_prestataire=200, code_prestataire="00",
         )
-    liens = {
-        f"https://{domaine}/sandbox-checkout/invoice/{token}"
-        for domaine in DOMAINES
-    }
+    liens = liens_facture(token, mode_configure())
     url = donnees.get("response_text")
     if not isinstance(url, str) or url not in liens:
         raise ErreurPayDunya(
@@ -242,7 +237,7 @@ def creer_facture_sandbox(*, transaction_id, montant, nom_offre,
     return {"token": token, "url_paiement": url, "response_code": "00"}
 
 
-def consulter_facture_sandbox(*, token):
+def consulter_facture(*, token):
     """Retourne seulement les champs utiles a la verification metier.
 
     Un statut completed n'attribue pas a lui seul un abonnement :
@@ -252,7 +247,7 @@ def consulter_facture_sandbox(*, token):
         raise ValidationError("Token sandbox invalide.")
     donnees = _appeler("GET", f"/checkout-invoice/confirm/{token}")
     facture = donnees.get("invoice")
-    if donnees.get("mode") != "test":
+    if donnees.get("mode") != mode_configure():
         raise ErreurPayDunya("mode_inattendu")
     if not isinstance(facture, dict) or facture.get("token") != token:
         raise ErreurPayDunya("facture_non_correspondante")
@@ -272,13 +267,20 @@ def consulter_facture_sandbox(*, token):
     except (ValueError, TypeError, AttributeError):
         raise ErreurPayDunya("reference_locale_absente_ou_invalide") from None
     recu = donnees.get("receipt_url")
-    recus_acceptes = {
-        f"https://{domaine}/sandbox-checkout/receipt/pdf/{token}.pdf"
-        for domaine in DOMAINES
-    }
+    recus_acceptes = liens_facture(token, mode_configure(), recu=True)
     url_recu = recu if isinstance(recu, str) and recu in recus_acceptes else ""
     return {
-        "token": token, "mode": "test", "statut": statut,
+        "token": token, "mode": mode_configure(), "statut": statut,
         "montant": montant, "transaction_id": identifiant,
         "url_recu": url_recu, "response_code": "00",
     }
+
+
+def creer_facture_sandbox(**kwargs):
+    exiger_sandbox()
+    return creer_facture(**kwargs)
+
+
+def consulter_facture_sandbox(**kwargs):
+    exiger_sandbox()
+    return consulter_facture(**kwargs)

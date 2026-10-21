@@ -1,4 +1,4 @@
-"""Verification serveur des factures sandbox, sans attribution de periode.
+"""Verification serveur des factures test/live, sans attribution de periode.
 
 L'appelant doit controler l'acces au proprietaire. Pour une future IPN,
 les identifiants devront etre retrouves depuis une transaction connue,
@@ -14,7 +14,9 @@ from .models import (
     NotificationAbonnement, Proprietaire, StatutTransactionAbonnement,
     TypeNotificationAbonnement,
 )
-from .paydunya_services import ErreurPayDunya, _configuration, consulter_facture_sandbox
+from .paydunya_services import ErreurPayDunya, _configuration, consulter_facture as consulter_facture_sandbox
+from .paydunya_configuration import mode_configure, environnement_configure, exiger_sandbox
+from .paydunya_protocol import token_valide, liens_facture
 from .paydunya_lancement_services import (
     _exiger_execution_hors_transaction, _transaction_verrouillee,
 )
@@ -50,7 +52,7 @@ def _verifier_correspondance(resultat, paiement, token_attendu):
         return "structure_verification_invalide"
     if paiement.reference_prestataire != token_attendu:
         return "reference_locale_modifiee"
-    if resultat.get("mode") != "test":
+    if resultat.get("mode") != mode_configure() or paiement.environnement != environnement_configure():
         return "mode_non_correspondant"
     if resultat.get("token") != token_attendu:
         return "token_non_correspondant"
@@ -70,7 +72,7 @@ def _verifier_correspondance(resultat, paiement, token_attendu):
     return None
 
 
-def verifier_paiement_abonnement_test(*, proprietaire_id, transaction_id):
+def verifier_paiement_abonnement(*, proprietaire_id, transaction_id):
     """Retourne (transaction_locale, paiement_nouvellement_confirme).
 
     Ne cree ni facture ni periode. Ne deduit jamais un paiement d'un
@@ -83,10 +85,7 @@ def verifier_paiement_abonnement_test(*, proprietaire_id, transaction_id):
         paiement = _verrouiller(proprietaire_id, transaction_id)
         token = paiement.reference_prestataire
         import re
-        if (
-            not isinstance(token, str) or len(token) > 255
-            or re.fullmatch(r"test_[A-Za-z0-9_-]+", token) is None
-        ):
+        if not token_valide(token, mode_configure()):
             raise ValidationError(
                 "Aucun token de facture sandbox exploitable n'est enregistre.")
         if paiement.statut == StatutTransactionAbonnement.PREPAREE:
@@ -141,10 +140,7 @@ def verifier_paiement_abonnement_test(*, proprietaire_id, transaction_id):
                     if paiement.paiement_confirme_le is None:
                         paiement.paiement_confirme_le = timezone.now()
                     recu = resultat.get("url_recu")
-                    recus_autorises = {
-                        f"https://{domaine}/sandbox-checkout/receipt/pdf/{token}.pdf"
-                        for domaine in ("paydunya.com", "app.paydunya.com")
-                    }
+                    recus_autorises = liens_facture(token, mode_configure(), recu=True)
                     if isinstance(recu, str) and recu in recus_autorises:
                         paiement.url_recu = recu
                 elif statut == "pending":
@@ -174,3 +170,8 @@ def verifier_paiement_abonnement_test(*, proprietaire_id, transaction_id):
     if erreur is not None:
         raise erreur
     return paiement, nouvellement_confirme
+
+
+def verifier_paiement_abonnement_test(**kwargs):
+    exiger_sandbox()
+    return verifier_paiement_abonnement(**kwargs)

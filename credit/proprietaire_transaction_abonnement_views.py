@@ -12,7 +12,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_POST
 
 from .abonnement_acces_services import ecriture_metier_autorisee
-from .abonnement_attribution_services import attribuer_periode_transaction_test
+from .abonnement_attribution_services import attribuer_periode_transaction as attribuer_periode_transaction_test
 from .models import (
     MoyenPaiementAbonnement,
     StatutTransactionAbonnement,
@@ -25,10 +25,12 @@ from .paydunya_services import (
     _verifier_actions,
 )
 from .paydunya_lancement_services import (
-    lancer_paiement_abonnement_test,
+    lancer_paiement_abonnement as lancer_paiement_abonnement_test,
     _lien_local_valide,
 )
-from .paydunya_verification_services import verifier_paiement_abonnement_test
+from .paydunya_verification_services import verifier_paiement_abonnement as verifier_paiement_abonnement_test
+from .paydunya_configuration import paiement_active, attribution_active, mode_configure, environnement_configure
+from .paydunya_protocol import liens_facture
 from .transaction_abonnement_services import (
     preparer_transaction_abonnement,
     choisir_moyen_paiement_abonnement,
@@ -37,11 +39,7 @@ from .views import _proprietaire_de_la_requete
 
 
 def _paiement_active():
-    return (
-        getattr(settings, "DEBUG", False)
-        and getattr(settings, "PAYDUNYA_ENABLED", False)
-        and getattr(settings, "PAYDUNYA_MODE", None) == "test"
-    )
+    return paiement_active()
 
 
 def _urls_actions(pk):
@@ -79,7 +77,7 @@ def _url_recu_affichable(paiement):
     if paiement is None:
         return ""
     if (
-        paiement.environnement != "test"
+        paiement.environnement != environnement_configure()
         or paiement.statut != StatutTransactionAbonnement.PAYEE
         or paiement.paiement_confirme_le is None
         or paiement.derniere_verification_reussie_le is None
@@ -97,10 +95,7 @@ def _url_recu_affichable(paiement):
     recu = paiement.url_recu
     if not isinstance(recu, str):
         return ""
-    urls_autorisees = {
-        f"https://{domaine}/sandbox-checkout/receipt/pdf/{token}.pdf"
-        for domaine in DOMAINES
-    }
+    urls_autorisees = liens_facture(token, mode_configure(), recu=True)
     return recu if recu in urls_autorisees else ""
 
 
@@ -109,7 +104,7 @@ def _contexte_transaction(proprietaire, *, paiement=None, erreurs=None):
     preparable = bool(
         active
         and paiement
-        and paiement.environnement == "test"
+        and paiement.environnement == environnement_configure()
         and paiement.statut == StatutTransactionAbonnement.PREPAREE
         and not paiement.a_verifier
         and not paiement.creation_resultat_incertain
@@ -126,7 +121,7 @@ def _contexte_transaction(proprietaire, *, paiement=None, erreurs=None):
         "proprietaire": proprietaire,
         "paiement": paiement,
         "erreurs": erreurs or [],
-        "mode_test": True,
+        "mode_test": mode_configure() == "test",
         "moyens_paiement": MoyenPaiementAbonnement.choices,
         "url_recu_affichable": _url_recu_affichable(paiement),
         "moyen_modifiable": preparable,
@@ -135,13 +130,13 @@ def _contexte_transaction(proprietaire, *, paiement=None, erreurs=None):
         "verification_disponible": bool(
             active
             and paiement
-            and paiement.environnement == "test"
+            and paiement.environnement == environnement_configure()
             and paiement.reference_prestataire
         ),
         "lien_paiement_disponible": bool(
             active
             and paiement
-            and paiement.environnement == "test"
+            and paiement.environnement == environnement_configure()
             and paiement.statut == StatutTransactionAbonnement.EN_ATTENTE
             and not paiement.a_verifier
             and not paiement.creation_resultat_incertain
@@ -155,7 +150,8 @@ def _contexte_transaction(proprietaire, *, paiement=None, erreurs=None):
 def _afficher(request, proprietaire, *, paiement=None, erreurs=None, status=200):
     response = render(
         request,
-        "credit/proprietaire/abonnement_transaction.html",
+        ("credit/proprietaire/abonnement_transaction_live.html" if mode_configure() == "live"
+         else "credit/proprietaire/abonnement_transaction.html"),
         _contexte_transaction(
             proprietaire,
             paiement=paiement,
@@ -174,7 +170,8 @@ def _indisponible(request, proprietaire, paiement=None):
         paiement=paiement,
         status=503,
         erreurs=[
-            "Le paiement sandbox est desactive ou sa configuration est incomplete."
+            ("Le paiement sandbox est desactive ou sa configuration est incomplete." if mode_configure() == "test"
+             else "Le paiement est temporairement indisponible.")
         ],
     )
 
@@ -199,7 +196,7 @@ def proprietaire_transaction_preparer(request):
         paiement, _ = preparer_transaction_abonnement(
             proprietaire_id=proprietaire.pk,
             offre_code=codes[0],
-            environnement="test",
+            environnement=environnement_configure(),
         )
     except ValidationError as exc:
         return _afficher(
@@ -350,7 +347,7 @@ def proprietaire_transaction_verifier(request, pk):
             ],
         )
     if paiement.statut == StatutTransactionAbonnement.PAYEE:
-        if getattr(settings, "PAYDUNYA_TEST_ATTRIBUTION_ENABLED", False):
+        if attribution_active():
             try:
                 attribuer_periode_transaction_test(
                     proprietaire_id=proprietaire.pk,
@@ -364,12 +361,14 @@ def proprietaire_transaction_verifier(request, pk):
             else:
                 messages.success(
                     request,
-                    "Paiement sandbox confirme et periode attribuee.",
+                    ("Paiement sandbox confirme et periode attribuee." if mode_configure() == "test"
+                     else "Paiement confirme et periode attribuee."),
                 )
         else:
             messages.info(
                 request,
-                "Paiement confirme. L'attribution de test est desactivee.",
+                ("Paiement confirme. L'attribution de test est desactivee." if mode_configure() == "test"
+                 else "Paiement confirme. L'attribution est temporairement desactivee."),
             )
     else:
         messages.info(
@@ -412,3 +411,24 @@ def proprietaire_transaction_annulation(request, pk):
             "Parcours interrompu : le statut du paiement n'a pas ete modifie par ce retour."
         ],
     )
+
+
+@never_cache
+@login_required(login_url="credit:connexion")
+@require_GET
+def proprietaire_abonnement_offres_live(request):
+    if mode_configure() == "test":
+        from .proprietaire_abonnement_views import proprietaire_abonnement_offres
+        return proprietaire_abonnement_offres(request)
+    from .models import OffreAbonnement, TypeOffreAbonnement
+    proprietaire = _proprietaire_de_la_requete(request)
+    offres = OffreAbonnement.objects.filter(
+        active=True,
+        type_offre__in=[TypeOffreAbonnement.MENSUELLE, TypeOffreAbonnement.ANNUELLE],
+    ).order_by("prix", "pk")
+    return render(request, "credit/proprietaire/abonnement_offres_paiement.html", {
+        "proprietaire": proprietaire,
+        "offres": offres,
+        "paiement_disponible": _paiement_active(),
+        "mode_test": mode_configure() == "test",
+    })

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abonnement — CréditPro</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#172b3a}main{max-width:850px;margin:35px auto;padding:24px;background:white;border-radius:14px}nav{display:flex;gap:16px;flex-wrap:wrap}a{color:#08785c}h1{font-size:1.7rem}article,.avis{padding:16px;margin:16px 0;border:1px solid #d7e4df;border-radius:10px}button,.bouton{display:inline-block;background:#08785c;color:white;padding:11px 18px;border:0;border-radius:7px;cursor:pointer;text-decoration:none}button:disabled{background:#6a7479;cursor:not-allowed}.erreur{color:#912c25}dt{font-weight:600;margin-top:12px}dd{margin:4px 0;overflow-wrap:anywhere}small{color:#4e606b}form{margin:12px 0}select{padding:8px}code{overflow-wrap:anywhere}@media(max-width:600px){main{margin:12px;padding:16px}}
+</style></head><body><main>
+<nav><a href="{% url 'credit:proprietaire_accueil' %}">Mon espace</a><a href="{% url 'proprietaire_abonnement:detail' %}">Mon abonnement</a><a href="{% url 'proprietaire_abonnement:offres' %}">Offres</a></nav>
+{% if mode_test %}<p class="avis">Environnement de test — aucun paiement réel.</p>{% endif %}
+{% for message in messages %}<p class="avis" role="status">{{ message }}</p>{% endfor %}
+<h1>Choisir un abonnement</h1>
+{% if not paiement_disponible %}<p class="avis">Le paiement est temporairement indisponible.</p>{% endif %}
+{% for offre in offres %}<article><h2>{{ offre.nom }}</h2><p>{{ offre.description|linebreaksbr }}</p><p>{{ offre.prix }} FCFA — {{ offre.get_type_offre_display }}</p>
+<form method="post" action="{% url 'proprietaire_abonnement:transaction_preparer' %}">{% csrf_token %}<input type="hidden" name="offre_code" value="{{ offre.code }}"><button type="submit" {% if not paiement_disponible %}disabled{% endif %}>Choisir cette offre</button></form></article>{% empty %}<p>Aucune offre payante disponible actuellement.</p>{% endfor %}
+</main></body></html>
