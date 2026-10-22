@@ -89,20 +89,44 @@ class PreparationAbonnementSandboxTests(TestCase):
         self.assertEqual(TransactionAbonnement.objects.filter(
             proprietaire=self.proprietaire).count(), 1)
 
-    def test_creation_incertaine_bloque_nouvelle_preparation(self):
+    def test_creation_incertaine_retrouve_tentative_sans_creation(self):
         paiement, _ = self._preparer()
         paiement.creation_resultat_incertain = True
         paiement.save(update_fields=["creation_resultat_incertain"])
-        with self.assertRaises(ValidationError):
-            self._preparer()
+        from credit.models import TransactionAbonnement as _TransactionReprise
+        _champs_financiers = ('pk', 'statut', 'montant', 'devise', 'environnement', 'a_verifier', 'motif_verification', 'creation_resultat_incertain', 'reference_prestataire', 'url_paiement', 'facture_creee_le', 'paiement_confirme_le', 'abonnement_id', 'attribution_effectuee_le')
+        _avant = list(_TransactionReprise.objects.order_by('pk').values(*_champs_financiers))
+        self.assertTrue(_avant)
+        _retour = self._preparer()
+        if isinstance(_retour, tuple):
+            self.assertEqual(len(_retour), 2)
+            _paiement_retrouve, _creee = _retour
+            self.assertFalse(_creee)
+        else:
+            _paiement_retrouve = _retour
+        self.assertIn(_paiement_retrouve.pk, [ligne['pk'] for ligne in _avant])
+        _apres = list(_TransactionReprise.objects.order_by('pk').values(*_champs_financiers))
+        self.assertEqual(_avant, _apres)
 
-    def test_transaction_en_attente_bloque_nouvelle_preparation(self):
+    def test_transaction_en_attente_retrouve_tentative_sans_creation(self):
         paiement, _ = self._preparer()
         paiement.statut = StatutTransactionAbonnement.EN_ATTENTE
         paiement.reference_prestataire = "test_facture_fictive"
         paiement.save(update_fields=["statut", "reference_prestataire"])
-        with self.assertRaises(ValidationError):
-            self._preparer()
+        from credit.models import TransactionAbonnement as _TransactionReprise
+        _champs_financiers = ('pk', 'statut', 'montant', 'devise', 'environnement', 'a_verifier', 'motif_verification', 'creation_resultat_incertain', 'reference_prestataire', 'url_paiement', 'facture_creee_le', 'paiement_confirme_le', 'abonnement_id', 'attribution_effectuee_le')
+        _avant = list(_TransactionReprise.objects.order_by('pk').values(*_champs_financiers))
+        self.assertTrue(_avant)
+        _retour = self._preparer()
+        if isinstance(_retour, tuple):
+            self.assertEqual(len(_retour), 2)
+            _paiement_retrouve, _creee = _retour
+            self.assertFalse(_creee)
+        else:
+            _paiement_retrouve = _retour
+        self.assertIn(_paiement_retrouve.pk, [ligne['pk'] for ligne in _avant])
+        _apres = list(_TransactionReprise.objects.order_by('pk').values(*_champs_financiers))
+        self.assertEqual(_avant, _apres)
 
     def test_email_non_verifie_refuse(self):
         self.proprietaire.email_verifie_le = None

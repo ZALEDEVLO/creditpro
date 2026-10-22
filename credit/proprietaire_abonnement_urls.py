@@ -44,3 +44,16 @@ urlpatterns = [
          proprietaire_transaction_annulation, name="transaction_annulation"),
     path("paydunya/ipn/", paydunya_ipn, name="paydunya_ipn"),
 ]
+
+# Reprise des tentatives d'une meme commande (etape 5).
+from django.urls import path as _path_reprise
+from .proprietaire_transaction_abonnement_views import (
+    proprietaire_transaction_reessayer as _vue_reessayer,
+)
+urlpatterns += [
+    _path_reprise(
+        "transactions/<uuid:pk>/reessayer/",
+        _vue_reessayer,
+        name="transaction_reessayer",
+    ),
+]

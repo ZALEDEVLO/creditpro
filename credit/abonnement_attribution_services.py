@@ -20,6 +20,7 @@ from .models import (
     StatutTransactionAbonnement, TypeNotificationAbonnement,
 )
 from .paydunya_lancement_services import _transaction_verrouillee
+from .commande_abonnement_services import _commande_pour_transaction_verrouillee
 from .transaction_abonnement_services import (
     _determiner_debut_propose, _verrouiller_proprietaire_autorise,
 )
@@ -92,6 +93,12 @@ def attribuer_periode_transaction(*, proprietaire_id, transaction_id):
                 _verrouiller_proprietaire_autorise(proprietaire_id)
                 _verifier_preuves_locales(paiement)
                 paiement.full_clean()
+                commande = _commande_pour_transaction_verrouillee(paiement)
+                if commande.abonnement_id is not None and commande.abonnement_id != paiement.abonnement_id:
+                    raise ValidationError(
+                        "Un autre paiement a deja finance cette commande. Traitement financier requis.",
+                        code="paiement_supplementaire",
+                    )
                 if paiement.abonnement_id is not None:
                     periode = Abonnement.objects.select_for_update().get(pk=paiement.abonnement_id)
                     if paiement.attribution_effectuee_le is None:
@@ -99,6 +106,10 @@ def attribuer_periode_transaction(*, proprietaire_id, transaction_id):
                             "La date d'attribution est absente.")
                     # full_clean de la transaction controle aussi la coherence
                     # du proprietaire, de l'offre et des conditions de la periode.
+                    if commande.abonnement_id is None:
+                        commande.abonnement = periode
+                        commande.full_clean()
+                        commande.save(update_fields=["abonnement"])
                     resultat = (periode, False)
                 else:
                     try:
@@ -132,6 +143,9 @@ def attribuer_periode_transaction(*, proprietaire_id, transaction_id):
                         "abonnement", "attribution_effectuee_le", "a_verifier",
                         "motif_verification", "modifie_le",
                     ])
+                    commande.abonnement = periode
+                    commande.full_clean()
+                    commande.save(update_fields=["abonnement"])
                     NotificationAbonnement.objects.get_or_create(
                         transaction=paiement,
                         type_notification=TypeNotificationAbonnement.ABONNEMENT_ATTRIBUE,
@@ -146,7 +160,12 @@ def attribuer_periode_transaction(*, proprietaire_id, transaction_id):
                 # Ne pas remplacer une alerte preexistante d'une autre origine.
                 if not paiement.motif_verification or paiement.motif_verification.startswith(PREFIXES_ATTRIBUTION):
                     code = getattr(exc, "code", None) or "validation_bloquante"
-                    paiement.motif_verification = PREFIXE_ATTRIBUTION + code
+                    if code == "paiement_supplementaire":
+                        paiement.motif_verification = (
+                            "Paiement supplementaire : commande deja financee ; rapprochement financier requis"
+                        )
+                    else:
+                        paiement.motif_verification = PREFIXE_ATTRIBUTION + code
                 paiement.save(
                     update_fields=["a_verifier", "motif_verification", "modifie_le"])
                 NotificationAbonnement.objects.get_or_create(

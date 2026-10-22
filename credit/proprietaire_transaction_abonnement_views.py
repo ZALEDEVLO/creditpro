@@ -36,6 +36,8 @@ from .transaction_abonnement_services import (
     choisir_moyen_paiement_abonnement,
 )
 from .views import _proprietaire_de_la_requete
+from .abonnement_reprise_services import reprendre_transaction_abonnement
+from .abonnement_reprise_affichage import contexte_reprise
 
 
 def _paiement_active():
@@ -66,7 +68,7 @@ def _urls_actions(pk):
 
 def _transaction_du_proprietaire(proprietaire, pk):
     return get_object_or_404(
-        TransactionAbonnement.objects.select_related("abonnement", "offre"),
+        TransactionAbonnement.objects.select_related("abonnement", "offre", "commande"),
         pk=pk,
         proprietaire=proprietaire,
     )
@@ -101,6 +103,7 @@ def _url_recu_affichable(paiement):
 
 def _contexte_transaction(proprietaire, *, paiement=None, erreurs=None):
     active = _paiement_active()
+    reprise = contexte_reprise(paiement)
     preparable = bool(
         active
         and paiement
@@ -109,6 +112,8 @@ def _contexte_transaction(proprietaire, *, paiement=None, erreurs=None):
         and not paiement.a_verifier
         and not paiement.creation_resultat_incertain
         and paiement.reference_prestataire is None
+        and reprise["tentative_courante"]
+        and not reprise["commande_payee"]
     )
     lancement = False
     if preparable:
@@ -118,6 +123,8 @@ def _contexte_transaction(proprietaire, *, paiement=None, erreurs=None):
         except (ImproperlyConfigured, ValidationError):
             pass
     return {
+        **reprise,
+        "reprise_disponible": active and reprise["reprise_disponible"],
         "proprietaire": proprietaire,
         "paiement": paiement,
         "erreurs": erreurs or [],
@@ -141,6 +148,8 @@ def _contexte_transaction(proprietaire, *, paiement=None, erreurs=None):
             and not paiement.a_verifier
             and not paiement.creation_resultat_incertain
             and _lien_local_valide(paiement)
+            and reprise["tentative_courante"]
+            and not reprise["commande_payee"]
         ),
         # Droits métier : distincts des conditions de renouvellement.
         "ecritures_autorisees": ecriture_metier_autorisee(proprietaire),
@@ -294,7 +303,7 @@ def proprietaire_transaction_lancer_paiement(request, pk):
             paiement=paiement,
             status=502,
             erreurs=[
-                "Le resultat du lancement doit etre verifie. Ne relancez pas la creation."
+                "Le resultat de cette tentative doit etre verifie. Consultez les options de reprise ci-dessous ; ne relancez pas la creation sur cette meme tentative."
             ],
         )
     if (
@@ -432,3 +441,34 @@ def proprietaire_abonnement_offres_live(request):
         "paiement_disponible": _paiement_active(),
         "mode_test": mode_configure() == "test",
     })
+
+
+@never_cache
+@login_required(login_url="credit:connexion")
+@require_POST
+@csrf_protect
+def proprietaire_transaction_reessayer(request, pk):
+    proprietaire = _proprietaire_de_la_requete(request)
+    paiement = _transaction_du_proprietaire(proprietaire, pk)
+    if not _paiement_active():
+        return _indisponible(request, proprietaire, paiement)
+    acceptations = request.POST.getlist("accepter_risque")
+    if len(acceptations) > 1 or (acceptations and acceptations[0] != "oui"):
+        return _afficher(request, proprietaire, paiement=paiement, status=400,
+                         erreurs=["L'acceptation du risque est invalide."])
+    try:
+        suivante, creee = reprendre_transaction_abonnement(
+            proprietaire_id=proprietaire.pk, transaction_id=paiement.pk,
+            risque_accepte=acceptations == ["oui"],
+        )
+    except ValidationError as exc:
+        paiement.refresh_from_db()
+        return _afficher(request, proprietaire, paiement=paiement,
+                         erreurs=exc.messages, status=400)
+    except ImproperlyConfigured:
+        return _indisponible(request, proprietaire, paiement)
+    if creee:
+        messages.info(request, "Nouvelle tentative preparee. Aucun nouveau paiement n'a encore ete effectue.")
+    else:
+        messages.info(request, "Une tentative existe deja : poursuivez depuis cette page.")
+    return redirect("proprietaire_abonnement:transaction_detail", pk=suivante.pk)

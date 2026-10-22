@@ -13,7 +13,12 @@ from django.utils import timezone
 
 from .abonnement_services import _verifier_date
 from .paydunya_configuration import environnement_configure
+from .commande_abonnement_services import (
+    _commande_pour_transaction_verrouillee,
+    _creer_tentative_commande_verrouillee,
+)
 from .models import (
+    CommandeAbonnement,
     Abonnement, EnvironnementPaiementAbonnement,
     MoyenPaiementAbonnement, OffreAbonnement, ParametresAbonnement,
     Proprietaire, StatutTransactionAbonnement, TransactionAbonnement,
@@ -90,8 +95,8 @@ def preparer_transaction_abonnement(*, proprietaire_id, offre_code,
     """Retourne (transaction_locale, creee).
 
     Peut preparer localement avec PAYDUNYA_ENABLED=False : aucun reseau.
-    Reutilise uniquement une preparation identique jamais lancee.
-    Ne remplace pas silencieusement une transaction existante a examiner.
+    Retrouve la derniere tentative de la commande correspondante.
+    Seul le service de reprise prepare explicitement un essai supplementaire.
     """
     if environnement is _ENVIRONNEMENT_PAR_DEFAUT:
         environnement = environnement_configure()
@@ -122,54 +127,65 @@ def preparer_transaction_abonnement(*, proprietaire_id, offre_code,
     _determiner_debut_propose(
         proprietaire, maintenant=maintenant, parametres=parametres)
 
-    candidates = list(TransactionAbonnement.objects.select_for_update().filter(
-        proprietaire=proprietaire, environnement=environnement,
-    ).filter(
-        Q(statut__in=[
-            StatutTransactionAbonnement.PREPAREE,
-            StatutTransactionAbonnement.CREATION_EN_COURS,
-            StatutTransactionAbonnement.EN_ATTENTE,
-        ])
-        | Q(a_verifier=True)
-        | Q(creation_resultat_incertain=True)
-        | Q(statut=StatutTransactionAbonnement.PAYEE, abonnement__isnull=True)
-    ).order_by("cree_le", "pk"))
-    if candidates:
-        if len(candidates) == 1:
-            existante = candidates[0]
-            reutilisable = (
-                existante.statut == StatutTransactionAbonnement.PREPAREE
-                and not existante.a_verifier
-                and not existante.creation_resultat_incertain
-                and existante.reference_prestataire is None
-                and not existante.url_paiement
-                and existante.facture_creee_le is None
-                and existante.paiement_confirme_le is None
-                and existante.abonnement_id is None
-                and existante.offre_id == offre.pk
-                and existante.nom_offre_applique == offre.nom
-                and existante.type_offre_applique == offre.type_offre
-                and existante.montant == offre.prix
-                and existante.devise == "XOF"
-                and existante.email_facturation == proprietaire.email
-            )
-            if reutilisable:
-                return existante, False
+    # Protection : ne pas remplacer une preparation dont les conditions ont change.
+    preparation_conditions_differentes = (
+        TransactionAbonnement.objects.select_for_update().filter(
+            proprietaire=proprietaire, environnement=environnement,
+            offre=offre, statut=StatutTransactionAbonnement.PREPAREE,
+        ).exclude(
+            nom_offre_applique=offre.nom,
+            type_offre_applique=offre.type_offre,
+            montant=offre.prix, devise="XOF",
+        ).exists()
+    )
+    if preparation_conditions_differentes:
         raise ValidationError(
-            "Une transaction existe deja et doit etre reprise ou examinee avant une nouvelle preparation.",
-            code="transaction_existante",
+            "Les conditions de l'offre ont change. La preparation existante est conservee ; "
+            "un choix explicite est necessaire avant un nouvel achat.",
+            code="conditions_offre_modifiees",
         )
 
-    paiement = TransactionAbonnement(
+    # Une commande represente un achat ; les tentatives restent distinctes.
+    commande = CommandeAbonnement.objects.select_for_update().filter(
+        proprietaire=proprietaire, environnement=environnement,
+        offre=offre, nom_offre_applique=offre.nom,
+        type_offre_applique=offre.type_offre, montant=offre.prix,
+        devise="XOF", abonnement__isnull=True,
+    ).order_by("-cree_le", "-pk").first()
+    if commande is not None:
+        existante = TransactionAbonnement.objects.select_for_update().filter(
+            commande=commande,
+        ).order_by("-cree_le", "-pk").first()
+        if existante is not None:
+            # Un POST sur Offres ne cree pas implicitement un nouvel essai.
+            return existante, False
+        return _creer_tentative_commande_verrouillee(commande, proprietaire), True
+
+    # Rattacher une ancienne tentative correspondante, sans fusionner l'historique.
+    ancienne = TransactionAbonnement.objects.select_for_update().filter(
+        proprietaire=proprietaire, environnement=environnement,
+        commande__isnull=True, offre=offre,
+        nom_offre_applique=offre.nom, type_offre_applique=offre.type_offre,
+        montant=offre.prix, devise="XOF", abonnement__isnull=True,
+    ).filter(
+        Q(statut__in=[StatutTransactionAbonnement.PREPAREE,
+                      StatutTransactionAbonnement.CREATION_EN_COURS,
+                      StatutTransactionAbonnement.EN_ATTENTE])
+        | Q(a_verifier=True) | Q(creation_resultat_incertain=True)
+        | Q(statut=StatutTransactionAbonnement.PAYEE)
+    ).order_by("-cree_le", "-pk").first()
+    if ancienne is not None:
+        _commande_pour_transaction_verrouillee(ancienne)
+        return ancienne, False
+
+    commande = CommandeAbonnement(
         proprietaire=proprietaire, offre=offre,
         nom_offre_applique=offre.nom, type_offre_applique=offre.type_offre,
         montant=offre.prix, devise="XOF", environnement=environnement,
-        statut=StatutTransactionAbonnement.PREPAREE,
-        email_facturation=proprietaire.email, moyen_paiement="",
     )
-    paiement.full_clean()
-    paiement.save(force_insert=True)
-    return paiement, True
+    commande.full_clean()
+    commande.save(force_insert=True)
+    return _creer_tentative_commande_verrouillee(commande, proprietaire), True
 
 
 @transaction.atomic

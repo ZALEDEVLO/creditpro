@@ -18,6 +18,9 @@ from .paydunya_services import (
     creer_facture as creer_facture_sandbox,
 )
 from .transaction_abonnement_services import _verrouiller_proprietaire_autorise
+from .commande_abonnement_services import (
+    _commande_pour_transaction_verrouillee, _commande_a_paiement_confirme,
+)
 from .paydunya_configuration import exiger_paiement_active, environnement_configure, mode_configure, exiger_sandbox
 from .paydunya_protocol import token_valide, liens_facture
 
@@ -55,128 +58,147 @@ def _transaction_verrouillee(proprietaire, transaction_id):
 
 
 def _enregistrer_incertain(*, proprietaire_id, transaction_id, erreur):
-    # La reponse distante doit etre conservee meme si le compte a ete
-    # suspendu entre la reservation et la reponse du prestataire.
+    import re
     from .models import Proprietaire
     with transaction.atomic(durable=True):
         proprietaire = Proprietaire.objects.select_for_update().get(pk=proprietaire_id)
         paiement = _transaction_verrouillee(proprietaire, transaction_id)
+        http = getattr(erreur, "http_prestataire", None)
+        code = getattr(erreur, "code_prestataire", None)
+        http_filtre = str(http) if type(http) is int and 100 <= http <= 599 else "inconnu"
+        code_filtre = code if isinstance(code, str) and re.fullmatch(r"[0-9]{2,5}", code) else "inconnu"
         paiement.a_verifier = True
-        paiement.motif_verification = "Creation PayDunya a examiner : " + erreur.code
+        paiement.motif_verification = (
+            "Creation PayDunya a examiner : " + erreur.code
+            + f" ; HTTP={http_filtre} ; code={code_filtre}"
+        )
         champs = ["a_verifier", "motif_verification", "modifie_le"]
         if paiement.statut == StatutTransactionAbonnement.CREATION_EN_COURS:
             paiement.creation_resultat_incertain = True
             champs.append("creation_resultat_incertain")
-            if erreur.token_recupere and paiement.reference_prestataire is None:
-                paiement.reference_prestataire = erreur.token_recupere
-                champs.append("reference_prestataire")
+        token = getattr(erreur, "token_recupere", None)
+        if token_valide(token, mode_configure()) and paiement.reference_prestataire is None:
+            paiement.reference_prestataire = token
+            champs.append("reference_prestataire")
         paiement.save(update_fields=champs)
 
 
-def lancer_paiement_abonnement(*, proprietaire_id, transaction_id,
-                                    callback_url, return_url, cancel_url):
-    """Retourne (transaction_locale, facture_deja_existante).
+def _est_derniere_tentative(paiement):
+    derniere = TransactionAbonnement.objects.filter(
+        commande_id=paiement.commande_id,
+    ).order_by("-cree_le", "-pk").values_list("pk", flat=True).first()
+    return derniere == paiement.pk
 
-    Si une facture valide est deja en attente, aucun appel API.
-    Une creation en cours ou incertaine bloque tout nouveau lancement.
-    Les erreurs apres reservation laissent la tentative non relancable.
+
+def lancer_paiement_abonnement(*, proprietaire_id, transaction_id,
+                               callback_url, return_url, cancel_url):
+    """Reserve une seule fois, cree hors verrous, conserve la reponse distante.
+
+    Une tentative remplacee ne doit pas etre relancee. Un retour API tardif
+    reste rapprocheable mais n'est pas expose comme un lien a payer.
     """
     _exiger_execution_hors_transaction()
     _configuration()
-
-    # Phase 1 : reserver durablement la tentative.
     with transaction.atomic(durable=True):
         proprietaire = _verrouiller_proprietaire_autorise(proprietaire_id)
         paiement = _transaction_verrouillee(proprietaire, transaction_id)
+        commande = _commande_pour_transaction_verrouillee(paiement)
+        if _commande_a_paiement_confirme(commande):
+            raise ValidationError("Cette commande a deja un paiement confirme.",
+                                  code="paiement_deja_confirme")
+        if not _est_derniere_tentative(paiement):
+            raise ValidationError("Une tentative plus recente existe. Utilisez cette derniere.",
+                                  code="tentative_remplacee")
         if paiement.a_verifier or paiement.creation_resultat_incertain:
-            raise ValidationError(
-                "Cette transaction necessite une verification avant toute action.",
-                code="transaction_a_verifier",
-            )
+            raise ValidationError("Cette transaction necessite une verification.",
+                                  code="transaction_a_verifier")
         if paiement.statut == StatutTransactionAbonnement.EN_ATTENTE:
             if not _lien_local_valide(paiement):
-                raise ValidationError(
-                    "La facture en attente doit etre examinee.")
+                raise ValidationError("La facture en attente doit etre examinee.")
             return paiement, True
         if paiement.statut != StatutTransactionAbonnement.PREPAREE:
-            raise ValidationError(
-                "Ce paiement a deja ete lance ou ne peut plus etre lance.",
-                code="lancement_non_autorise",
-            )
-        if (
-            paiement.reference_prestataire is not None or paiement.url_paiement
+            raise ValidationError("Ce paiement ne peut plus etre lance.",
+                                  code="lancement_non_autorise")
+        if (paiement.reference_prestataire is not None or paiement.url_paiement
             or paiement.facture_creee_le is not None
             or paiement.paiement_confirme_le is not None
-            or paiement.abonnement_id is not None
-        ):
-            raise ValidationError(
-                "Cette preparation contient deja un resultat de paiement.")
+            or paiement.abonnement_id is not None):
+            raise ValidationError("Cette preparation contient deja un resultat de paiement.")
         paiement.full_clean()
-        # Valider les URL avant toute reservation ou requete distante.
         _verifier_actions(callback_url, return_url, cancel_url)
         if not paiement.email_facturation:
             raise ValidationError("L'adresse de facturation est absente.")
         donnees = {
             "transaction_id": paiement.pk, "montant": paiement.montant,
-            "nom_offre": paiement.nom_offre_applique,
-            "nom_client": proprietaire.nom,
+            "nom_offre": paiement.nom_offre_applique, "nom_client": proprietaire.nom,
             "email_facturation": paiement.email_facturation,
-            "callback_url": callback_url, "return_url": return_url,
-            "cancel_url": cancel_url,
+            "callback_url": callback_url, "return_url": return_url, "cancel_url": cancel_url,
         }
         paiement.statut = StatutTransactionAbonnement.CREATION_EN_COURS
         paiement.save(update_fields=["statut", "modifie_le"])
 
-    # Phase 2 : aucun verrou de base pendant l'appel reseau.
     try:
-        # Controle des identifiants et de l'absence de transaction.
         _configuration()
         resultat = creer_facture_sandbox(**donnees)
     except ErreurPayDunya as erreur:
-        _enregistrer_incertain(
-            proprietaire_id=proprietaire_id,
-            transaction_id=transaction_id, erreur=erreur,
-        )
+        _enregistrer_incertain(proprietaire_id=proprietaire_id,
+                              transaction_id=transaction_id, erreur=erreur)
         raise
     except Exception:
-        erreur = ErreurPayDunya(
-            "erreur_creation_interne", creation_incertaine=True)
-        _enregistrer_incertain(
-            proprietaire_id=proprietaire_id,
-            transaction_id=transaction_id, erreur=erreur,
-        )
+        erreur = ErreurPayDunya("erreur_creation_interne", creation_incertaine=True)
+        _enregistrer_incertain(proprietaire_id=proprietaire_id,
+                              transaction_id=transaction_id, erreur=erreur)
         raise erreur from None
 
-    # Phase 3 : enregistrer la facture sans attribuer de periode.
     from .models import Proprietaire
-    with transaction.atomic(durable=True):
-        proprietaire = Proprietaire.objects.select_for_update().get(pk=proprietaire_id)
-        paiement = _transaction_verrouillee(proprietaire, transaction_id)
-        if paiement.statut != StatutTransactionAbonnement.CREATION_EN_COURS:
-            # Ne jamais retrograder un paiement deja confirme par un autre traitement.
-            if (
-                paiement.statut in (
-                    StatutTransactionAbonnement.EN_ATTENTE, StatutTransactionAbonnement.PAYEE)
-                and paiement.reference_prestataire == resultat["token"]
-            ):
-                return paiement, True
-            raise ErreurPayDunya(
-                "etat_local_inattendu_apres_creation", creation_incertaine=True)
-        if paiement.reference_prestataire not in (None, resultat["token"]):
-            raise ErreurPayDunya(
-                "reference_locale_incoherente", creation_incertaine=True)
-        paiement.reference_prestataire = resultat["token"]
-        paiement.url_paiement = resultat["url_paiement"]
-        paiement.facture_creee_le = timezone.now()
-        paiement.dernier_code_prestataire = resultat["response_code"]
-        paiement.statut = StatutTransactionAbonnement.EN_ATTENTE
-        paiement.creation_resultat_incertain = False
-        paiement.full_clean()
-        paiement.save(update_fields=[
-            "reference_prestataire", "url_paiement", "facture_creee_le",
-            "dernier_code_prestataire", "statut", "creation_resultat_incertain", "modifie_le",
-        ])
-        return paiement, False
+    tardive = False
+    try:
+        with transaction.atomic(durable=True):
+            proprietaire = Proprietaire.objects.select_for_update().get(pk=proprietaire_id)
+            paiement = _transaction_verrouillee(proprietaire, transaction_id)
+            commande = _commande_pour_transaction_verrouillee(paiement)
+            if paiement.statut != StatutTransactionAbonnement.CREATION_EN_COURS:
+                if (paiement.statut in (StatutTransactionAbonnement.EN_ATTENTE,
+                                       StatutTransactionAbonnement.PAYEE)
+                    and paiement.reference_prestataire == resultat["token"]):
+                    return paiement, True
+                raise ErreurPayDunya("etat_local_inattendu_apres_creation", creation_incertaine=True)
+            if paiement.reference_prestataire not in (None, resultat["token"]):
+                raise ErreurPayDunya("reference_locale_incoherente", creation_incertaine=True)
+            tardive = (not _est_derniere_tentative(paiement)
+                       or _commande_a_paiement_confirme(commande))
+            paiement.reference_prestataire = resultat["token"]
+            paiement.url_paiement = resultat["url_paiement"]
+            paiement.facture_creee_le = timezone.now()
+            paiement.dernier_code_prestataire = resultat["response_code"]
+            paiement.statut = StatutTransactionAbonnement.EN_ATTENTE
+            paiement.creation_resultat_incertain = False
+            if tardive:
+                paiement.a_verifier = True
+                paiement.motif_verification = (
+                    "Creation PayDunya a examiner : facture_tardive_a_rapprocher"
+                )
+            paiement.full_clean()
+            paiement.save(update_fields=[
+                "reference_prestataire", "url_paiement", "facture_creee_le",
+                "dernier_code_prestataire", "statut", "creation_resultat_incertain",
+                "a_verifier", "motif_verification", "modifie_le",
+            ])
+    except Exception as exc:
+        token = resultat.get("token") if isinstance(resultat, dict) else None
+        erreur = ErreurPayDunya(
+            exc.code if isinstance(exc, ErreurPayDunya) else "enregistrement_facture_non_abouti",
+            creation_incertaine=True, http_prestataire=200,
+            code_prestataire="00",
+            token_recupere=token if token_valide(token, mode_configure()) else None,
+        )
+        _enregistrer_incertain(proprietaire_id=proprietaire_id,
+                              transaction_id=transaction_id, erreur=erreur)
+        raise erreur from None
+    if tardive:
+        # Lever APRES le commit : le token doit rester en base pour rapprochement.
+        raise ErreurPayDunya("facture_tardive_a_rapprocher", creation_incertaine=False)
+    return paiement, False
 
 
 def lancer_paiement_abonnement_test(**kwargs):

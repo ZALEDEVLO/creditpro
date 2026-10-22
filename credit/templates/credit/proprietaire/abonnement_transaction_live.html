@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abonnement — CréditPro</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#172b3a}main{max-width:850px;margin:35px auto;padding:24px;background:white;border-radius:14px}nav{display:flex;gap:16px;flex-wrap:wrap}a{color:#08785c}h1{font-size:1.7rem}article,.avis{padding:16px;margin:16px 0;border:1px solid #d7e4df;border-radius:10px}button,.bouton{display:inline-block;background:#08785c;color:white;padding:11px 18px;border:0;border-radius:7px;cursor:pointer;text-decoration:none}button:disabled{background:#6a7479;cursor:not-allowed}.erreur{color:#912c25}dt{font-weight:600;margin-top:12px}dd{margin:4px 0;overflow-wrap:anywhere}small{color:#4e606b}form{margin:12px 0}select{padding:8px}code{overflow-wrap:anywhere}@media(max-width:600px){main{margin:12px;padding:16px}}
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#172b3a}main{max-width:850px;margin:35px auto;padding:24px;background:white;border-radius:14px}nav{display:flex;gap:16px;flex-wrap:wrap}a{color:#08785c}h1{font-size:1.7rem}article,.avis{padding:16px;margin:16px 0;border:1px solid #d7e4df;border-radius:10px}button,.bouton{display:inline-block;background:#08785c;color:white;padding:11px 18px;border:0;border-radius:7px;cursor:pointer;text-decoration:none}button:disabled{background:#6a7479;cursor:not-allowed}.erreur{color:#912c25}dt{font-weight:600;margin-top:12px}dd{margin:4px 0;overflow-wrap:anywhere}small{color:#4e606b}form{margin:12px 0}select{padding:8px}code{overflow-wrap:anywhere}.historique{padding-left:20px}.historique li{margin:12px 0;overflow-wrap:anywhere}.acceptation{display:block;margin:14px 0}@media(max-width:600px){main{margin:12px;padding:16px}}
 </style></head><body><main>
 <nav><a href="{% url 'credit:proprietaire_accueil' %}">Mon espace</a><a href="{% url 'proprietaire_abonnement:detail' %}">Mon abonnement</a><a href="{% url 'proprietaire_abonnement:offres' %}">Offres</a></nav>
 {% if mode_test %}<p class="avis">Environnement de test — aucun paiement réel.</p>{% endif %}
@@ -10,16 +10,45 @@ body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#172b3a}
 <h1>Paiement de l’abonnement</h1>
 {% for erreur in erreurs %}<p class="erreur" role="alert">{{ erreur }}</p>{% endfor %}
 {% if paiement %}
-<dl><dt>Offre</dt><dd>{{ paiement.nom_offre_applique }}</dd><dt>Montant</dt><dd>{{ paiement.montant }} FCFA</dd><dt>Référence</dt><dd><code>{{ paiement.pk }}</code></dd><dt>État du paiement</dt><dd>{{ paiement.get_statut_display }}</dd></dl>
-{% if paiement.abonnement_id %}<article><h2>Période attribuée</h2><p>Du {{ paiement.abonnement.debut_le|date:"d/m/Y H:i" }} au {{ paiement.abonnement.echeance_le|date:"d/m/Y H:i" }}.</p></article>
-{% elif paiement.paiement_confirme_le %}<p class="avis">Le paiement est confirmé. L’attribution est en cours ou nécessite une vérification. Ne payez pas une deuxième fois.</p>{% endif %}
-{% if paiement.a_verifier or paiement.creation_resultat_incertain %}<p class="avis">Cette transaction nécessite une vérification. Ne créez pas une deuxième facture.</p>{% endif %}
-{% if moyen_modifiable %}<form method="post" action="{% url 'proprietaire_abonnement:transaction_choisir_moyen' paiement.pk %}">{% csrf_token %}<label for="moyen">Préférence de paiement</label> <select name="moyen_paiement" id="moyen"><option value="">Choisir sur la page de paiement</option>{% for code,libelle in moyens_paiement %}<option value="{{ code }}" {% if paiement.moyen_paiement == code %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><button type="submit">Enregistrer</button></form><small>La préférence ne garantit pas le moyen disponible. Le choix final se fait chez le prestataire.</small>{% endif %}
+<dl><dt>Offre</dt><dd>{{ paiement.nom_offre_applique }}</dd><dt>Montant</dt><dd>{{ paiement.montant }} FCFA</dd><dt>Référence de la tentative</dt><dd><code>{{ paiement.pk }}</code></dd>{% if paiement.commande_id %}<dt>Référence de la commande</dt><dd><code>{{ paiement.commande_id }}</code></dd>{% endif %}<dt>État du paiement</dt><dd>{{ paiement.get_statut_display }}</dd></dl>
+{% if paiement.abonnement_id %}
+<article><h2>Période attribuée</h2><p>Du {{ paiement.abonnement.debut_le|date:"d/m/Y H:i" }} au {{ paiement.abonnement.echeance_le|date:"d/m/Y H:i" }}.</p></article>
+{% elif paiement_supplementaire %}
+<p class="avis" role="alert">Un autre paiement a déjà financé cet achat. Ce paiement supplémentaire est enregistré et nécessite un traitement financier. Aucune deuxième période n’est attribuée automatiquement. Contactez l’assistance avec la référence de cette tentative.</p>
+{% elif paiement.paiement_confirme_le %}
+<p class="avis">Paiement confirmé, mais aucune période n’est encore rattachée. L’attribution est en cours ou nécessite une vérification. Dans l’attente de la vérification, ne refaites pas le paiement.</p>
+{% elif commande_payee %}
+<p class="avis">Un paiement est déjà confirmé pour cet achat. Ne payez pas de nouveau.</p>
+{% endif %}
+{% if tentative_recente and not tentative_courante %}
+<p class="avis">Vous consultez une ancienne tentative. Son historique est conservé ; son lien de paiement n’est plus proposé ici. <a href="{% url 'proprietaire_abonnement:transaction_detail' tentative_recente.pk %}">Ouvrir la tentative la plus récente</a>.</p>
+{% endif %}
+{% if paiement.a_verifier or paiement.creation_resultat_incertain %}
+<p class="avis">Une vérification est nécessaire. Cette tentative nécessite une vérification. Ne relancez pas sa création. Une nouvelle tentative, si elle est autorisée ci-dessous, aura une référence distincte. Une ancienne facture peut rester payable.</p>
+{% endif %}
+{% if paiement.a_verifier and not paiement.creation_resultat_incertain and not reprise_disponible %}
+<p class="avis">Contactez l’administration sans effectuer de nouveau paiement.</p>
+{% endif %}
+{% if reprise_message %}<p class="avis" role="status">{{ reprise_message }}</p>{% endif %}
+{% if moyen_modifiable %}<form method="post" action="{% url 'proprietaire_abonnement:transaction_choisir_moyen' paiement.pk %}">{% csrf_token %}<label for="moyen">Préférence de paiement</label> <select name="moyen_paiement" id="moyen"><option value="" {% if not paiement.moyen_paiement %}selected{% endif %}>Choisir sur la page de paiement</option>{% for code,libelle in moyens_paiement %}<option value="{{ code }}" {% if paiement.moyen_paiement == code %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><button type="submit">Enregistrer</button></form><small>La préférence ne garantit pas le moyen disponible. Le choix final se fait chez le prestataire.</small>{% endif %}
 {% if lancement_disponible %}<form method="post" action="{% url 'proprietaire_abonnement:transaction_lancer_paiement' paiement.pk %}">{% csrf_token %}<button type="submit">Payer {{ paiement.montant }} FCFA</button></form>{% endif %}
 {% if lien_paiement_disponible %}<p><a class="bouton" href="{{ paiement.url_paiement }}" rel="noreferrer">Continuer le paiement</a></p>{% endif %}
 {% if verification_disponible %}<form method="post" action="{% url 'proprietaire_abonnement:transaction_verifier' paiement.pk %}">{% csrf_token %}<button type="submit">Vérifier le paiement et mon abonnement</button></form>{% endif %}
-{% if url_recu_affichable %}<p><a href="{{ url_recu_affichable }}" rel="noreferrer noopener" target="_blank">Consulter le justificatif du prestataire</a></p>{% endif %}
-{% else %}<p>Sélectionnez une offre pour préparer votre paiement.</p>{% endif %}
+{% if reprise_disponible %}
+<article><h2>Réessayer le paiement</h2>
+<p>Cette action prépare une nouvelle tentative pour le même achat. Elle ne débite pas votre compte et n’annule pas une facture déjà créée.</p>
+<form method="post" action="{% url 'proprietaire_abonnement:transaction_reessayer' paiement.pk %}">{% csrf_token %}
+{% if reprise_risque %}<label class="acceptation"><input type="checkbox" name="accepter_risque" value="oui" required> J’ai vérifié mes paiements. Je comprends qu’une ancienne facture peut encore être payable et qu’un deuxième débit est possible. Je souhaite préparer une nouvelle tentative.</label>{% endif %}
+<button type="submit">Préparer une nouvelle tentative</button>
+</form></article>
+{% endif %}
+{% if url_recu_affichable %}<p><a href="{{ url_recu_affichable }}" rel="noreferrer noopener" referrerpolicy="no-referrer" target="_blank">Consulter le justificatif</a></p>{% elif paiement.statut == "payee" or paiement.paiement_confirme_le %}<p class="avis">Justificatif indisponible pour le moment. Aucun nouveau paiement n’est nécessaire.</p>{% endif %}
+{% if tentatives_commande %}
+<article><h2>Historique des tentatives</h2><ul class="historique">
+{% for tentative in tentatives_commande %}<li><a href="{% url 'proprietaire_abonnement:transaction_detail' tentative.pk %}"><code>{{ tentative.pk }}</code></a> — {{ tentative.get_statut_display }}{% if tentative.pk == paiement.pk %} (affichée){% endif %}{% if tentative.creation_resultat_incertain %} — résultat incertain{% elif tentative.a_verifier %} — à examiner{% endif %}{% if tentative.abonnement_id %} — période attribuée{% endif %}</li>{% endfor %}
+</ul><small>Les anciennes tentatives sont conservées. Leur disparition de cette page ne vaudrait pas annulation chez le prestataire.</small></article>
+{% endif %}
+{% else %}<p>Aucun paiement à afficher. Sélectionnez une offre pour préparer votre paiement.</p>{% endif %}
 {% if not paiement_disponible %}<p class="avis">Le paiement est temporairement indisponible.</p>{% endif %}
 <p><small>Le retour sur cette page ne constitue pas une preuve de paiement. L’abonnement est attribué après confirmation serveur.</small></p>
 </main></body></html>

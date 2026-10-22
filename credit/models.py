@@ -1674,6 +1674,12 @@ class TransactionAbonnement(models.Model):
     de paiement, pas par les données reçues du navigateur.
     """
 
+    commande = models.ForeignKey(
+        "CommandeAbonnement", on_delete=models.PROTECT,
+        related_name="tentatives", null=True, blank=True, editable=False,
+        verbose_name="Commande d'abonnement",
+    )
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -2140,3 +2146,88 @@ class NotificationAbonnement(models.Model):
 
     def __str__(self):
         return f"{self.get_type_notification_display()} — {self.transaction_id}"
+
+
+class CommandeAbonnement(models.Model):
+    """Achat logique regroupant les tentatives de paiement.
+
+    L'existence de la commande ne prouve aucun encaissement.
+    Seul le service d'attribution doit renseigner abonnement.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    proprietaire = models.ForeignKey(
+        Proprietaire, on_delete=models.PROTECT,
+        related_name="commandes_abonnement", verbose_name="Propriétaire",
+    )
+    offre = models.ForeignKey(
+        OffreAbonnement, on_delete=models.PROTECT,
+        related_name="commandes_abonnement", verbose_name="Offre choisie",
+    )
+    nom_offre_applique = models.CharField(max_length=100)
+    type_offre_applique = models.CharField(
+        max_length=20, choices=TypeOffreAbonnement.choices,
+    )
+    montant = models.DecimalField(
+        max_digits=14, decimal_places=0,
+        validators=[MinValueValidator(Decimal("1"))],
+    )
+    devise = models.CharField(max_length=3, default="XOF", editable=False)
+    environnement = models.CharField(
+        max_length=20, choices=EnvironnementPaiementAbonnement.choices,
+        editable=False,
+    )
+    abonnement = models.OneToOneField(
+        Abonnement, on_delete=models.PROTECT,
+        related_name="commande_paiement", null=True, blank=True,
+        editable=False,
+    )
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le", "-pk"]
+        verbose_name = "Commande d'abonnement"
+        verbose_name_plural = "Commandes d'abonnement"
+        indexes = [
+            models.Index(
+                fields=["proprietaire", "environnement", "-cree_le"],
+                name="credit_cmd_owner_env_date_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(montant__gt=0),
+                name="credit_cmd_montant_positif",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(devise="XOF"),
+                name="credit_cmd_devise_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(environnement__in=["test", "production"]),
+                name="credit_cmd_env_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(type_offre_applique__in=[
+                                   "mensuelle", "annuelle"]),
+                name="credit_cmd_type_valide",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.nom_offre_applique} - {self.pk}"
+
+    def clean(self):
+        super().clean()
+        if self.abonnement_id:
+            periode = self.abonnement
+            if (
+                periode.proprietaire_id != self.proprietaire_id
+                or periode.offre_id != self.offre_id
+                or periode.nom_offre_applique != self.nom_offre_applique
+                or periode.type_offre_applique != self.type_offre_applique
+                or periode.prix_applique != self.montant
+            ):
+                raise ValidationError({
+                    "abonnement": "La période ne correspond pas à cette commande."
+                })

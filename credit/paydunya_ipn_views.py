@@ -19,7 +19,10 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from .abonnement_attribution_services import attribuer_periode_transaction as attribuer_periode_transaction_test
-from .models import EvenementIPNAbonnement, TransactionAbonnement
+from .models import (
+    EvenementIPNAbonnement, TransactionAbonnement, Proprietaire,
+    NotificationAbonnement, TypeNotificationAbonnement,
+)
 from .paydunya_services import ErreurPayDunya
 from .paydunya_verification_services import verifier_paiement_abonnement as verifier_paiement_abonnement_test
 from .paydunya_configuration import paiement_active, attribution_active, mode_configure, environnement_configure
@@ -107,6 +110,28 @@ def _terminer(evenement, resultat, code=""):
     )
 
 
+
+
+def _signaler_attribution_desactivee(paiement):
+    # Meme ordre de verrouillage que les services : proprietaire puis tentative.
+    with transaction.atomic():
+        Proprietaire.objects.select_for_update().get(pk=paiement.proprietaire_id)
+        courant = TransactionAbonnement.objects.select_for_update().get(pk=paiement.pk)
+        if courant.statut != "payee" or courant.abonnement_id:
+            return False
+        courant.a_verifier = True
+        if not courant.motif_verification or courant.motif_verification.startswith((
+            "Attribution abonnement : ", "Attribution sandbox : ",
+        )):
+            courant.motif_verification = "Attribution abonnement : attribution_desactivee"
+        courant.save(update_fields=["a_verifier", "motif_verification", "modifie_le"])
+        NotificationAbonnement.objects.get_or_create(
+            transaction=courant,
+            type_notification=TypeNotificationAbonnement.VERIFICATION_REQUISE,
+        )
+        return True
+
+
 @transaction.non_atomic_requests
 @csrf_exempt
 @never_cache
@@ -152,12 +177,24 @@ def paydunya_ipn(request):
         except (ErreurPayDunya, ValidationError, ImproperlyConfigured):
             _terminer(evenement, "a_verifier", "consultation_non_aboutie")
             return JsonResponse({"recu": True, "code": "verification_non_aboutie"}, status=503)
+        if paiement.statut == "payee" and not attribution_active():
+            if _signaler_attribution_desactivee(paiement):
+                _terminer(evenement, "a_verifier", "attribution_desactivee")
+                return JsonResponse(
+                    {"recu": True, "code": "paiement_confirme_attribution_desactivee"},
+                    status=503 if mode_configure() == "live" else 200,
+                )
         if paiement.statut == "payee" and attribution_active():
             try:
                 attribuer_periode_transaction_test(
                     proprietaire_id=paiement.proprietaire_id, transaction_id=paiement.pk,
                 )
             except (ValidationError, ImproperlyConfigured):
+                paiement.refresh_from_db()
+                if paiement.motif_verification.startswith("Paiement supplementaire : "):
+                    _terminer(evenement, "a_verifier", "paiement_supplementaire")
+                    # Le paiement est connu ; une repetition IPN ne remboursera pas.
+                    return JsonResponse({"recu": True, "code": "paiement_supplementaire"})
                 _terminer(evenement, "a_verifier", "attribution_bloquee")
                 # Le paiement est verifie, l'alerte d'attribution est persistante.
                 # Compatibilite sandbox : diagnostic conserve et accuse HTTP 200.
