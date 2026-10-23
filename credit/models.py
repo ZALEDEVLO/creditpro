@@ -1661,6 +1661,11 @@ class MoyenPaiementAbonnement(models.TextChoices):
     ORANGE_MONEY = "orange_money", "Orange Money"
 
 
+class PrestatairePaiementAbonnement(models.TextChoices):
+    PAYDUNYA = "paydunya", "PayDunya — historique"
+    PAYTECH = "paytech", "PayTech"
+
+
 class TransactionAbonnement(models.Model):
     """Tentative de paiement pour une offre d'abonnement.
 
@@ -1673,6 +1678,14 @@ class TransactionAbonnement(models.Model):
     Les changements de statut doivent passer par les services
     de paiement, pas par les données reçues du navigateur.
     """
+
+    prestataire = models.CharField(
+        "Prestataire de paiement",
+        max_length=20,
+        choices=PrestatairePaiementAbonnement.choices,
+        default=PrestatairePaiementAbonnement.PAYDUNYA,
+        editable=False,
+    )
 
     commande = models.ForeignKey(
         "CommandeAbonnement", on_delete=models.PROTECT,
@@ -1868,6 +1881,12 @@ class TransactionAbonnement(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(
+                    prestataire__in=["paydunya", "paytech"],
+                ),
+                name="credit_txabo_prestataire_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
                     type_offre_applique__in=[
                         "mensuelle",
                         "annuelle",
@@ -1942,6 +1961,7 @@ class TransactionAbonnement(models.Model):
             ),
             models.UniqueConstraint(
                 fields=[
+                    "prestataire",
                     "environnement",
                     "reference_prestataire",
                 ],
