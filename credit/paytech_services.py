@@ -136,7 +136,7 @@ def creer_demande_paiement(
     token_recupere = token if token_valide(token) else None
     succes = donnees.get("success")
     succes_filtre = succes if type(succes) is int and -9999 <= succes <= 9999 else None
-    if http != 200 or type(succes) is not int or succes != 1:
+    if http not in (200, 201) or type(succes) is not int or succes != 1:
         raise ErreurPayTech(
             "reponse_non_acceptee", http_prestataire=http,
             succes_prestataire=succes_filtre, token_recupere=token_recupere,

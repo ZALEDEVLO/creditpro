@@ -119,23 +119,6 @@ SECURE_HSTS_PRELOAD = False
 # ==================================================
 
 # Activation live explicite, independante des variables du sandbox.
-PAYDUNYA_DEPLOYMENT_ENVIRONMENT = "production"
-PAYDUNYA_MODE = "live"
-PAYDUNYA_TEST_ATTRIBUTION_ENABLED = False
-PAYDUNYA_ENABLED = _lire_booleen_environnement("PAYDUNYA_LIVE_ENABLED", defaut=False)
-PAYDUNYA_LIVE_ATTRIBUTION_ENABLED = _lire_booleen_environnement(
-    "PAYDUNYA_LIVE_ATTRIBUTION_ENABLED", defaut=False,
-)
-PAYDUNYA_MASTER_KEY = os.environ.get("PAYDUNYA_LIVE_MASTER_KEY", "").strip()
-PAYDUNYA_PRIVATE_KEY = os.environ.get("PAYDUNYA_LIVE_PRIVATE_KEY", "").strip()
-PAYDUNYA_TOKEN = os.environ.get("PAYDUNYA_LIVE_TOKEN", "").strip()
-PAYDUNYA_PUBLIC_BASE_URL = "https://www.creditprogestion.com"
-PAYDUNYA_STORE_NAME = "CreditPro — Abonnements"
 
-if PAYDUNYA_ENABLED:
-    if not PAYDUNYA_LIVE_ATTRIBUTION_ENABLED:
-        raise ImproperlyConfigured("Activer l'attribution live avant d'accepter des paiements reels.")
-    for _nom in ("PAYDUNYA_LIVE_MASTER_KEY", "PAYDUNYA_LIVE_PRIVATE_KEY", "PAYDUNYA_LIVE_TOKEN"):
-        required_env(_nom)
-    if PAYDUNYA_PRIVATE_KEY.startswith("test_"):
-        raise ImproperlyConfigured("La cle privee live ne doit pas etre une cle sandbox.")
+# Profils PayTech prepares, inactifs par defaut.
+from .paytech_reglages_production import *

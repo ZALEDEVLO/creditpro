@@ -2251,3 +2251,5 @@ class CommandeAbonnement(models.Model):
                 raise ValidationError({
                     "abonnement": "La période ne correspond pas à cette commande."
                 })
+
+from .facturation_models import DossierFacturationAbonnement
