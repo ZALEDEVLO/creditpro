@@ -15,13 +15,6 @@
     <header class="page-heading">
         <h1>{{ titre }}</h1>
 
-        <p>
-            {% if client_metier %}
-                Modifiez les informations de cette fiche client.
-            {% else %}
-                Enregistrez un nouveau client dans votre espace.
-            {% endif %}
-        </p>
     </header>
 
     <div class="clients-toolbar">
@@ -59,10 +52,6 @@
             </div>
         {% endif %}
 
-        <p class="clients-note">
-            Les champs marqués d’un astérisque (*) sont obligatoires.
-        </p>
-
         <form class="clients-form" method="post">
             {% csrf_token %}
 
@@ -95,11 +84,6 @@
                     {{ field }}
                     {{ field.errors }}
 
-                    {% if field.help_text %}
-                        <div class="clients-field-help">
-                            {{ field.help_text }}
-                        </div>
-                    {% endif %}
                 </div>
             {% endfor %}
 

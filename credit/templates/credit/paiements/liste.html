@@ -15,9 +15,6 @@
     <header class="page-heading">
         <h1>Encaissements clients</h1>
 
-        <p>
-            Consultez les paiements reçus et leur historique.
-        </p>
     </header>
 
     {% if not ecritures_autorisees %}
@@ -242,12 +239,6 @@
                 </tbody>
             </table>
         </div>
-
-        <p class="paiements-note">
-            Les encaissements annulés restent consultables,
-            mais ne sont pas inclus dans les montants reçus
-            ni dans les indicateurs du tableau de bord.
-        </p>
 
         <!-- Pagination avec conservation des filtres -->
         {% if page_obj.has_other_pages %}

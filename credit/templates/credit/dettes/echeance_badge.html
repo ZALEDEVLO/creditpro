@@ -1,0 +1,10 @@
+{% if dette.date_echeance %}<span>{{ dette.date_echeance|date:"d/m/Y" }}</span>{% else %}<span>Sans échéance</span>{% endif %}
+{% with etat=dette.etat_echeance %}
+{% if etat == "retard" %}<span class="echeance-badge echeance-retard">En retard</span>
+{% elif etat == "aujourdhui" %}<span class="echeance-badge">Aujourd’hui</span>
+{% elif etat == "a_venir" %}<span class="echeance-badge">À venir</span>
+{% elif etat == "soldee" %}<span class="echeance-badge">Soldée</span>
+{% elif etat == "comptabilisee" %}<span class="echeance-badge">Comptabilisée</span>
+{% elif etat == "excedent" %}<span class="echeance-badge echeance-retard">Excédent à vérifier</span>
+{% endif %}
+{% endwith %}

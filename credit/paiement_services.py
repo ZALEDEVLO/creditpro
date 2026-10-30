@@ -215,4 +215,29 @@ def annuler_encaissement(
         ],
     )
 
+    # Une annulation reouvre la dette dans la liste courante.
+    if dette.comptabilisee_le is not None:
+        dette.comptabilisee_le = None
+        dette.save(update_fields=["comptabilisee_le", "modifie_le"])
+
     return paiement
+
+# Classement interne des dettes clients soldées.
+@transaction.atomic
+def comptabiliser_dette(*, proprietaire_id, dette_id):
+    proprietaire = _verifier_proprietaire(proprietaire_id)
+    dette = get_object_or_404(
+        Dette.objects.select_for_update(),
+        pk=dette_id,
+        client__proprietaire=proprietaire,
+    )
+    if dette.solde != ZERO:
+        raise ValidationError(
+            "Seule une dette entièrement soldée, sans trop-perçu, "
+            "peut être comptabilisée.",
+            code="dette_non_soldee",
+        )
+    if dette.comptabilisee_le is None:
+        dette.comptabilisee_le = timezone.now()
+        dette.save(update_fields=["comptabilisee_le", "modifie_le"])
+    return dette

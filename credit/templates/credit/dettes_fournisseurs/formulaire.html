@@ -15,10 +15,6 @@
     <header class="page-heading">
         <h1>{{ titre }}</h1>
 
-        <p>
-            Enregistrez une nouvelle dette envers un fournisseur actif
-            de votre espace.
-        </p>
     </header>
 
     <div class="dettes-toolbar">
@@ -51,9 +47,6 @@
                 </a>
             </div>
         {% else %}
-            <p class="dettes-note">
-                Les champs marqués d’un astérisque (*) sont obligatoires.
-            </p>
 
             <form
                 class="dettes-form"
@@ -81,10 +74,6 @@
                     {{ form.fournisseur }}
                     {{ form.fournisseur.errors }}
 
-                    <p class="dettes-field-help">
-                        Seuls les fournisseurs actifs de votre espace
-                        sont proposés.
-                    </p>
                 </div>
 
                 <div class="dettes-form-grid">
@@ -105,11 +94,14 @@
                         {{ form.montant }}
                         {{ form.montant.errors }}
 
-                        <p class="dettes-field-help">
-                            Montant en FCFA, sans décimales,
-                            au minimum 1 FCFA.
-                        </p>
                     </div>
+                </div>
+
+                <div class="dettes-field">
+                    <label for="{{ form.date_echeance.id_for_label }}">{{ form.date_echeance.label }}</label>
+                    {{ form.date_echeance }}
+                    {{ form.date_echeance.errors }}
+
                 </div>
 
                 <div class="dettes-field">
@@ -120,10 +112,6 @@
                     {{ form.description }}
                     {{ form.description.errors }}
 
-                    <p class="dettes-field-help">
-                        Exemple : achat à crédit de riz, d’huile
-                        ou de marchandises auprès du fournisseur.
-                    </p>
                 </div>
 
                 <div class="dettes-field">
@@ -134,16 +122,7 @@
                     {{ form.note_interne }}
                     {{ form.note_interne.errors }}
 
-                    <p class="dettes-field-help">
-                        Informations internes facultatives.
-                    </p>
                 </div>
-
-                <p class="dettes-note">
-                    Ce formulaire enregistre uniquement la dette
-                    envers le fournisseur.
-                    Aucun règlement n’est créé à cette étape.
-                </p>
 
                 <div class="dettes-form-actions">
                     <button class="dettes-button" type="submit">

@@ -8,6 +8,8 @@
         rel="stylesheet"
         href="{% static 'credit/css/fournisseurs.css' %}"
     >
+    <link rel="stylesheet" href="{% static 'credit/css/echeances.css' %}">
+    <link rel="stylesheet" href="{% static 'credit/css/planification.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -15,10 +17,6 @@
     <header class="page-heading">
         <h1>{{ fournisseur_metier.nom }}</h1>
 
-        <p>
-            Coordonnées, situation financière et historique
-            du fournisseur.
-        </p>
     </header>
 
     <!-- Actions de la fiche fournisseur -->
@@ -130,40 +128,30 @@
             <h2>Total des dettes</h2>
 
             <p class="fournisseurs-summary-value">
-                {{ fournisseur_metier.total_dettes|floatformat:"0g" }}
+                {{ total_dettes_courantes|floatformat:"0g" }}
                 <span>FCFA</span>
             </p>
 
-            <p class="fournisseurs-note">
-                Somme des montants initiaux dus à ce fournisseur.
-            </p>
         </article>
 
         <article class="fournisseurs-summary-card">
             <h2>Total versé</h2>
 
             <p class="fournisseurs-summary-value">
-                {{ fournisseur_metier.total_verse|floatformat:"0g" }}
+                {{ total_mouvements_courants|floatformat:"0g" }}
                 <span>FCFA</span>
             </p>
 
-            <p class="fournisseurs-note">
-                Règlements validés uniquement.
-            </p>
         </article>
 
         <article class="fournisseurs-summary-card">
             <h2>Reste à payer</h2>
 
             <p class="fournisseurs-summary-value">
-                {{ fournisseur_metier.reste_a_payer|floatformat:"0g" }}
+                {{ reste_courant|floatformat:"0g" }}
                 <span>FCFA</span>
             </p>
 
-            <p class="fournisseurs-note">
-                Total des dettes moins total versé.
-                Un montant négatif indique un excédent versé.
-            </p>
         </article>
     </section>
 
@@ -174,7 +162,7 @@
     >
         <header class="fournisseurs-panel-header">
             <h2 id="titre-dettes-fournisseur">
-                Dettes envers ce fournisseur
+                Dettes à payer à ce fournisseur
             </h2>
 
             {% if fournisseur_metier.actif %}
@@ -193,10 +181,12 @@
                     <tr>
                         <th scope="col">Numéro</th>
                         <th scope="col">Date</th>
+                        <th scope="col">Échéance</th>
                         <th scope="col">Montant initial</th>
                         <th scope="col">Versé</th>
                         <th scope="col">Solde</th>
                         <th scope="col">État</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
 
@@ -216,39 +206,29 @@
                             <td class="fournisseurs-nowrap">
                                 {{ dette.date|date:"d/m/Y" }}
                             </td>
+                            <td>{% include "credit/dettes/echeance_badge.html" %}</td>
 
                             <td class="fournisseurs-amount">
                                 {{ dette.montant|floatformat:"0g" }} FCFA
                             </td>
 
                             <td class="fournisseurs-amount">
-                                {{ dette.total_paye|floatformat:"0g" }} FCFA
+                                {{ dette.montant_valide_courant|floatformat:"0g" }} FCFA
                             </td>
 
                             <td class="fournisseurs-amount">
-                                {{ dette.solde|floatformat:"0g" }} FCFA
+                                {{ dette.solde_fiche_courant|floatformat:"0g" }} FCFA
                             </td>
 
                             <td>
-                                {% if dette.est_soldee %}
-                                    <span class="fournisseurs-badge fournisseurs-badge-active">
-                                        Soldée
-                                    </span>
-                                {% elif dette.solde < 0 %}
-                                    <span class="fournisseurs-badge fournisseurs-badge-alert">
-                                        Excédent versé
-                                    </span>
-                                {% else %}
-                                    <span class="fournisseurs-badge fournisseurs-badge-open">
-                                        À payer
-                                    </span>
-                                {% endif %}
+                                <span class="fournisseurs-badge fournisseurs-badge-open">À payer</span>
                             </td>
+                            <td>{% if ecritures_autorisees %}<a href="{% url 'credit:prevision_creer' 'fournisseur' dette.pk %}">Planifier</a>{% endif %}</td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="6" class="fournisseurs-empty">
-                                Aucune dette enregistrée
+                            <td colspan="8" class="fournisseurs-empty">
+                                Aucune dette courante avec un solde à payer
                                 envers ce fournisseur.
                             </td>
                         </tr>
@@ -257,13 +237,9 @@
             </table>
         </div>
 
-        <p class="fournisseurs-note">
-            Cliquez sur le numéro d’une dette pour consulter
-            son détail et son historique de règlements.
-            Les montants versés comprennent uniquement
-            les règlements validés.
-        </p>
     </section>
+
+    {% include "credit/planification/fiche.html" %}
 
     <!-- Historique des règlements -->
     <section
@@ -272,7 +248,7 @@
     >
         <header class="fournisseurs-panel-header">
             <h2 id="titre-reglements-fournisseur">
-                Historique des règlements
+                Historique des règlements des dettes courantes
             </h2>
         </header>
 
@@ -356,8 +332,8 @@
                     {% empty %}
                         <tr>
                             <td colspan="7" class="fournisseurs-empty">
-                                Aucun règlement enregistré
-                                pour ce fournisseur.
+                                Aucun règlement rattaché aux dettes courantes
+                                de ce fournisseur.
                             </td>
                         </tr>
                     {% endfor %}
@@ -365,10 +341,6 @@
             </table>
         </div>
 
-        <p class="fournisseurs-note">
-            Les règlements annulés restent visibles dans
-            l’historique, mais ne sont pas inclus dans le total versé.
-        </p>
     </section>
 </div>
 {% endblock %}

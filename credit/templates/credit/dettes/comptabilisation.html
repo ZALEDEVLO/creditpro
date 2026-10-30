@@ -1,0 +1,34 @@
+{% extends "credit/base.html" %}
+{% load static %}
+{% block title %}Comptabiliser {{ dette.numero }} — CréditPro{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'credit/css/dettes.css' %}">
+{% endblock %}
+{% block content %}
+<div class="dettes-page">
+    <header class="page-heading">
+        <h1>Comptabiliser la dette {{ dette.numero }}</h1>
+        <p>Client : {{ dette.client.nom }}</p>
+    </header>
+    <section class="dettes-panel">
+        {% if erreur %}<p role="alert">{{ erreur }}</p>{% endif %}
+        <p>Montant initial : {{ dette.montant|floatformat:"0g" }} FCFA.</p>
+        <p>Total reçu : {{ dette.total_paye|floatformat:"0g" }} FCFA.</p>
+        <p>Solde : {{ dette.solde|floatformat:"0g" }} FCFA.</p>
+        {% if dette.comptabilisee_le %}
+            <p role="status">Cette dette est déjà comptabilisée depuis le {{ dette.comptabilisee_le|date:"d/m/Y H:i" }}.</p>
+        {% elif dette.est_soldee %}
+            <p>Après confirmation, cette dette quittera la liste courante. Elle restera accessible dans « Dettes comptabilisées » avec tous ses encaissements.</p>
+            <p>Aucun montant ne sera modifié et aucun nouvel encaissement ne sera créé. Il s’agit d’un classement interne, pas d’une écriture comptable supplémentaire.</p>
+            <p>Si un encaissement est ensuite annulé, la dette reviendra dans la liste courante.</p>
+            <form method="post" action="{% url 'credit:dette_comptabiliser' dette.pk %}">
+                {% csrf_token %}
+                <button class="dettes-button" type="submit" name="confirmer" value="oui">Confirmer la comptabilisation</button>
+            </form>
+        {% else %}
+            <p role="status">Seule une dette entièrement soldée, sans trop-perçu, peut être comptabilisée.</p>
+        {% endif %}
+        <p><a class="dettes-button dettes-button-secondary" href="{% url 'credit:dette_detail' dette.pk %}">Retour à la dette</a></p>
+    </section>
+</div>
+{% endblock %}

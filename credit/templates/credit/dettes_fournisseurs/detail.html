@@ -8,6 +8,7 @@
         rel="stylesheet"
         href="{% static 'credit/css/dettes.css' %}"
     >
+    <link rel="stylesheet" href="{% static 'credit/css/echeances.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -15,11 +16,14 @@
     <header class="page-heading">
         <h1>Dette fournisseur {{ dette.numero }}</h1>
 
-        <p>
-            Dette envers {{ fournisseur_metier.nom }},
-            datée du {{ dette.date|date:"d/m/Y" }}.
-        </p>
     </header>
+
+    {% if dette.comptabilisee_le %}
+    <div class="dettes-notice" role="status">
+        <p>Dette fournisseur comptabilisée le {{ dette.comptabilisee_le|date:"d/m/Y H:i" }}.
+        <a href="{% url 'credit:dette_fournisseur_liste' %}?vue=comptabilisees">Dettes fournisseurs comptabilisées</a></p>
+    </div>
+    {% endif %}
 
     <!-- Actions de la fiche dette -->
     <div class="dettes-toolbar">
@@ -63,6 +67,8 @@
         {% endif %}
     </div>
 
+    {% include "credit/dettes/echeance_resume.html" with circuit="fournisseur" %}
+
     <!-- Situation financière -->
     <section
         class="dettes-summary-grid"
@@ -85,9 +91,6 @@
                 <span>FCFA</span>
             </p>
 
-            <p class="dettes-note">
-                Règlements validés uniquement.
-            </p>
         </article>
 
         <article class="dettes-summary-card">
@@ -333,18 +336,6 @@
                 </tbody>
             </table>
         </div>
-
-        <p class="dettes-note">
-            Dans la liste « Actions », choisissez « Voir »
-            pour consulter un règlement ou « Annuler »
-            pour ouvrir sa page de confirmation.
-            L’annulation nécessite ensuite un motif et une validation.
-        </p>
-
-        <p class="dettes-note">
-            Les règlements annulés restent dans l’historique,
-            mais ne sont pas inclus dans le total versé.
-        </p>
 
         {% if dette.solde > 0 %}
             <div class="dettes-form-actions">

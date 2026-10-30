@@ -1,0 +1,36 @@
+<section class="echeances-dashboard" aria-label="Échéances des dettes">
+    <h2>Échéances et priorités</h2>
+    <p class="panel-note">Au {{ echeances.date_reference|date:"d/m/Y" }}</p>
+    {% for bloc in echeances.blocs %}
+    <section class="panel echeances-bloc" aria-labelledby="echeances-{{ bloc.circuit }}">
+        <header class="panel-header"><h3 id="echeances-{{ bloc.circuit }}">{{ bloc.titre }}</h3></header>
+        <div class="echeances-indicateurs">
+            {% for indicateur in bloc.indicateurs %}
+            <a class="echeance-indicateur echeance-{{ indicateur.code }}" href="{% url bloc.liste %}?echeance={{ indicateur.code }}">
+                <span>{{ indicateur.libelle }}</span>
+                <strong>{{ indicateur.montant|floatformat:"0g" }} FCFA</strong>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="table-scroll">
+            <table class="movements-table">
+                <thead><tr><th scope="col">{% if bloc.circuit == 'client' %}Client{% else %}Fournisseur{% endif %}</th><th scope="col">Dette</th><th scope="col">Reste dû</th><th scope="col">Échéance</th><th scope="col">Action</th></tr></thead>
+                <tbody>
+                {% for ligne in bloc.lignes %}
+                <tr>
+                    <td>{{ ligne.tiers.nom }}{% if not ligne.tiers.actif %} <small>(fiche inactive)</small>{% endif %}</td>
+                    <td><a href="{% url bloc.detail ligne.dette.pk %}">{{ ligne.dette.numero }}</a></td>
+                    <td class="amount">{{ ligne.dette.solde_echeance|floatformat:"0g" }} FCFA</td>
+                    <td>{% include "credit/dettes/echeance_badge.html" with dette=ligne.dette %}</td>
+                    <td>{% if ecritures_autorisees %}<a href="{% url bloc.paiement %}?dette={{ ligne.dette.pk }}">{% if bloc.circuit == 'client' %}Encaisser{% else %}Régler{% endif %}</a>{% else %}<a href="{% url bloc.detail ligne.dette.pk %}">Voir</a>{% endif %}</td>
+                </tr>
+                {% empty %}<tr><td colspan="5">Aucune dette à traiter pour le moment.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="panel-note"><a href="{% url bloc.liste %}">Voir toutes les dettes</a></p>
+    </section>
+    {% endfor %}
+
+</section>

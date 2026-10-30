@@ -15,11 +15,6 @@
     <header class="page-heading">
         <h1>Règlement fournisseur {{ reglement.numero }}</h1>
 
-        <p>
-            Versement à {{ fournisseur_metier.nom }},
-            daté du {{ reglement.date_paiement|date:"d/m/Y" }},
-            pour la dette {{ dette.numero }}.
-        </p>
     </header>
 
     {% if not ecritures_autorisees %}
@@ -220,10 +215,7 @@
                 {% endif %}
             </div>
         {% elif reglement.statut == "valide" %}
-            <p class="fournisseurs-note">
-                Ce règlement validé est inclus dans le total versé
-                au fournisseur et dans le montant réglé sur cette dette.
-            </p>
+
         {% endif %}
     </section>
 
@@ -249,10 +241,6 @@
                 <span>FCFA</span>
             </p>
 
-            <p class="fournisseurs-note">
-                Tous les règlements validés de cette dette,
-                pas uniquement le règlement affiché.
-            </p>
         </article>
 
         <article class="fournisseurs-summary-card">

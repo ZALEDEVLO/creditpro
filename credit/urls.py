@@ -1,4 +1,8 @@
 from django.urls import path
+from .planification_views import prevision_creer, prevision_action, prevision_mouvement
+from .echeance_views import echeance_modifier
+from .dette_fournisseur_comptabilisation_views import dette_fournisseur_comptabiliser
+from .dette_comptabilisation_views import dette_comptabiliser
 
 from .client_views import (
     client_creer,
@@ -319,4 +323,29 @@ urlpatterns = [
         justificatif_fournisseur_liste,
         name="justificatif_fournisseur_liste",
     ),
+]
+
+urlpatterns += [
+    path("dettes/<int:pk>/comptabiliser/", dette_comptabiliser, name="dette_comptabiliser"),
+]
+
+urlpatterns += [
+    path(
+        "dettes-fournisseurs/<int:pk>/comptabiliser/",
+        dette_fournisseur_comptabiliser,
+        name="dette_fournisseur_comptabiliser",
+    ),
+]
+
+urlpatterns += [
+    path("dettes/<int:pk>/echeance/", echeance_modifier, {"circuit": "client"}, name="dette_echeance_modifier"),
+    path("dettes-fournisseurs/<int:pk>/echeance/", echeance_modifier, {"circuit": "fournisseur"}, name="dette_fournisseur_echeance_modifier"),
+]
+
+urlpatterns += [
+    path("planification/<str:circuit>/dettes/<int:dette_pk>/ajouter/", prevision_creer, name="prevision_creer"),
+    path("planification/<int:pk>/modifier/", prevision_action, {"action": "modifier"}, name="prevision_modifier"),
+    path("planification/<int:pk>/reporter/", prevision_action, {"action": "reporter"}, name="prevision_reporter"),
+    path("planification/<int:pk>/annuler/", prevision_action, {"action": "annuler"}, name="prevision_annuler"),
+    path("planification/<int:pk>/enregistrer/", prevision_mouvement, name="prevision_mouvement"),
 ]

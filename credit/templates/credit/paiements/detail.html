@@ -15,10 +15,6 @@
     <header class="page-heading">
         <h1>Encaissement {{ paiement.numero }}</h1>
 
-        <p>
-            Paiement de {{ client_metier.nom }}
-            pour la dette {{ dette.numero }}.
-        </p>
     </header>
 
     {% if not ecritures_autorisees %}
@@ -107,18 +103,6 @@
             <span>FCFA</span>
         </p>
 
-        <p class="paiements-note">
-            {% if paiement.statut == "valide" %}
-                Ce montant est inclus dans le total reçu
-                pour cette dette.
-            {% elif paiement.statut == "annule" %}
-                Ce montant est conservé dans l’historique,
-                mais n’est plus inclus dans le total reçu.
-            {% else %}
-                Seuls les encaissements validés sont inclus
-                dans le total reçu pour cette dette.
-            {% endif %}
-        </p>
     </section>
 
     <!-- Informations du paiement -->

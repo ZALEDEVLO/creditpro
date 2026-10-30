@@ -635,6 +635,9 @@ def tableau_de_bord(request):
         .order_by("-date_paiement", "-pk")[:5]
     )
 
+    from .echeance_services import contexte_echeances
+    from .planification_services import contexte_planning_tableau
+
     contexte = {
         "proprietaire": proprietaire,
         "nombre_clients": clients.count(),
@@ -646,6 +649,8 @@ def tableau_de_bord(request):
         "derniers_encaissements": derniers_encaissements,
         "derniers_reglements": derniers_reglements,
         "mois_reference": debut_mois,
+        "echeances": contexte_echeances(proprietaire),
+        "planning_tableau": contexte_planning_tableau(proprietaire),
     }
 
     return render(

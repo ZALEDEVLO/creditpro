@@ -12,6 +12,7 @@ class DetteFournisseurForm(forms.ModelForm):
         fields = [
             "fournisseur",
             "date",
+            "date_echeance",
             "montant",
             "description",
             "note_interne",
@@ -20,6 +21,7 @@ class DetteFournisseurForm(forms.ModelForm):
         labels = {
             "fournisseur": "Fournisseur",
             "date": "Date de la dette",
+            "date_echeance": "Date d’échéance (facultative)",
             "montant": "Montant initial (FCFA)",
             "description": "Description",
             "note_interne": "Note interne",
@@ -37,6 +39,9 @@ class DetteFournisseurForm(forms.ModelForm):
                     "type": "date",
                     "class": "form-control",
                 },
+            ),
+            "date_echeance": forms.DateInput(
+                format="%Y-%m-%d", attrs={"type": "date", "class": "form-control"},
             ),
             "montant": forms.NumberInput(
                 attrs={
@@ -93,6 +98,7 @@ class DetteFournisseurForm(forms.ModelForm):
         )
 
         self.fields["date"].input_formats = ["%Y-%m-%d"]
+        self.fields["date_echeance"].input_formats = ["%Y-%m-%d"]
 
     def clean_montant(self):
         """Exige un montant entier d'au moins 1 FCFA."""

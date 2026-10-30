@@ -15,10 +15,6 @@
     <header class="page-heading">
         <h1>{{ titre }}</h1>
 
-        <p>
-            Renseignez les coordonnées du fournisseur
-            et les informations utiles à votre espace.
-        </p>
     </header>
 
     <div class="fournisseurs-toolbar">
@@ -37,10 +33,6 @@
         <h2 id="titre-formulaire">
             Informations du fournisseur
         </h2>
-
-        <p class="fournisseurs-note">
-            Les champs marqués d’un astérisque (*) sont obligatoires.
-        </p>
 
         <form
             class="fournisseurs-form"
@@ -76,18 +68,8 @@
                     {{ field }}
                     {{ field.errors }}
 
-                    {% if field.help_text %}
-                        <div class="fournisseurs-field-help">
-                            {{ field.help_text }}
-                        </div>
-                    {% endif %}
                 </div>
             {% endfor %}
-
-            <p class="fournisseurs-note">
-                Ce formulaire enregistre uniquement la fiche fournisseur.
-                Aucune dette ni aucun règlement n’est créé à cette étape.
-            </p>
 
             <div class="fournisseurs-form-actions">
                 <button

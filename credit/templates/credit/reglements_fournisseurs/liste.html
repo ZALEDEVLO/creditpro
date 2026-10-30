@@ -15,10 +15,6 @@
     <header class="page-heading">
         <h1>Règlements fournisseurs</h1>
 
-        <p>
-            Consultez les montants versés à vos fournisseurs
-            et l’historique des règlements.
-        </p>
     </header>
 
     {% if not ecritures_autorisees %}
@@ -317,29 +313,6 @@
                 </tbody>
             </table>
         </div>
-
-        <p class="fournisseurs-note">
-            Si toutes les colonnes ne sont pas visibles,
-            faites défiler le tableau horizontalement
-            pour consulter les informations à droite.
-        </p>
-
-        <p class="fournisseurs-note">
-            Les règlements annulés restent consultables dans
-            l’historique, mais ne sont pas inclus dans le total versé
-            ni dans le calcul des montants réglés sur les dettes.
-        </p>
-
-        <p class="fournisseurs-note">
-            Dans la liste « Actions », choisissez « Voir »
-            pour consulter un règlement.
-            {% if ecritures_autorisees %}
-                Pour un règlement validé, choisissez « Annuler »
-                pour ouvrir sa page de confirmation.
-                L’annulation nécessite ensuite un motif
-                et une validation.
-            {% endif %}
-        </p>
 
         <!-- Pagination avec conservation de la recherche et du statut -->
         {% if page_obj.has_other_pages %}

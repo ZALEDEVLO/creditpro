@@ -502,6 +502,10 @@ class DetteBase(models.Model):
         default=timezone.localdate,
     )
 
+    date_echeance = models.DateField(
+        "Date d'échéance", null=True, blank=True, db_index=True,
+    )
+
     montant = models.DecimalField(
         "Montant initial (FCFA)",
         max_digits=14,
@@ -556,9 +560,38 @@ class DetteBase(models.Model):
     def est_soldee(self):
         return self.solde == ZERO
 
+    @property
+    def etat_echeance(self):
+        if getattr(self, "comptabilisee_le", None) is not None:
+            return "comptabilisee"
+        solde = getattr(self, "solde_echeance", None)
+        if solde is None:
+            solde = self.solde
+        if solde == ZERO:
+            return "soldee"
+        if solde < ZERO:
+            return "excedent"
+        if self.date_echeance is None:
+            return "sans_echeance"
+        aujourd_hui = timezone.localdate()
+        if self.date_echeance < aujourd_hui:
+            return "retard"
+        if self.date_echeance == aujourd_hui:
+            return "aujourdhui"
+        return "a_venir"
+
 
 class Dette(DetteBase):
     """Dette d'un client envers le propriétaire."""
+
+    comptabilisee_le = models.DateTimeField(
+        "Date de comptabilisation",
+        null=True,
+        blank=True,
+        editable=False,
+        db_index=True,
+    )
+
 
     client = models.ForeignKey(
         Client,
@@ -582,6 +615,14 @@ class Dette(DetteBase):
 
 class DetteFournisseur(DetteBase):
     """Dette du propriétaire envers un fournisseur."""
+
+    comptabilisee_le = models.DateTimeField(
+        "Date de comptabilisation",
+        null=True,
+        blank=True,
+        editable=False,
+        db_index=True,
+    )
 
     fournisseur = models.ForeignKey(
         Fournisseur,
@@ -2253,3 +2294,5 @@ class CommandeAbonnement(models.Model):
                 })
 
 from .facturation_models import DossierFacturationAbonnement
+
+from .planification_models import AffectationPrevision, PrevisionVersement

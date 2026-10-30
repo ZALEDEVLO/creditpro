@@ -184,4 +184,30 @@ def annuler_reglement_fournisseur(
         ],
     )
 
+    # Une annulation reouvre la dette dans la liste courante.
+    if dette.comptabilisee_le is not None:
+        dette.comptabilisee_le = None
+        dette.save(update_fields=["comptabilisee_le", "modifie_le"])
+
     return reglement
+
+
+@transaction.atomic
+def comptabiliser_dette_fournisseur(*, proprietaire_id, dette_id):
+    """Classe une dette soldee sans modifier les reglements ni les montants."""
+    proprietaire = _verifier_proprietaire(proprietaire_id)
+    dette = get_object_or_404(
+        DetteFournisseur.objects.select_for_update(),
+        pk=dette_id,
+        fournisseur__proprietaire=proprietaire,
+    )
+    if dette.solde != 0:
+        raise ValidationError(
+            "Seule une dette fournisseur entièrement soldée, sans trop-versé, "
+            "peut être comptabilisée.",
+            code="dette_fournisseur_non_soldee",
+        )
+    if dette.comptabilisee_le is None:
+        dette.comptabilisee_le = timezone.now()
+        dette.save(update_fields=["comptabilisee_le", "modifie_le"])
+    return dette

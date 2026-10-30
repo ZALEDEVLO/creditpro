@@ -1,0 +1,8 @@
+<section class="dettes-panel" aria-labelledby="titre-echeance-dette">
+    <h2 id="titre-echeance-dette">Échéance de la dette</h2>
+    <p>{% include "credit/dettes/echeance_badge.html" %}</p>
+    {% if ecritures_autorisees and not dette.comptabilisee_le %}
+    <p><a class="dettes-button dettes-button-secondary" href="{% if circuit == 'client' %}{% url 'credit:dette_echeance_modifier' dette.pk %}{% else %}{% url 'credit:dette_fournisseur_echeance_modifier' dette.pk %}{% endif %}">Modifier l’échéance</a></p>
+    {% endif %}
+
+</section>

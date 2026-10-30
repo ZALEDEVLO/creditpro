@@ -1,0 +1,13 @@
+.echeances-dashboard { margin: 1.5rem 0; }
+.echeances-dashboard > h2 { margin-bottom: .5rem; }
+.echeances-bloc { margin-top: 1rem; }
+.echeances-indicateurs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+.echeance-indicateur { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; border: 1px solid #dce4e1; border-radius: .75rem; color: #173b32; background: #f7faf9; text-decoration: none; }
+.echeance-indicateur strong { font-size: 1.1rem; overflow-wrap: anywhere; }
+.echeance-indicateur:focus-visible { outline: 3px solid #08785c; outline-offset: 3px; }
+.echeance-retard { color: #8a2323; border-color: #e9baba; background: #fff5f5; }
+.echeance-aujourdhui { color: #8a460e; border-color: #edc9a7; background: #fff8ef; }
+.echeances-dashboard .table-scroll { overflow-x: auto; }
+@media (max-width: 900px) { .echeances-indicateurs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .echeances-indicateurs { grid-template-columns: 1fr; } }
+.echeance-badge { display: inline-block; margin: .2rem; padding: .2rem .5rem; border: 1px solid #dce4e1; border-radius: .4rem; font-size: .8rem; white-space: nowrap; }

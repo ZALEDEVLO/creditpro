@@ -1,0 +1,26 @@
+<section id="planning" class="planning-panel" aria-labelledby="titre-planning">
+    <h2 id="titre-planning">{% if circuit_planning == 'client' %}Encaissements prévus{% else %}Règlements prévus{% endif %}</h2>
+    <div class="planning-scroll"><table class="planning-table">
+        <thead><tr><th scope="col">Prévision</th><th scope="col">Dette</th><th scope="col">Date prévue</th><th scope="col">Prévu</th><th scope="col">Réalisé</th><th scope="col">Reste prévu</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead>
+        <tbody>{% for p in previsions %}
+        <tr>
+            <td>{{ p.numero }}</td>
+            <td><a href="{% if circuit_planning == 'client' %}{% url 'credit:dette_detail' p.dette.pk %}{% else %}{% url 'credit:dette_fournisseur_detail' p.dette.pk %}{% endif %}">{{ p.dette.numero }}</a></td>
+            <td>{{ p.date_prevue|date:"d/m/Y" }}</td><td>{{ p.montant_prevu|floatformat:"0g" }} FCFA</td><td>{{ p.montant_realise|floatformat:"0g" }} FCFA</td><td>{% if p.annule_le %}—{% else %}{{ p.reste_prevu|floatformat:"0g" }} FCFA{% endif %}</td>
+            <td><span class="planning-badge {% if p.a_revoir %}planning-alert{% endif %}">{{ p.etat_ui }}</span></td>
+            <td><div class="planning-actions">
+                {% if ecritures_autorisees %}
+                    {% if p.validable %}<a class="planning-button" href="{% url 'credit:prevision_mouvement' p.pk %}">{% if circuit_planning == 'client' %}Enregistrer l’encaissement{% else %}Enregistrer le règlement{% endif %}</a>{% endif %}
+                    {% if p.modifiable %}<a href="{% url 'credit:prevision_modifier' p.pk %}">Modifier</a><a href="{% url 'credit:prevision_reporter' p.pk %}">Reporter</a>{% endif %}
+                    {% if p.annulable %}<a href="{% url 'credit:prevision_annuler' p.pk %}">Annuler la prévision</a>{% endif %}
+                {% endif %}
+                <details><summary>Détails</summary>
+                    {% if p.mode_envisage %}<p>{{ p.get_mode_envisage_display }}</p>{% endif %}
+                    {% if p.note %}<div>{{ p.note|linebreaks }}</div>{% endif %}
+                    {% if p.motif_annulation %}<p>{{ p.motif_annulation }}</p>{% endif %}
+                    <ul>{% for evenement in p.historique %}<li>{{ evenement.action }} — {{ evenement.date }}{% if evenement.ancienne_date %} : {{ evenement.ancienne_date }} → {{ evenement.date_prevue }}{% endif %}{% if evenement.mouvement %} : {{ evenement.mouvement }}{% endif %}</li>{% endfor %}</ul>
+                </details>
+            </div></td>
+        </tr>{% empty %}<tr><td colspan="8">Aucune prévision.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>

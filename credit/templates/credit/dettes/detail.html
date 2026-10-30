@@ -8,6 +8,7 @@
         rel="stylesheet"
         href="{% static 'credit/css/dettes.css' %}"
     >
+    <link rel="stylesheet" href="{% static 'credit/css/echeances.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -15,11 +16,14 @@
     <header class="page-heading">
         <h1>Dette {{ dette.numero }}</h1>
 
-        <p>
-            Dette de {{ client_metier.nom }},
-            datée du {{ dette.date|date:"d/m/Y" }}.
-        </p>
     </header>
+
+    {% if dette.comptabilisee_le %}
+    <div class="dettes-notice" role="status">
+        <p>Dette comptabilisée le {{ dette.comptabilisee_le|date:"d/m/Y H:i" }}.
+        <a href="{% url 'credit:dette_liste' %}?vue=comptabilisees">Dettes comptabilisées</a></p>
+    </div>
+    {% endif %}
 
     <!-- Actions de la fiche dette -->
     <div class="dettes-toolbar">
@@ -61,6 +65,8 @@
         {% endif %}
     </div>
 
+    {% include "credit/dettes/echeance_resume.html" with circuit="client" %}
+
     <!-- Situation financière -->
     <section
         class="dettes-summary-grid"
@@ -83,9 +89,6 @@
                 <span>FCFA</span>
             </p>
 
-            <p class="dettes-note">
-                Encaissements validés uniquement.
-            </p>
         </article>
 
         <article class="dettes-summary-card">
@@ -323,18 +326,6 @@
                 </tbody>
             </table>
         </div>
-
-        <p class="dettes-note">
-            Dans la liste « Actions », choisissez « Voir »
-            pour consulter un encaissement ou « Annuler »
-            pour ouvrir sa page de confirmation.
-            L’annulation nécessite ensuite un motif.
-        </p>
-
-        <p class="dettes-note">
-            Les encaissements annulés restent dans l’historique,
-            mais ne sont pas inclus dans le total reçu.
-        </p>
 
         {% if dette.solde > 0 %}
             <div class="dettes-form-actions">
