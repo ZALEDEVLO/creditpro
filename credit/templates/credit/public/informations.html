@@ -1,0 +1,320 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+
+    <title>Informations — CréditPro</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="{% static 'credit/images/logo-creditpro.png' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/accueil_public.css' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/informations.css' %}"
+    >
+</head>
+
+<body class="page-informations">
+    <a class="skip-link" href="#contenu-principal">
+        Aller au contenu
+    </a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a
+                class="brand"
+                href="{% url 'credit:accueil_public' %}"
+                aria-label="CréditPro — Accueil"
+            >
+                Crédit<span>Pro</span>
+            </a>
+
+            <nav class="header-nav" aria-label="Navigation principale">
+                <a href="{% url 'credit:accueil_public' %}">
+                    Accueil
+                </a>
+
+                {% if request.user.is_authenticated %}
+                    <a
+                        class="button button-primary"
+                        href="{% url 'credit:tableau_de_bord' %}"
+                    >
+                        Mon espace
+                    </a>
+                {% else %}
+                    <a href="{% url 'credit:connexion' %}">
+                        Se connecter
+                    </a>
+
+                    <a
+                        class="button button-primary"
+                        href="{% url 'credit:inscription' %}"
+                    >
+                        Créer un compte
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenu-principal" class="informations-main">
+        <div class="informations-container">
+            <header class="informations-intro">
+                <p class="informations-eyebrow">
+                    Informations et contact
+                </p>
+
+                <h1>Informations sur CréditPro</h1>
+
+                <p class="informations-description">
+                    L’essentiel sur les abonnements, les remboursements
+                    et l’utilisation de vos données.
+                    Retrouvez également nos coordonnées de contact.
+                </p>
+            </header>
+
+            <aside
+                class="informations-notice"
+                aria-labelledby="statut-informations"
+            >
+                <span class="notice-marker" aria-hidden="true"></span>
+
+                <div>
+                    <h2 id="statut-informations">
+                        Document préparatoire
+                    </h2>
+
+                    <p>
+                        Certaines informations restent à compléter
+                        avant l’ouverture commerciale.
+                        Aucune acceptation n’est enregistrée.
+                    </p>
+                </div>
+            </aside>
+
+            <div class="informations-articles">
+                <article
+                    id="abonnement"
+                    class="information-card"
+                    aria-labelledby="abonnement-title"
+                >
+                    <header class="information-card-header">
+                        <span class="information-number" aria-hidden="true">
+                            01
+                        </span>
+
+                        <div>
+                            <p class="information-category">
+                                Accès au service
+                            </p>
+
+                            <h2 id="abonnement-title">
+                                Abonnement
+                            </h2>
+                        </div>
+                    </header>
+
+                    <div class="information-card-body">
+                        <p>
+                            L’abonnement concerne l’accès aux fonctionnalités
+                            de gestion de CréditPro. Il est distinct des
+                            dettes et règlements enregistrés dans votre
+                            activité.
+                        </p>
+
+                        <p>
+                            Les prix, durées d’accès et conditions de
+                            résiliation restent à finaliser avant toute
+                            commande.
+                        </p>
+
+                        <div class="information-note">
+                            <p>
+                                La création d’un compte n’autorise
+                                aucun débit automatique.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <article
+                    id="remboursement"
+                    class="information-card"
+                    aria-labelledby="remboursement-title"
+                >
+                    <header class="information-card-header">
+                        <span class="information-number" aria-hidden="true">
+                            02
+                        </span>
+
+                        <div>
+                            <p class="information-category">
+                                Questions de paiement
+                            </p>
+
+                            <h2 id="remboursement-title">
+                                Remboursement
+                            </h2>
+                        </div>
+                    </header>
+
+                    <div class="information-card-body">
+                        <p>
+                            Les conditions et délais de remboursement
+                            seront précisés avant l’ouverture des paiements,
+                            notamment pour les doubles paiements et les
+                            débits sans attribution d’accès.
+                        </p>
+
+                        <p>
+                            Pour toute question, contactez
+                            <a href="mailto:creditprogestion@gmail.com">
+                                creditprogestion@gmail.com</a>.
+                        </p>
+
+                        <div class="information-note">
+                            <p>
+                                Ne transmettez jamais vos mots de passe
+                                ni vos codes de validation.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <article
+                    id="confidentialite"
+                    class="information-card"
+                    aria-labelledby="confidentialite-title"
+                >
+                    <header class="information-card-header">
+                        <span class="information-number" aria-hidden="true">
+                            03
+                        </span>
+
+                        <div>
+                            <p class="information-category">
+                                Données personnelles
+                            </p>
+
+                            <h2 id="confidentialite-title">
+                                Confidentialité
+                            </h2>
+                        </div>
+                    </header>
+
+                    <div class="information-card-body">
+                        <p>
+                            CréditPro utilise les informations du compte
+                            pour gérer l’accès, vérifier l’adresse e-mail
+                            et permettre le suivi des opérations enregistrées.
+                            Des prestataires techniques interviennent pour
+                            l’hébergement et l’envoi des e-mails.
+                        </p>
+
+                        <p>
+                            Aucun outil publicitaire ou de mesure d’audience
+                            externe n’a été déclaré par l’exploitant.
+                            Les durées de conservation, les lieux de
+                            traitement et les modalités d’exercice des
+                            droits restent à préciser.
+                        </p>
+
+                        <p>
+                            Pour toute question sur vos données :
+                            <a href="mailto:creditprogestion@gmail.com">
+                                creditprogestion@gmail.com</a>.
+                        </p>
+                    </div>
+                </article>
+
+                <article
+                    id="mentions-legales"
+                    class="information-card"
+                    aria-labelledby="contact-title"
+                >
+                    <header class="information-card-header">
+                        <span class="information-number" aria-hidden="true">
+                            04
+                        </span>
+
+                        <div>
+                            <p class="information-category">
+                                Nous joindre
+                            </p>
+
+                            <h2 id="contact-title">
+                                Contact
+                            </h2>
+                        </div>
+                    </header>
+
+                    <div class="information-card-body">
+                        <div class="identity-block">
+                            <p class="identity-name">MAMADOU SALIOU SOW</p>
+                            <p>Dakar, Castors, rue A, Sénégal.</p>
+                        </div>
+
+                        <dl class="contact-details">
+                            <div>
+                                <dt>E-mail</dt>
+
+                                <dd>
+                                    <a href="mailto:creditprogestion@gmail.com">
+                                        creditprogestion@gmail.com
+                                    </a>
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Téléphone</dt>
+
+                                <dd>
+                                    <a href="tel:+221781176883">
+                                        +221 78 117 68 83
+                                    </a>
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <p>
+                            L’application est hébergée sur PythonAnywhere.
+                            Les coordonnées complètes de l’hébergeur et
+                            les références d’immatriculation de l’exploitant
+                            restent à compléter.
+                        </p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="informations-return">
+                <a
+                    class="informations-back-link"
+                    href="{% url 'credit:accueil_public' %}"
+                >
+                    <span aria-hidden="true">←</span>
+                    Retour à l’accueil
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container informations-footer">
+            <p class="informations-footer-brand">CréditPro</p>
+
+            {% include "credit/public/liens_juridiques.html" %}
+        </div>
+    </footer>
+</body>
+</html>

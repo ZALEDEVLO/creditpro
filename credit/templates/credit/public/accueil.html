@@ -1,0 +1,403 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta
+        name="description"
+        content="CréditPro vous aide à suivre vos clients, fournisseurs, dettes, règlements et échéances dans un même espace."
+    >
+
+    <title>CréditPro — Simplifiez le suivi de votre activité</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="{% static 'credit/images/logo-creditpro.png' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/accueil_public.css' %}"
+    >
+</head>
+
+<body>
+    <a class="skip-link" href="#contenu-principal">
+        Aller au contenu
+    </a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a
+                class="brand"
+                href="{% url 'credit:accueil_public' %}"
+                aria-label="CréditPro — Accueil"
+            >
+                Crédit<span>Pro</span>
+            </a>
+
+            <nav class="header-nav" aria-label="Navigation principale">
+                <a href="#fonctionnalites">
+                    Fonctionnalités
+                </a>
+
+                <a href="#fonctionnement">
+                    Comment ça marche
+                </a>
+
+                {% if request.user.is_authenticated %}
+                    <a
+                        class="button button-primary"
+                        href="{% url 'credit:tableau_de_bord' %}"
+                    >
+                        Accéder à mon espace
+                    </a>
+                {% else %}
+                    <a href="{% url 'credit:connexion' %}">
+                        Se connecter
+                    </a>
+
+                    <a
+                        class="button button-primary"
+                        href="{% url 'credit:inscription' %}"
+                    >
+                        Créer un compte
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenu-principal">
+        <section class="hero">
+            <div class="container hero-grid">
+                <div>
+                    <p class="eyebrow">
+                        Une gestion plus claire, au quotidien
+                    </p>
+
+                    <h1>
+                        Gardez une vision claire de vos dettes
+                        et de vos règlements.
+                    </h1>
+
+                    <p class="hero-description">
+                        Retrouvez vos clients, vos fournisseurs,
+                        les montants à recevoir et les sommes à régler
+                        dans un même espace de gestion.
+                    </p>
+
+                    <div class="actions">
+                        {% if request.user.is_authenticated %}
+                            <a
+                                class="button button-primary"
+                                href="{% url 'credit:tableau_de_bord' %}"
+                            >
+                                Ouvrir mon tableau de bord
+                            </a>
+                        {% else %}
+                            <a
+                                class="button button-primary"
+                                href="{% url 'credit:inscription' %}"
+                            >
+                                Créer mon compte
+                            </a>
+
+                            <a
+                                class="button button-secondary"
+                                href="{% url 'credit:connexion' %}"
+                            >
+                                J’ai déjà un compte
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <p class="hero-note">
+                        Pour les personnes et les entreprises qui
+                        souhaitent mieux organiser le suivi de leur activité.
+                    </p>
+                </div>
+
+                <aside class="overview" aria-labelledby="overview-title">
+                    <p class="eyebrow">
+                        Votre activité, mieux organisée
+                    </p>
+
+                    <h2 id="overview-title">
+                        L’essentiel à portée de main
+                    </h2>
+
+                    <ul class="overview-list">
+                        <li>
+                            <span class="number" aria-hidden="true">
+                                01
+                            </span>
+
+                            <div>
+                                <h3>
+                                    Ce que vos clients vous doivent
+                                </h3>
+
+                                <p>
+                                    Suivez les dettes et les encaissements
+                                    que vous enregistrez.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="number" aria-hidden="true">
+                                02
+                            </span>
+
+                            <div>
+                                <h3>
+                                    Ce que vous devez à vos fournisseurs
+                                </h3>
+
+                                <p>
+                                    Retrouvez les règlements effectués
+                                    et les soldes restants.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="number" aria-hidden="true">
+                                03
+                            </span>
+
+                            <div>
+                                <h3>
+                                    Les échéances à préparer
+                                </h3>
+
+                                <p>
+                                    Organisez les versements prévus
+                                    et consultez leur avancement.
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                </aside>
+            </div>
+        </section>
+
+        <section class="section" id="fonctionnalites">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">
+                        Les fonctionnalités
+                    </p>
+
+                    <h2>
+                        Un suivi structuré de vos opérations
+                    </h2>
+
+                    <p>
+                        Séparez les opérations clients et fournisseurs,
+                        tout en gardant une vue d’ensemble.
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+                    <article class="card">
+                        <h3>Clients et fournisseurs</h3>
+
+                        <p>
+                            Centralisez leurs fiches et retrouvez
+                            l’historique de leurs opérations.
+                        </p>
+                    </article>
+
+                    <article class="card">
+                        <h3>Dettes et soldes</h3>
+
+                        <p>
+                            Enregistrez les montants et suivez
+                            les soldes à recevoir ou à régler.
+                        </p>
+                    </article>
+
+                    <article class="card">
+                        <h3>Encaissements et règlements</h3>
+
+                        <p>
+                            Consignez les versements réalisés
+                            et rattachez-les aux dettes concernées.
+                        </p>
+                    </article>
+
+                    <article class="card">
+                        <h3>Échéances et planification</h3>
+
+                        <p>
+                            Retrouvez les dates importantes
+                            et préparez les versements à venir.
+                        </p>
+                    </article>
+
+                    <article class="card">
+                        <h3>Documents de suivi</h3>
+
+                        <p>
+                            Retrouvez les reçus et justificatifs
+                            proposés dans votre espace de gestion.
+                        </p>
+                    </article>
+
+                    <article class="card">
+                        <h3>Tableau de bord</h3>
+
+                        <p>
+                            Consultez les indicateurs et les mouvements
+                            utiles au suivi de votre activité.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section-soft" id="fonctionnement">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">
+                        Comment ça marche
+                    </p>
+
+                    <h2>
+                        Commencez avec un parcours simple
+                    </h2>
+                </div>
+
+                <ol class="steps">
+                    <li class="card">
+                        <h3>Créez votre compte</h3>
+
+                        <p>
+                            Inscrivez-vous et suivez les étapes
+                            de vérification de votre adresse e-mail.
+                        </p>
+                    </li>
+
+                    <li class="card">
+                        <h3>Organisez votre espace</h3>
+
+                        <p>
+                            Renseignez votre profil et les informations
+                            utiles à votre activité.
+                        </p>
+                    </li>
+
+                    <li class="card">
+                        <h3>Suivez vos opérations</h3>
+
+                        <p>
+                            Utilisez les fonctionnalités disponibles
+                            selon les droits d’accès de votre compte.
+                        </p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container faq-container">
+                <div class="section-heading">
+                    <p class="eyebrow">
+                        Questions fréquentes
+                    </p>
+
+                    <h2>
+                        Comprendre CréditPro
+                    </h2>
+                </div>
+
+                <details class="faq">
+                    <summary>
+                        CréditPro accorde-t-il des prêts ?
+                    </summary>
+
+                    <p>
+                        Les fonctionnalités présentées ici servent à
+                        enregistrer et à suivre les dettes et règlements
+                        de votre activité. Elles ne constituent pas
+                        une offre de financement.
+                    </p>
+                </details>
+
+                <details class="faq">
+                    <summary>
+                        Enregistrer un encaissement déclenche-t-il
+                        un paiement en ligne ?
+                    </summary>
+
+                    <p>
+                        Non. Enregistrer un encaissement consigne
+                        une opération dans votre suivi de gestion.
+                        Cela ne déclenche pas un débit et ne constitue
+                        pas une confirmation du prestataire de paiement.
+                    </p>
+                </details>
+
+                <details class="faq">
+                    <summary>
+                        Où consulter les conditions d’accès ?
+                    </summary>
+
+                    <p>
+                        Votre espace abonnement présente les informations
+                        d’accès de votre compte. Aucun tarif ni aucune
+                        durée d’essai ne sont garantis par cette page
+                        de présentation.
+                    </p>
+                </details>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="closing">
+                <div>
+                    <h2>
+                        Une activité mieux suivie commence ici.
+                    </h2>
+
+                    <p>
+                        Retrouvez vos informations de gestion
+                        dans un espace organisé.
+                    </p>
+                </div>
+
+                {% if request.user.is_authenticated %}
+                    <a
+                        class="button button-light"
+                        href="{% url 'credit:tableau_de_bord' %}"
+                    >
+                        Accéder à mon espace
+                    </a>
+                {% else %}
+                    <a
+                        class="button button-light"
+                        href="{% url 'credit:inscription' %}"
+                    >
+                        Créer un compte
+                    </a>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container informations-footer">
+            <p class="informations-footer-brand">
+                CréditPro
+            </p>
+
+            {% include "credit/public/liens_juridiques.html" %}
+        </div>
+    </footer>
+</body>
+</html>

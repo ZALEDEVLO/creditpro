@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+
+    <title>{{ document.titre }} — CréditPro</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="{% static 'credit/images/logo-creditpro.png' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'credit/css/accueil_public.css' %}"
+    >
+</head>
+<body>
+    <a class="skip-link" href="#contenu-principal">
+        Aller au contenu
+    </a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a
+                class="brand"
+                href="{% url 'credit:accueil_public' %}"
+                aria-label="CréditPro — Accueil"
+            >
+                Crédit<span>Pro</span>
+            </a>
+
+            <nav class="header-nav" aria-label="Navigation principale">
+                <a href="{% url 'credit:accueil_public' %}">
+                    Accueil
+                </a>
+
+                {% if request.user.is_authenticated %}
+                    <a
+                        class="button button-primary"
+                        href="{% url 'credit:tableau_de_bord' %}"
+                    >
+                        Accéder à mon espace
+                    </a>
+                {% else %}
+                    <a href="{% url 'credit:connexion' %}">
+                        Se connecter
+                    </a>
+
+                    <a
+                        class="button button-primary"
+                        href="{% url 'credit:inscription' %}"
+                    >
+                        Créer un compte
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenu-principal" class="container section">
+        <div class="faq-container">
+            <h1>{{ document.titre }}</h1>
+
+            <aside class="card" aria-label="Statut du document">
+                {% if document.statut %}
+                    <p>{{ document.statut }}</p>
+                {% endif %}
+
+                <p>
+                    Document préparatoire : les informations et conditions
+                    doivent être finalisées avant l’ouverture commerciale.
+                    Aucune acceptation de ce projet n’est enregistrée.
+                </p>
+            </aside>
+
+            {% for titre, paragraphes in document.sections %}
+                <section class="faq">
+                    <h2>{{ titre }}</h2>
+
+                    {% for paragraphe in paragraphes %}
+                        <p>{{ paragraphe }}</p>
+                    {% endfor %}
+                </section>
+            {% endfor %}
+
+            <section class="section" aria-labelledby="contact-title">
+                <h2 id="contact-title">Contacter CréditPro</h2>
+
+                <p>
+                    <a href="mailto:creditprogestion@gmail.com">
+                        creditprogestion@gmail.com
+                    </a>
+                </p>
+
+                <p>
+                    <a href="tel:+221781176883">
+                        +221 78 117 68 83
+                    </a>
+                </p>
+            </section>
+
+            <p>
+                <a href="{% url 'credit:accueil_public' %}">
+                    Retour à l’accueil
+                </a>
+            </p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="footer-small">
+                Exploitant : MAMADOU SALIOU SOW —
+                Entreprise individuelle, Sénégal.
+            </p>
+
+            {% include "credit/public/liens_juridiques.html" %}
+        </div>
+    </footer>
+</body>
+</html>

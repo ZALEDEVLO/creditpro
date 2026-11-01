@@ -1,8 +1,14 @@
 from django.urls import path
+from .public_views import accueil_public
 from .planification_views import prevision_creer, prevision_action, prevision_mouvement
 from .echeance_views import echeance_modifier
 from .dette_fournisseur_comptabilisation_views import dette_fournisseur_comptabiliser
 from .dette_comptabilisation_views import dette_comptabiliser
+
+from .juridique_views import (
+    document_juridique,
+    informations_publiques,
+)
 
 from .client_views import (
     client_creer,
@@ -72,14 +78,18 @@ app_name = "credit"
 
 urlpatterns = [
     # ==================================================
-    # TABLEAU DE BORD
+    # ACCUEIL PUBLIC ET TABLEAU DE BORD
     # ==================================================
     path(
         "",
+        accueil_public,
+        name="accueil_public",
+    ),
+    path(
+        "tableau-de-bord/",
         tableau_de_bord,
         name="tableau_de_bord",
     ),
-
     # ==================================================
     # MON ESPACE
     # ==================================================
@@ -348,4 +358,17 @@ urlpatterns += [
     path("planification/<int:pk>/reporter/", prevision_action, {"action": "reporter"}, name="prevision_reporter"),
     path("planification/<int:pk>/annuler/", prevision_action, {"action": "annuler"}, name="prevision_annuler"),
     path("planification/<int:pk>/enregistrer/", prevision_mouvement, name="prevision_mouvement"),
+]
+
+urlpatterns += [
+    path(
+        "informations/",
+        informations_publiques,
+        name="informations_publiques",
+    ),
+    path(
+        "informations/<slug:document>/",
+        document_juridique,
+        name="document_juridique",
+    ),
 ]
