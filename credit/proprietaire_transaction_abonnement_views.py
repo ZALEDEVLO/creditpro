@@ -78,9 +78,6 @@ def _indisponible(request, proprietaire, paiement=None):
 @require_POST
 @csrf_protect
 def proprietaire_transaction_preparer(request):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_transaction_preparer as _vue_paytech
-        return _vue_paytech(request)
     proprietaire = _proprietaire_de_la_requete(request)
     if not _paiement_active():
         return _indisponible(request, proprietaire)
@@ -99,9 +96,6 @@ def proprietaire_transaction_preparer(request):
 @login_required(login_url='credit:connexion')
 @require_GET
 def proprietaire_transaction_detail(request, pk):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_transaction_detail as _vue_paytech
-        return _vue_paytech(request, pk)
     proprietaire = _proprietaire_de_la_requete(request)
     paiement = _transaction_du_proprietaire(proprietaire, pk)
     return _afficher(request, proprietaire, paiement=paiement)
@@ -111,9 +105,6 @@ def proprietaire_transaction_detail(request, pk):
 @require_POST
 @csrf_protect
 def proprietaire_transaction_choisir_moyen(request, pk):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_transaction_choisir_moyen as _vue_paytech
-        return _vue_paytech(request, pk)
     proprietaire = _proprietaire_de_la_requete(request)
     paiement = _transaction_du_proprietaire(proprietaire, pk)
     if not _paiement_active():
@@ -136,9 +127,6 @@ def proprietaire_transaction_choisir_moyen(request, pk):
 @require_POST
 @csrf_protect
 def proprietaire_transaction_lancer_paiement(request, pk):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_transaction_lancer_paiement as _vue_paytech
-        return _vue_paytech(request, pk)
     proprietaire = _proprietaire_de_la_requete(request)
     paiement = _transaction_du_proprietaire(proprietaire, pk)
     if not _paiement_active():
@@ -166,9 +154,6 @@ def proprietaire_transaction_lancer_paiement(request, pk):
 @require_POST
 @csrf_protect
 def proprietaire_transaction_verifier(request, pk):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_transaction_verifier as _vue_paytech
-        return _vue_paytech(request, pk)
     proprietaire = _proprietaire_de_la_requete(request)
     paiement = _transaction_du_proprietaire(proprietaire, pk)
     if not _paiement_active():
@@ -201,9 +186,6 @@ def proprietaire_transaction_verifier(request, pk):
 @login_required(login_url='credit:connexion')
 @require_GET
 def proprietaire_transaction_retour(request, pk):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_transaction_retour as _vue_paytech
-        return _vue_paytech(request, pk)
     proprietaire = _proprietaire_de_la_requete(request)
     paiement = _transaction_du_proprietaire(proprietaire, pk)
     return _afficher(request, proprietaire, paiement=paiement, erreurs=['Retour du prestataire : utilisez la verification pour actualiser le statut.'])
@@ -212,9 +194,6 @@ def proprietaire_transaction_retour(request, pk):
 @login_required(login_url='credit:connexion')
 @require_GET
 def proprietaire_transaction_annulation(request, pk):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_transaction_annulation as _vue_paytech
-        return _vue_paytech(request, pk)
     proprietaire = _proprietaire_de_la_requete(request)
     paiement = _transaction_du_proprietaire(proprietaire, pk)
     return _afficher(request, proprietaire, paiement=paiement, erreurs=["Parcours interrompu : le statut du paiement n'a pas ete modifie par ce retour."])
@@ -223,9 +202,6 @@ def proprietaire_transaction_annulation(request, pk):
 @login_required(login_url='credit:connexion')
 @require_GET
 def proprietaire_abonnement_offres_live(request):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_abonnement_offres_live as _vue_paytech
-        return _vue_paytech(request)
     if mode_configure() == 'test':
         from .proprietaire_abonnement_views import proprietaire_abonnement_offres
         return proprietaire_abonnement_offres(request)
@@ -239,9 +215,6 @@ def proprietaire_abonnement_offres_live(request):
 @require_POST
 @csrf_protect
 def proprietaire_transaction_reessayer(request, pk):
-    if getattr(settings, 'PAYTECH_OWNER_FLOW_ENABLED', False) is True:
-        from .proprietaire_paytech_transaction_views import proprietaire_transaction_reessayer as _vue_paytech
-        return _vue_paytech(request, pk)
     proprietaire = _proprietaire_de_la_requete(request)
     paiement = _transaction_du_proprietaire(proprietaire, pk)
     if not _paiement_active():
@@ -261,4 +234,3 @@ def proprietaire_transaction_reessayer(request, pk):
     else:
         messages.info(request, 'Une tentative existe deja : poursuivez depuis cette page.')
     return redirect('proprietaire_abonnement:transaction_detail', pk=suivante.pk)
-PAYTECH_OWNER_ROUTAGE_V1 = True

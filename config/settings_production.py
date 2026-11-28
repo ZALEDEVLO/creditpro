@@ -120,5 +120,3 @@ SECURE_HSTS_PRELOAD = False
 
 # Activation live explicite, independante des variables du sandbox.
 
-# Profils PayTech prepares, inactifs par defaut.
-from .paytech_reglages_production import *

@@ -3,6 +3,8 @@
 Aucun PDF, numero de facture, traitement fiscal ou appel PayTech.
 L'appelant controle l'acces et fournit les identifiants depuis le serveur.
 """
+import re
+
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.validators import validate_email
@@ -12,7 +14,12 @@ from .models import (
     CommandeAbonnement, DossierFacturationAbonnement, Proprietaire,
     TransactionAbonnement,
 )
-from .paytech_services import token_valide
+
+
+def token_valide(token):
+    # Verification de format reprise de l'ancien module PayTech.
+    return isinstance(token, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,255}", token) is not None
+
 
 CHAMPS_COMMANDE = (
     "proprietaire_id", "offre_id", "nom_offre_applique", "type_offre_applique",

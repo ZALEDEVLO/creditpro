@@ -9,9 +9,6 @@ from .paydunya_configuration import environnement_configure, mode_configure
 from .paydunya_protocol import liens_facture
 
 def contexte_reprise(paiement, *, prestataire='paydunya'):
-    if prestataire == 'paytech':
-        from .paytech_reprise_affichage import contexte_reprise_paytech
-        return contexte_reprise_paytech(paiement)
     resultat = dict(reprise_disponible=False, reprise_risque=False, reprise_message='', tentative_recente=None, tentatives_commande=[], commande_payee=False, tentative_courante=True, paiement_supplementaire=False)
     if prestataire != 'paydunya' or (paiement is not None and paiement.prestataire != 'paydunya'):
         resultat.update(tentative_courante=False, reprise_message='Ce paiement appartient a un autre parcours.')
@@ -54,4 +51,3 @@ def contexte_reprise(paiement, *, prestataire='paydunya'):
     messages = {'attendre': 'Une creation est encore recente. Attendez avant un nouvel essai.', 'confirmer_risque': 'Une ancienne facture peut encore etre payable. Verifiez vos debits et acceptez explicitement le risque avant de reessayer.', 'examiner': 'Cette commande necessite un examen avant une nouvelle tentative.', 'verifier_attribution': 'Un paiement est deja confirme pour cet achat. Ne payez pas de nouveau.'}
     resultat.update(reprise_disponible=decision.action in {'nouvelle_tentative', 'confirmer_risque'}, reprise_message=messages.get(decision.action, ''))
     return resultat
-PAYTECH_REPRISE_ROUTAGE_V1 = True

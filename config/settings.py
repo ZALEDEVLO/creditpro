@@ -369,4 +369,3 @@ CSRF_TRUSTED_ORIGINS = [
 # Les restrictions de production sont definies dans settings_production.py.
 # Aucun paiement live n'est autorise par la configuration locale.
 
-from .paytech_reglages_locaux import *

@@ -30,9 +30,6 @@ def reprendre_transaction_abonnement(*, proprietaire_id, transaction_id, risque_
     l'ancienne tentative retrouve la derniere preparation au lieu d'en creer
     une autre. Le verrou proprietaire serialise preparation et reprise.
     """
-    if prestataire == 'paytech':
-        from .paytech_reprise_services import reprendre_transaction_abonnement_paytech
-        return reprendre_transaction_abonnement_paytech(proprietaire_id=proprietaire_id, transaction_id=transaction_id, risque_accepte=risque_accepte)
     if prestataire != 'paydunya':
         raise ValidationError('Prestataire invalide.', code='prestataire_invalide')
     if type(risque_accepte) is not bool:
@@ -80,4 +77,3 @@ def reprendre_transaction_abonnement(*, proprietaire_id, transaction_id, risque_
         raise ValidationError('Une ancienne facture en attente doit etre rapprochee.', code='ancienne_facture_en_attente')
     paiement = _creer_tentative_commande_verrouillee(commande, proprietaire)
     return (paiement, True)
-PAYTECH_REPRISE_ROUTAGE_V1 = True

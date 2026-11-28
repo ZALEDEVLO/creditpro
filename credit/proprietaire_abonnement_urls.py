@@ -8,9 +8,6 @@ urlpatterns = [path('', proprietaire_abonnement, name='detail'), path('offres/',
 from django.urls import path as _path_reprise
 from .proprietaire_transaction_abonnement_views import proprietaire_transaction_reessayer as _vue_reessayer
 urlpatterns += [_path_reprise('transactions/<uuid:pk>/reessayer/', _vue_reessayer, name='transaction_reessayer')]
-from .paytech_ipn_views import paytech_ipn
-urlpatterns += [path('paytech/ipn/', paytech_ipn, name='paytech_ipn')]
-PAYTECH_IPN_ROUTE_V1 = True
 
 from .facturation_apercu_views import dossier_facturation_apercu
 urlpatterns += [path("facturation/dossiers/<uuid:pk>/apercu/", dossier_facturation_apercu, name="dossier_facturation_apercu")]
