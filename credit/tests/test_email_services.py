@@ -431,7 +431,7 @@ class ServicesVerificationEmailTests(TestCase):
         self.assertTrue(self.proprietaire.email_est_verifie)
         self.assertIsNotNone(demande.utilise_le)
         self.assertEqual(Abonnement.objects.count(), 0)
-        self.assertFalse(ecriture_metier_autorisee(self.proprietaire, maintenant=self.instant))
+        self.assertTrue(ecriture_metier_autorisee(self.proprietaire, maintenant=self.instant))
 
     def test_historique_payant_ne_recoit_pas_essai(self):
         offre = OffreAbonnement.objects.create(

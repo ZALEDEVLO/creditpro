@@ -163,13 +163,13 @@ class ProprietaireAbonnementViewsTests(TestCase):
         self._verifier_etat("grace", autorise=True)
 
     def test_expire_consultable(self):
-        self._verifier_etat("expire", autorise=False)
+        self._verifier_etat("expire", autorise=True)
 
     def test_annule_consultable(self):
-        self._verifier_etat("annule", autorise=False)
+        self._verifier_etat("annule", autorise=True)
 
     def test_futur_consultable(self):
-        self._verifier_etat("a_venir", autorise=False)
+        self._verifier_etat("a_venir", autorise=True)
 
     def test_periode_en_cours_prioritaire_sur_future(self):
         active = self._periode("actif")

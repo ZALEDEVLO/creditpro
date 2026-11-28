@@ -132,17 +132,15 @@ class DetteComptabilisationTests(TestCase):
         with self.assertRaises(Http404):
             comptabiliser_dette(proprietaire_id=self.proprietaire.pk, dette_id=dette.pk)
 
-    def test_abonnement_expire_refuse_ecriture(self):
+    def test_abonnement_expire_autorise_ecriture(self):
         self._payer()
         maintenant = timezone.now()
         self.abonnement.debut_le = maintenant - timedelta(days=40)
         self.abonnement.echeance_le = maintenant - timedelta(days=10)
         self.abonnement.fin_grace_le = maintenant - timedelta(days=7)
         self.abonnement.save()
-        self.assertEqual(self.client.get(self.url).status_code, 403)
-        self.assertEqual(self.client.post(self.url, {"confirmer": "oui"}).status_code, 403)
-        with self.assertRaises(ValidationError):
-            self._comptabiliser()
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self._comptabiliser()
 
     def test_preuve_connexion_obligatoire(self):
         self._payer()

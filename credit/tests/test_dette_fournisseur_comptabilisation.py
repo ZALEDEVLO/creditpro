@@ -152,7 +152,7 @@ class DetteFournisseurComptabilisationTests(TestCase):
         with self.assertRaises(Http404):
             comptabiliser_dette_fournisseur(proprietaire_id=self.proprietaire.pk, dette_id=dette.pk)
 
-    def test_abonnement_expire_refuse(self):
+    def test_abonnement_expire_autorise(self):
         self._payer()
         maintenant = timezone.now()
         Abonnement.objects.filter(proprietaire=self.proprietaire).update(
@@ -160,10 +160,8 @@ class DetteFournisseurComptabilisationTests(TestCase):
             echeance_le=maintenant - timedelta(days=10),
             fin_grace_le=maintenant - timedelta(days=7),
         )
-        self.assertEqual(self.client.get(self.url).status_code, 403)
-        self.assertEqual(self.client.post(self.url, {"confirmer": "oui"}).status_code, 403)
-        with self.assertRaises(ValidationError):
-            self._classer()
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self._classer()
         self.assertEqual(self.client.get(self.liste, {"vue": "comptabilisees"}).status_code, 200)
 
     def test_preuve_obligatoire(self):

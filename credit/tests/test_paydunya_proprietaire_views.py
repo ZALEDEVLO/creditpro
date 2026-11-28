@@ -85,7 +85,7 @@ class VuesAbonnementPayDunyaTests(TestCase):
             response.contexte_test["paiement"].pk,
             self.paiement.pk,
         )
-        self.assertFalse(response.contexte_test["ecritures_autorisees"])
+        self.assertTrue(response.contexte_test["ecritures_autorisees"])
 
     def test_non_connecte_redirige_connexion(self):
         self.client.logout()

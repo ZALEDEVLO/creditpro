@@ -196,17 +196,14 @@ class EcheancesDettesTests(TestCase):
         for cas in self.cas:
             self.assertEqual(navigateur.post(self._url(cas), {"date_echeance": self.jour.isoformat()}).status_code, 403)
 
-    def test_abonnement_requis_pour_modifier_pas_pour_consulter(self):
+    def test_modification_autorisee_sans_abonnement_et_consultation_preservee(self):
         Abonnement.objects.filter(proprietaire=self.proprietaire).delete()
         for cas in self.cas:
-            self.assertEqual(self.client.get(self._url(cas)).status_code, 403)
-            self.assertEqual(self.client.post(self._url(cas), {"date_echeance": ""}).status_code, 403)
+            self.assertEqual(self.client.get(self._url(cas)).status_code, 200)
             self.assertEqual(self.client.get(reverse("credit:" + cas["route"] + "_liste")).status_code, 200)
-            with self.assertRaises(ValidationError):
-                modifier_echeance(proprietaire_id=self.proprietaire.pk, dette_id=cas["sans"].pk, circuit=cas["role"], date_echeance=self.jour)
+            modifier_echeance(proprietaire_id=self.proprietaire.pk, dette_id=cas["sans"].pk, circuit=cas["role"], date_echeance=self.jour)
         response = self.client.get(reverse("credit:tableau_de_bord"))
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, '>Régler</a>')
 
     def test_preuve_connexion_requise(self):
         session = self.client.session

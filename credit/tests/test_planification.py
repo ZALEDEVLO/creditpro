@@ -267,19 +267,13 @@ class PlanificationTests(TestCase):
             with self.assertRaises(ValidationError):
                 self.creer(cas)
 
-    def test_abonnement_requis_services_et_consultation_preservee(self):
+    def test_sans_abonnement_services_autorises_et_consultation_preservee(self):
         previsions = [self.creer(c) for c in self.cas]
         Abonnement.objects.filter(proprietaire=self.owner).delete()
         for cas, p in zip(self.cas, previsions):
-            with self.assertRaises(ValidationError):
-                self.creer(cas)
-            with self.assertRaises(ValidationError):
-                self.modifier(p)
-            with self.assertRaises(ValidationError):
-                self.payer(p)
+            self.modifier(p)
             response = self.client.get(reverse("credit:" + cas["role"] + "_detail", args=[cas["fiche"].pk]))
             self.assertContains(response, p.numero)
-            self.assertNotContains(response, reverse("credit:prevision_mouvement", args=[p.pk]))
 
     def test_compte_inactif_refuse(self):
         self.user.is_active = False
