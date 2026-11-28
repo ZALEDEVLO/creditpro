@@ -20,6 +20,8 @@ from credit.models import (
 
 @override_settings(USE_TZ=True, TIME_ZONE="Africa/Dakar")
 class AbonnementAccesServicesTests(TestCase):
+    """Accès métier piloté par l'activation manuelle de l'espace."""
+
     def setUp(self):
         self.maintenant = timezone.now()
 
@@ -58,7 +60,11 @@ class AbonnementAccesServicesTests(TestCase):
         echeance_le=None,
         fin_grace_le=None,
         annule_le=None,
+        offre=None,
     ):
+        if offre is None:
+            offre = self.offre
+
         if debut_le is None:
             debut_le = self.maintenant - timedelta(days=10)
 
@@ -70,10 +76,10 @@ class AbonnementAccesServicesTests(TestCase):
 
         return Abonnement.objects.create(
             proprietaire=self.proprietaire,
-            offre=self.offre,
-            nom_offre_applique=self.offre.nom,
-            type_offre_applique=self.offre.type_offre,
-            prix_applique=self.offre.prix,
+            offre=offre,
+            nom_offre_applique=offre.nom,
+            type_offre_applique=offre.type_offre,
+            prix_applique=offre.prix,
             debut_le=debut_le,
             echeance_le=echeance_le,
             fin_grace_le=fin_grace_le,
@@ -95,17 +101,8 @@ class AbonnementAccesServicesTests(TestCase):
             ),
         )
 
-    def test_sans_abonnement_ecriture_refusee(self):
-        self.assertFalse(self._autorisee())
-
-        with self.assertRaises(PermissionDenied):
-            exiger_ecriture_metier(
-                self.proprietaire,
-                maintenant=self.maintenant,
-            )
-
-    def test_periode_active_ecriture_autorisee(self):
-        self._creer_periode()
+    def test_sans_abonnement_ecriture_autorisee(self):
+        self.assertEqual(Abonnement.objects.count(), 0)
 
         self.assertTrue(self._autorisee())
 
@@ -116,16 +113,24 @@ class AbonnementAccesServicesTests(TestCase):
             )
         )
 
-    def test_ecriture_autorisee_au_debut_exact(self):
+        self.assertEqual(Abonnement.objects.count(), 0)
+
+    def test_periode_active_ecriture_autorisee(self):
+        self._creer_periode()
+
+        self.assertTrue(self._autorisee())
+
+    def test_debut_de_periode_ne_conditionne_plus_acces(self):
         periode = self._creer_periode(
             debut_le=self.maintenant,
         )
 
-        self.assertFalse(
+        self.assertTrue(
             self._autorisee(
                 periode.debut_le - timedelta(seconds=1),
             )
         )
+
         self.assertTrue(
             self._autorisee(periode.debut_le)
         )
@@ -141,13 +146,14 @@ class AbonnementAccesServicesTests(TestCase):
         self.assertTrue(
             self._autorisee(periode.echeance_le)
         )
+
         self.assertTrue(
             self._autorisee(
                 periode.fin_grace_le - timedelta(seconds=1),
             )
         )
 
-    def test_fin_grace_exacte_refuse_ecriture(self):
+    def test_fin_grace_exacte_ne_bloque_plus_ecriture(self):
         periode = self._creer_periode(
             echeance_le=(
                 self.maintenant - timedelta(days=3)
@@ -155,11 +161,17 @@ class AbonnementAccesServicesTests(TestCase):
             fin_grace_le=self.maintenant,
         )
 
-        self.assertFalse(
+        self.assertTrue(
             self._autorisee(periode.fin_grace_le)
         )
 
-    def test_sans_grace_refus_a_lecheance(self):
+        self.assertTrue(
+            self._autorisee(
+                periode.fin_grace_le + timedelta(days=30),
+            )
+        )
+
+    def test_sans_grace_ecriture_autorisee_a_lecheance(self):
         periode = self._creer_periode(
             echeance_le=self.maintenant,
             fin_grace_le=self.maintenant,
@@ -170,11 +182,12 @@ class AbonnementAccesServicesTests(TestCase):
                 periode.echeance_le - timedelta(seconds=1),
             )
         )
-        self.assertFalse(
+
+        self.assertTrue(
             self._autorisee(periode.echeance_le)
         )
 
-    def test_periode_future_ne_donne_pas_acces(self):
+    def test_periode_future_ne_bloque_pas_espace_actif(self):
         self._creer_periode(
             debut_le=(
                 self.maintenant + timedelta(days=1)
@@ -187,18 +200,21 @@ class AbonnementAccesServicesTests(TestCase):
             ),
         )
 
-        self.assertFalse(self._autorisee())
+        self.assertTrue(self._autorisee())
 
-    def test_periode_annulee_ne_donne_pas_acces(self):
+    def test_annulation_abonnement_ne_suspend_pas_espace(self):
         self._creer_periode(
             annule_le=(
                 self.maintenant - timedelta(minutes=1)
             ),
         )
 
-        self.assertFalse(self._autorisee())
+        self.assertTrue(self._autorisee())
 
-    def test_ancienne_periode_expiree_ne_bloque_pas_periode_active(self):
+        self.proprietaire.refresh_from_db()
+        self.assertTrue(self.proprietaire.actif)
+
+    def test_ancienne_periode_expiree_ne_bloque_pas_espace(self):
         self._creer_periode(
             debut_le=(
                 self.maintenant - timedelta(days=70)
@@ -211,7 +227,7 @@ class AbonnementAccesServicesTests(TestCase):
             ),
         )
 
-        self.assertFalse(self._autorisee())
+        self.assertTrue(self._autorisee())
 
         self._creer_periode()
 
@@ -227,9 +243,14 @@ class AbonnementAccesServicesTests(TestCase):
             pk=self.proprietaire.pk,
         ).update(actif=False)
 
-        # L'objet en mémoire reste actif, mais le service relit la base.
         self.assertTrue(self.proprietaire.actif)
         self.assertFalse(self._autorisee())
+
+        with self.assertRaises(PermissionDenied):
+            exiger_ecriture_metier(
+                self.proprietaire,
+                maintenant=self.maintenant,
+            )
 
     def test_compte_inactif_ou_administratif_refuse(self):
         self._creer_periode()
@@ -268,3 +289,113 @@ class AbonnementAccesServicesTests(TestCase):
         ).update(email_verifie_le=None)
 
         self.assertFalse(self._autorisee())
+
+    def test_reactivation_espace_redonne_acces_sans_abonnement(self):
+        self.assertEqual(Abonnement.objects.count(), 0)
+
+        Proprietaire.objects.filter(
+            pk=self.proprietaire.pk,
+        ).update(actif=False)
+
+        self.assertFalse(self._autorisee())
+
+        Proprietaire.objects.filter(
+            pk=self.proprietaire.pk,
+        ).update(actif=True)
+
+        self.assertTrue(self._autorisee())
+        self.assertEqual(Abonnement.objects.count(), 0)
+
+    def test_verification_acces_ne_modifie_pas_les_periodes(self):
+        self._creer_periode(
+            debut_le=(
+                self.maintenant - timedelta(days=70)
+            ),
+            echeance_le=(
+                self.maintenant - timedelta(days=40)
+            ),
+            fin_grace_le=(
+                self.maintenant - timedelta(days=37)
+            ),
+        )
+
+        avant = list(
+            Abonnement.objects
+            .order_by("pk")
+            .values()
+        )
+
+        self.assertTrue(self._autorisee())
+
+        self.assertIsNone(
+            exiger_ecriture_metier(
+                self.proprietaire,
+                maintenant=self.maintenant,
+            )
+        )
+
+        apres = list(
+            Abonnement.objects
+            .order_by("pk")
+            .values()
+        )
+
+        self.assertEqual(apres, avant)
+
+    def test_proprietaire_invalide_refuse_sans_requete(self):
+        valeurs = (
+            None,
+            object(),
+            Proprietaire(),
+        )
+
+        for valeur in valeurs:
+            with self.subTest(valeur=type(valeur).__name__):
+                with self.assertNumQueries(0):
+                    self.assertFalse(
+                        ecriture_metier_autorisee(
+                            valeur,
+                            maintenant=self.maintenant,
+                        )
+                    )
+
+    def test_essai_expire_ne_bloque_plus_espace_actif(self):
+        offre_essai = OffreAbonnement.objects.create(
+            code="essai",
+            nom="Essai gratuit",
+            type_offre=TypeOffreAbonnement.ESSAI,
+            prix=Decimal("0"),
+            active=True,
+        )
+
+        periode = self._creer_periode(
+            offre=offre_essai,
+            debut_le=(
+                self.maintenant - timedelta(days=40)
+            ),
+            echeance_le=(
+                self.maintenant - timedelta(days=10)
+            ),
+            fin_grace_le=(
+                self.maintenant - timedelta(days=7)
+            ),
+        )
+
+        anciennes_dates = (
+            periode.debut_le,
+            periode.echeance_le,
+            periode.fin_grace_le,
+        )
+
+        self.assertTrue(self._autorisee())
+
+        periode.refresh_from_db()
+
+        self.assertEqual(
+            (
+                periode.debut_le,
+                periode.echeance_le,
+                periode.fin_grace_le,
+            ),
+            anciennes_dates,
+        )
