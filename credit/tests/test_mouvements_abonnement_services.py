@@ -319,23 +319,23 @@ class MouvementsAbonnementServicesTests(TestCase):
     # --------------------------------------------------
     # Refus
     # --------------------------------------------------
-    def test_absence_abonnement_refusee(self):
+    def test_absence_abonnement_autorisee(self):
         Abonnement.objects.filter(
             proprietaire=self.proprietaire,
         ).delete()
 
-        self.verifier_refus_sans_modification()
+        self.verifier_operations_autorisees()
 
-    def test_abonnement_futur_refuse(self):
+    def test_abonnement_futur_autorise(self):
         self.definir_periode(
             debut=self.maintenant + timedelta(days=1),
             echeance=self.maintenant + timedelta(days=31),
             fin_grace=self.maintenant + timedelta(days=34),
         )
 
-        self.verifier_refus_sans_modification()
+        self.verifier_operations_autorisees()
 
-    def test_abonnement_annule_refuse(self):
+    def test_abonnement_annule_autorise(self):
         nombre = Abonnement.objects.filter(
             proprietaire=self.proprietaire,
         ).update(
@@ -345,25 +345,25 @@ class MouvementsAbonnementServicesTests(TestCase):
 
         self.assertEqual(nombre, 1)
 
-        self.verifier_refus_sans_modification()
+        self.verifier_operations_autorisees()
 
-    def test_abonnement_apres_fin_grace_refuse(self):
+    def test_abonnement_apres_fin_grace_autorise(self):
         self.definir_periode(
             debut=self.maintenant - timedelta(days=40),
             echeance=self.maintenant - timedelta(days=10),
             fin_grace=self.maintenant - timedelta(days=7),
         )
 
-        self.verifier_refus_sans_modification()
+        self.verifier_operations_autorisees()
 
-    def test_fin_grace_exacte_refusee(self):
+    def test_fin_grace_exacte_autorisee(self):
         self.definir_periode(
             debut=self.maintenant - timedelta(days=33),
             echeance=self.maintenant - timedelta(days=3),
             fin_grace=self.maintenant,
         )
 
-        self.verifier_refus_sans_modification()
+        self.verifier_operations_autorisees()
 
     # --------------------------------------------------
     # Autorisations
