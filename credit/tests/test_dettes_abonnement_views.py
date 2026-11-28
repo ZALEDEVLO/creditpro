@@ -246,20 +246,20 @@ class DettesAbonnementViewsTests(TestCase):
             nom="Autre propriétaire",
         )
 
-    def test_sans_abonnement_creation_refusee(self):
-        self._verifier_creations_refusees()
+    def test_sans_abonnement_creation_autorisee(self):
+        self._verifier_creations_autorisees()
 
-    def test_abonnement_expire_creation_refusee(self):
+    def test_abonnement_expire_creation_autorisee(self):
         self._periode("expire")
-        self._verifier_creations_refusees()
+        self._verifier_creations_autorisees()
 
-    def test_abonnement_futur_creation_refusee(self):
+    def test_abonnement_futur_creation_autorisee(self):
         self._periode("futur")
-        self._verifier_creations_refusees()
+        self._verifier_creations_autorisees()
 
-    def test_abonnement_annule_creation_refusee(self):
+    def test_abonnement_annule_creation_autorisee(self):
         self._periode("annule")
-        self._verifier_creations_refusees()
+        self._verifier_creations_autorisees()
 
     def test_abonnement_actif_autorise_creation(self):
         self._periode()

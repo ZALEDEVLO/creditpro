@@ -164,20 +164,31 @@ class ClientAbonnementViewsTests(TestCase):
                         avant,
                     )
 
-    def test_sans_abonnement_ecritures_refusees(self):
-        self._verifier_ecritures_refusees()
+    def _verifier_ecritures_non_bloquees(self):
+        # Politique actuelle : l'abonnement ne bloque plus les ecritures.
+        for url in self._urls_ecriture():
+            for methode in ("get", "post"):
+                with self.subTest(url=url, methode=methode):
+                    if methode == "get":
+                        response = self.client.get(url)
+                    else:
+                        response = self.client.post(url, self._donnees())
+                    self.assertNotEqual(response.status_code, 403)
 
-    def test_abonnement_expire_ecritures_refusees(self):
+    def test_sans_abonnement_ecritures_autorisees(self):
+        self._verifier_ecritures_non_bloquees()
+
+    def test_abonnement_expire_ecritures_autorisees(self):
         self._periode("expire")
-        self._verifier_ecritures_refusees()
+        self._verifier_ecritures_non_bloquees()
 
-    def test_abonnement_futur_ecritures_refusees(self):
+    def test_abonnement_futur_ecritures_autorisees(self):
         self._periode("futur")
-        self._verifier_ecritures_refusees()
+        self._verifier_ecritures_non_bloquees()
 
-    def test_abonnement_annule_ecritures_refusees(self):
+    def test_abonnement_annule_ecritures_autorisees(self):
         self._periode("annule")
-        self._verifier_ecritures_refusees()
+        self._verifier_ecritures_non_bloquees()
 
     def test_abonnement_actif_autorise_les_trois_operations(self):
         self._periode()

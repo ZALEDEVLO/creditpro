@@ -348,20 +348,20 @@ class MouvementsAbonnementViewsTests(TestCase):
     # --------------------------------------------------
     # Refus des écritures
     # --------------------------------------------------
-    def test_sans_abonnement_ecritures_refusees(self):
-        self._verifier_ecritures_refusees()
+    def test_sans_abonnement_ecritures_autorisees(self):
+        self._verifier_operations_autorisees()
 
-    def test_abonnement_expire_ecritures_refusees(self):
+    def test_abonnement_expire_ecritures_autorisees(self):
         self._periode("expire")
-        self._verifier_ecritures_refusees()
+        self._verifier_operations_autorisees()
 
-    def test_abonnement_futur_ecritures_refusees(self):
+    def test_abonnement_futur_ecritures_autorisees(self):
         self._periode("futur")
-        self._verifier_ecritures_refusees()
+        self._verifier_operations_autorisees()
 
-    def test_abonnement_annule_ecritures_refusees(self):
+    def test_abonnement_annule_ecritures_autorisees(self):
         self._periode("annule")
-        self._verifier_ecritures_refusees()
+        self._verifier_operations_autorisees()
 
     # --------------------------------------------------
     # Autorisations
@@ -787,20 +787,20 @@ class MouvementsAbonnementViewsTests(TestCase):
         self.assertEqual(self._etat_base(), avant)
         self.assertEqual(self._totaux(), totaux_avant)
 
-    def test_sans_abonnement_masque_actions_ecriture(self):
-        self._verifier_affichage_actions(autorise=False)
+    def test_sans_abonnement_affiche_actions_ecriture(self):
+        self._verifier_affichage_actions(autorise=True)
 
-    def test_expiration_masque_actions_ecriture(self):
+    def test_expiration_affiche_actions_ecriture(self):
         self._periode("expire")
-        self._verifier_affichage_actions(autorise=False)
+        self._verifier_affichage_actions(autorise=True)
 
-    def test_periode_future_masque_actions_ecriture(self):
+    def test_periode_future_affiche_actions_ecriture(self):
         self._periode("futur")
-        self._verifier_affichage_actions(autorise=False)
+        self._verifier_affichage_actions(autorise=True)
 
-    def test_periode_annulee_masque_actions_ecriture(self):
+    def test_periode_annulee_affiche_actions_ecriture(self):
         self._periode("annule")
-        self._verifier_affichage_actions(autorise=False)
+        self._verifier_affichage_actions(autorise=True)
 
     def test_abonnement_actif_affiche_actions_ecriture(self):
         self._periode()
