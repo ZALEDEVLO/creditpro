@@ -45,6 +45,9 @@ def navigation_proprietaire(request):
     contexte["ma_boutique_sso_pret"] = bool(
         contexte["ma_boutique_visible"] and url_depart_sso() is not None
     )
+    contexte["ma_boutique_sso_url"] = (
+        url_depart_sso() if contexte["ma_boutique_sso_pret"] else None
+    )
 
     contexte["ecritures_autorisees"] = (
         ecriture_metier_autorisee(proprietaire)

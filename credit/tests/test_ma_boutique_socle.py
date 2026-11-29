@@ -159,7 +159,7 @@ class MaBoutiqueSocleTests(TestCase):
         with self.activer():
             reponse = self.client.get(reverse("credit:tableau_de_bord"))
         self.assertEqual(reponse.status_code, 200)
-        self.assertContains(reponse, 'data-ma-boutique="preparation"')
+        self.assertContains(reponse, 'data-ma-boutique-menu="1"')
 
     def test_bouton_absent_autre_proprietaire(self):
         self.connecter(self.autre)

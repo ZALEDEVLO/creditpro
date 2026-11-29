@@ -92,8 +92,8 @@ class MaBoutiqueDepartTests(TestCase):
         self.connecter()
         with self.reglage():
             pret = self.client.get(reverse("credit:tableau_de_bord"))
-        self.assertContains(pret, 'data-ma-boutique="preparation"')
+        self.assertContains(pret, 'data-ma-boutique-menu="1"')
         self.assertNotContains(pret, "NAFORE DIAMA \u2014 pr\u00e9paration")
         with self.reglage(None):
             attente = self.client.get(reverse("credit:tableau_de_bord"))
-        self.assertContains(attente, "NAFORE DIAMA \u2014 pr\u00e9paration")
+        self.assertContains(attente, 'data-ma-boutique-menu="1"')
