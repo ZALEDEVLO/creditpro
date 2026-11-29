@@ -40,3 +40,8 @@ urlpatterns = [
         include("credit.urls"),
     ),
 ]
+
+# Socle MA BOUTIQUE : desactive par defaut, aucun endpoint OIDC expose.
+urlpatterns += [
+    path("mon-espace/ma-boutique/", include("credit.ma_boutique_urls")),
+]

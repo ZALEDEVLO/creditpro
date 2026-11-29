@@ -369,3 +369,14 @@ CSRF_TRUSTED_ORIGINS = [
 # Les restrictions de production sont definies dans settings_production.py.
 # Aucun paiement live n'est autorise par la configuration locale.
 
+
+# ==================================================
+# SSO : application OAuth (si le paquet est installe)
+# ==================================================
+# Aucune route ni aucun middleware ici : le fournisseur OIDC
+# n'est branche que par settings_production.py, et reste eteint
+# par defaut. Ceci permet seulement de charger les modeles OAuth.
+import importlib.util as _importlib_util
+
+if _importlib_util.find_spec("oauth2_provider") and "oauth2_provider" not in INSTALLED_APPS:
+    INSTALLED_APPS = list(INSTALLED_APPS) + ["oauth2_provider"]

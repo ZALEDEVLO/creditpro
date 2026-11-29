@@ -229,7 +229,7 @@ class NavigationAbonnementTests(TestCase):
 
         self.assertEqual(
             contexte,
-            {"ecritures_autorisees": True},
+            {"ecritures_autorisees": True, "ma_boutique_visible": False, "ma_boutique_sso_pret": False},
         )
         self.assertNotIn("proprietaire", contexte)
 

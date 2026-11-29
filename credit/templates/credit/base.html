@@ -135,6 +135,11 @@
                 </div>
             </div>
             <div class="owner-header-actions">
+                {% if ma_boutique_visible %}
+                <a class="owner-space-button owner-space-link" href="{% url 'ma_boutique:preparation' %}" data-ma-boutique="preparation">
+                    <span class="owner-space-text"><span>MA BOUTIQUE</span><span class="owner-space-status">{% if ma_boutique_sso_pret %}NAFORE DIAMA{% else %}NAFORE DIAMA — préparation{% endif %}</span></span>
+                </a>
+                {% endif %}
                 <div class="owner-profile">
                     <span class="owner-avatar" aria-hidden="true">
                         <span class="owner-header-fallback">{{ proprietaire.nom|default:"Propriétaire"|first|upper }}</span>
