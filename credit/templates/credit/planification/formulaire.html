@@ -1,0 +1,26 @@
+{% extends "credit/base.html" %}
+{% load static %}
+{% block title %}{{ titre }} — CréditPro{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'credit/css/planification.css' %}">{% endblock %}
+{% block content %}
+<div class="planning-page">
+    <header class="page-heading"><h1>{{ titre }}</h1></header>
+    <section class="planning-panel planning-form-panel">
+        <h2>{{ dette.numero }}{% if prevision %} — {{ prevision.numero }}{% endif %}</h2>
+        <dl class="planning-summary">
+            <div><dt>Solde de la dette</dt><dd>{{ dette.solde|floatformat:"0g" }} FCFA</dd></div>
+            <div><dt>Échéance</dt><dd>{{ dette.date_echeance|date:"d/m/Y"|default:"Sans échéance" }}</dd></div>
+            {% if prevision %}<div><dt>Déjà réalisé</dt><dd>{{ prevision.montant_realise|floatformat:"0g" }} FCFA</dd></div>{% endif %}
+        </dl>
+        <form method="post" class="planning-form">
+            {% csrf_token %}
+            <input type="hidden" name="jeton_planification" value="{{ jeton_planification }}">
+            {% if form.non_field_errors %}<div role="alert" class="planning-errors">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+            <div class="planning-field">{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
+            {% endfor %}
+            <div class="planning-actions"><button type="submit" class="planning-button">{% if form.confirmer %}Confirmer l’annulation{% else %}Enregistrer{% endif %}</button><a class="planning-button planning-secondary" href="{{ retour }}">Retour à la fiche</a></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

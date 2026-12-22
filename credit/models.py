@@ -502,6 +502,10 @@ class DetteBase(models.Model):
         default=timezone.localdate,
     )
 
+    date_echeance = models.DateField(
+        "Date d'échéance", null=True, blank=True, db_index=True,
+    )
+
     montant = models.DecimalField(
         "Montant initial (FCFA)",
         max_digits=14,
@@ -556,9 +560,38 @@ class DetteBase(models.Model):
     def est_soldee(self):
         return self.solde == ZERO
 
+    @property
+    def etat_echeance(self):
+        if getattr(self, "comptabilisee_le", None) is not None:
+            return "comptabilisee"
+        solde = getattr(self, "solde_echeance", None)
+        if solde is None:
+            solde = self.solde
+        if solde == ZERO:
+            return "soldee"
+        if solde < ZERO:
+            return "excedent"
+        if self.date_echeance is None:
+            return "sans_echeance"
+        aujourd_hui = timezone.localdate()
+        if self.date_echeance < aujourd_hui:
+            return "retard"
+        if self.date_echeance == aujourd_hui:
+            return "aujourdhui"
+        return "a_venir"
+
 
 class Dette(DetteBase):
     """Dette d'un client envers le propriétaire."""
+
+    comptabilisee_le = models.DateTimeField(
+        "Date de comptabilisation",
+        null=True,
+        blank=True,
+        editable=False,
+        db_index=True,
+    )
+
 
     client = models.ForeignKey(
         Client,
@@ -582,6 +615,14 @@ class Dette(DetteBase):
 
 class DetteFournisseur(DetteBase):
     """Dette du propriétaire envers un fournisseur."""
+
+    comptabilisee_le = models.DateTimeField(
+        "Date de comptabilisation",
+        null=True,
+        blank=True,
+        editable=False,
+        db_index=True,
+    )
 
     fournisseur = models.ForeignKey(
         Fournisseur,
@@ -1661,6 +1702,11 @@ class MoyenPaiementAbonnement(models.TextChoices):
     ORANGE_MONEY = "orange_money", "Orange Money"
 
 
+class PrestatairePaiementAbonnement(models.TextChoices):
+    PAYDUNYA = "paydunya", "PayDunya — historique"
+    PAYTECH = "paytech", "PayTech"
+
+
 class TransactionAbonnement(models.Model):
     """Tentative de paiement pour une offre d'abonnement.
 
@@ -1673,6 +1719,14 @@ class TransactionAbonnement(models.Model):
     Les changements de statut doivent passer par les services
     de paiement, pas par les données reçues du navigateur.
     """
+
+    prestataire = models.CharField(
+        "Prestataire de paiement",
+        max_length=20,
+        choices=PrestatairePaiementAbonnement.choices,
+        default=PrestatairePaiementAbonnement.PAYDUNYA,
+        editable=False,
+    )
 
     commande = models.ForeignKey(
         "CommandeAbonnement", on_delete=models.PROTECT,
@@ -1868,6 +1922,12 @@ class TransactionAbonnement(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(
+                    prestataire__in=["paydunya", "paytech"],
+                ),
+                name="credit_txabo_prestataire_valide",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
                     type_offre_applique__in=[
                         "mensuelle",
                         "annuelle",
@@ -1942,6 +2002,7 @@ class TransactionAbonnement(models.Model):
             ),
             models.UniqueConstraint(
                 fields=[
+                    "prestataire",
                     "environnement",
                     "reference_prestataire",
                 ],
@@ -2231,3 +2292,7 @@ class CommandeAbonnement(models.Model):
                 raise ValidationError({
                     "abonnement": "La période ne correspond pas à cette commande."
                 })
+
+from .facturation_models import DossierFacturationAbonnement
+
+from .planification_models import AffectationPrevision, PrevisionVersement

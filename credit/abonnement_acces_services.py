@@ -2,21 +2,32 @@ from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 
 from .abonnement_services import _verifier_date
-from .models import Abonnement, Proprietaire
+from .models import Proprietaire
 
 
 # ==================================================
-# AUTORISATION DES ÉCRITURES MÉTIER
+# AUTORISATION DES ECRITURES METIER
 # ==================================================
 def ecriture_metier_autorisee(
     proprietaire,
     *,
     maintenant=None,
 ):
-    """Indique si un espace peut effectuer des écritures métier.
+    """Autorise les écritures selon l'activation manuelle de l'espace.
 
-    Le propriétaire et son compte sont relus en base.
-    Les dates enregistrées des abonnements font référence.
+    Politique actuelle :
+    - l'expiration d'un essai ne bloque pas les écritures ;
+    - l'expiration d'un abonnement ne bloque pas les écritures ;
+    - l'absence d'abonnement ne bloque pas les écritures ;
+    - la suspension de l'espace ou du compte reste bloquante ;
+    - la vérification de l'e-mail reste obligatoire.
+
+    Le propriétaire et son compte sont relus en base pour tenir
+    compte d'une suspension effectuée dans l'administration.
+
+    L'argument maintenant est conservé pour la compatibilité
+    avec les appels existants. Il ne détermine plus l'accès
+    en fonction des dates d'abonnement.
 
     Cette fonction ne vérifie pas la preuve de connexion en session
     et n'autorise pas l'accès aux données d'un autre propriétaire.
@@ -54,12 +65,7 @@ def ecriture_metier_autorisee(
     ):
         return False
 
-    return Abonnement.objects.filter(
-        proprietaire_id=proprietaire_actuel.pk,
-        annule_le__isnull=True,
-        debut_le__lte=maintenant,
-        fin_grace_le__gt=maintenant,
-    ).exists()
+    return True
 
 
 def exiger_ecriture_metier(
@@ -67,7 +73,7 @@ def exiger_ecriture_metier(
     *,
     maintenant=None,
 ):
-    """Refuse une écriture métier si l'espace n'y est pas autorisé."""
+    """Refuse les écritures si l'espace n'est pas autorisé."""
 
     if not ecriture_metier_autorisee(
         proprietaire,
@@ -76,6 +82,5 @@ def exiger_ecriture_metier(
         raise PermissionDenied(
             "Les écritures métier sont indisponibles pour cet espace. "
             "Un compte propriétaire actif, un e-mail vérifié "
-            "et une période d'abonnement en cours "
-            "ou en grâce sont nécessaires."
+            "et un espace non suspendu sont nécessaires."
         )

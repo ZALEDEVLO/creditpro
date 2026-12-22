@@ -12,12 +12,11 @@
 
 {% block content %}
 <div class="clients-page">
+    <!-- listes_principales_actives_v1 -->
+
     <header class="page-heading">
         <h1>Mes clients</h1>
 
-        <p>
-            Consultez et gérez les fiches clients de votre espace.
-        </p>
     </header>
 
     <div class="clients-toolbar">
@@ -63,39 +62,6 @@
                 <datalist id="suggestions-clients"></datalist>
             </div>
 
-            <div class="clients-field clients-search-status">
-                <label for="statut">
-                    Statut
-                </label>
-
-                <select
-                    id="statut"
-                    class="form-control"
-                    name="statut"
-                >
-                    <option
-                        value="tous"
-                        {% if statut == "tous" %}selected{% endif %}
-                    >
-                        Tous
-                    </option>
-
-                    <option
-                        value="actifs"
-                        {% if statut == "actifs" %}selected{% endif %}
-                    >
-                        Actifs
-                    </option>
-
-                    <option
-                        value="inactifs"
-                        {% if statut == "inactifs" %}selected{% endif %}
-                    >
-                        Inactifs
-                    </option>
-                </select>
-            </div>
-
             <button class="clients-button" type="submit">
                 Rechercher
             </button>
@@ -116,10 +82,10 @@
     >
         <header class="clients-panel-header">
             <h2 id="titre-liste-clients">
-                {% if recherche or statut != "tous" %}
+                {% if recherche %}
                     Résultats de recherche
                 {% else %}
-                    Tous les clients
+                    Clients actifs
                 {% endif %}
             </h2>
 
@@ -178,10 +144,10 @@
                     {% empty %}
                         <tr>
                             <td colspan="4" class="clients-empty">
-                                {% if recherche or statut != "tous" %}
+                                {% if recherche %}
                                     Aucun client ne correspond à ces critères.
                                 {% else %}
-                                    Aucun client enregistré.
+                                    Aucun client actif enregistré.
                                     Ajoutez votre premier client.
                                 {% endif %}
                             </td>

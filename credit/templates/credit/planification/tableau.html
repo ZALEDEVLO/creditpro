@@ -1,0 +1,10 @@
+<section class="planning-dashboard" aria-label="Versements prévus">
+<h2>Versements prévus</h2>
+{% for bloc in planning_tableau %}
+<section class="planning-panel"><h3>{{ bloc.titre }}</h3>
+    <div class="planning-indicateurs">{% for indicateur in bloc.indicateurs %}<div><span>{{ indicateur.libelle }}</span><strong>{{ indicateur.montant|floatformat:"0g" }} FCFA</strong></div>{% endfor %}</div>
+    {% if bloc.a_revoir %}<p class="planning-alert" role="status">Prévisions à revoir : {{ bloc.a_revoir }}</p>{% endif %}
+    <div class="planning-scroll"><table class="planning-table"><thead><tr><th scope="col">{% if bloc.circuit == 'client' %}Client{% else %}Fournisseur{% endif %}</th><th scope="col">Dette</th><th scope="col">Date prévue</th><th scope="col">Reste prévu</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for p in bloc.lignes %}<tr><td><a href="{% if bloc.circuit == 'client' %}{% url 'credit:client_detail' p.tiers.pk %}{% else %}{% url 'credit:fournisseur_detail' p.tiers.pk %}{% endif %}#planning">{{ p.tiers.nom }}</a></td><td>{{ p.dette.numero }}</td><td>{{ p.date_prevue|date:"d/m/Y" }}</td><td>{{ p.reste_prevu|floatformat:"0g" }} FCFA</td><td>{% if ecritures_autorisees %}<a href="{% url 'credit:prevision_mouvement' p.pk %}">{% if bloc.circuit == 'client' %}Encaisser{% else %}Régler{% endif %}</a>{% else %}{{ p.etat_ui }}{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Aucun versement prévu.</td></tr>{% endfor %}</tbody></table></div>
+</section>{% endfor %}
+</section>

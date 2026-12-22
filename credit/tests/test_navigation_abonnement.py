@@ -202,20 +202,20 @@ class NavigationAbonnementTests(TestCase):
         self._periode("grace")
         self._verifier_navigation(autorise=True)
 
-    def test_sans_abonnement_masque_lien_sur_pages_communes(self):
-        self._verifier_navigation(autorise=False)
+    def test_sans_abonnement_affiche_lien_sur_pages_communes(self):
+        self._verifier_navigation(autorise=True)
 
-    def test_expire_masque_lien_sur_pages_communes(self):
+    def test_expire_affiche_lien_sur_pages_communes(self):
         self._periode("expire")
-        self._verifier_navigation(autorise=False)
+        self._verifier_navigation(autorise=True)
 
-    def test_futur_masque_lien_sur_pages_communes(self):
+    def test_futur_affiche_lien_sur_pages_communes(self):
         self._periode("futur")
-        self._verifier_navigation(autorise=False)
+        self._verifier_navigation(autorise=True)
 
-    def test_annule_masque_lien_sur_pages_communes(self):
+    def test_annule_affiche_lien_sur_pages_communes(self):
         self._periode("annule")
-        self._verifier_navigation(autorise=False)
+        self._verifier_navigation(autorise=True)
 
     # --------------------------------------------------
     # Processeur de contexte
@@ -229,7 +229,7 @@ class NavigationAbonnementTests(TestCase):
 
         self.assertEqual(
             contexte,
-            {"ecritures_autorisees": True},
+            {"ecritures_autorisees": True, "ma_boutique_visible": False, "ma_boutique_sso_pret": False},
         )
         self.assertNotIn("proprietaire", contexte)
 

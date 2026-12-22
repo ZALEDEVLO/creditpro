@@ -735,7 +735,7 @@ class AttributionEssaiTests(TestCase):
             ),
             "expire",
         )
-        self.assertFalse(
+        self.assertTrue(
             ecriture_metier_autorisee(
                 self.proprietaire,
                 maintenant=maintenant,
@@ -771,10 +771,10 @@ class AttributionEssaiTests(TestCase):
 
         self.assertEqual(Abonnement.objects.count(), 1)
 
-    def test_droits_aux_limites_de_lessai_et_de_la_grace(self):
+    def test_ecriture_autorisee_aux_limites_de_lessai_et_de_la_grace(self):
         abonnement, _ = self._attribuer_depuis_inscription()
 
-        self.assertFalse(
+        self.assertTrue(
             ecriture_metier_autorisee(
                 self.proprietaire,
                 maintenant=(
@@ -810,7 +810,7 @@ class AttributionEssaiTests(TestCase):
                 ),
             ),
         )
-        self.assertFalse(
+        self.assertTrue(
             ecriture_metier_autorisee(
                 self.proprietaire,
                 maintenant=abonnement.fin_grace_le,

@@ -119,23 +119,58 @@ SECURE_HSTS_PRELOAD = False
 # ==================================================
 
 # Activation live explicite, independante des variables du sandbox.
-PAYDUNYA_DEPLOYMENT_ENVIRONMENT = "production"
-PAYDUNYA_MODE = "live"
-PAYDUNYA_TEST_ATTRIBUTION_ENABLED = False
-PAYDUNYA_ENABLED = _lire_booleen_environnement("PAYDUNYA_LIVE_ENABLED", defaut=False)
-PAYDUNYA_LIVE_ATTRIBUTION_ENABLED = _lire_booleen_environnement(
-    "PAYDUNYA_LIVE_ATTRIBUTION_ENABLED", defaut=False,
-)
-PAYDUNYA_MASTER_KEY = os.environ.get("PAYDUNYA_LIVE_MASTER_KEY", "").strip()
-PAYDUNYA_PRIVATE_KEY = os.environ.get("PAYDUNYA_LIVE_PRIVATE_KEY", "").strip()
-PAYDUNYA_TOKEN = os.environ.get("PAYDUNYA_LIVE_TOKEN", "").strip()
-PAYDUNYA_PUBLIC_BASE_URL = "https://www.creditprogestion.com"
-PAYDUNYA_STORE_NAME = "CreditPro — Abonnements"
 
-if PAYDUNYA_ENABLED:
-    if not PAYDUNYA_LIVE_ATTRIBUTION_ENABLED:
-        raise ImproperlyConfigured("Activer l'attribution live avant d'accepter des paiements reels.")
-    for _nom in ("PAYDUNYA_LIVE_MASTER_KEY", "PAYDUNYA_LIVE_PRIVATE_KEY", "PAYDUNYA_LIVE_TOKEN"):
-        required_env(_nom)
-    if PAYDUNYA_PRIVATE_KEY.startswith("test_"):
-        raise ImproperlyConfigured("La cle privee live ne doit pas etre une cle sandbox.")
+
+# ==================================================
+# NAFORE OIDC - FOURNISSEUR (ETEINT PAR DEFAUT)
+# ==================================================
+
+from pathlib import Path as _Path
+
+INSTALLED_APPS = list(INSTALLED_APPS)
+if "oauth2_provider" not in INSTALLED_APPS:
+    INSTALLED_APPS.append("oauth2_provider")
+
+MIDDLEWARE = list(MIDDLEWARE)
+if "credit.nafore_oidc.middleware.GardeNaforeOIDC" not in MIDDLEWARE:
+    MIDDLEWARE.append("credit.nafore_oidc.middleware.GardeNaforeOIDC")
+
+ROOT_URLCONF = "config.urls_production"
+
+NAFORE_OIDC_ISSUER = "https://www.creditprogestion.com/liaison/nafore/oidc"
+
+
+def _entier_positif_env(nom):
+    valeur = os.environ.get(nom, "").strip()
+    if valeur.isascii() and valeur.isdigit() and int(valeur) > 0:
+        return int(valeur)
+    return None
+
+
+CREDITPRO_NAFORE_OIDC_ENABLED = (
+    _lire_booleen_environnement("CREDITPRO_NAFORE_OIDC_ENABLED", defaut=False) is True
+)
+CREDITPRO_NAFORE_OIDC_PROPRIETAIRE_ID = _entier_positif_env("CREDITPRO_NAFORE_OIDC_PROPRIETAIRE_ID")
+CREDITPRO_NAFORE_OIDC_CLIENT_ID = os.environ.get("CREDITPRO_NAFORE_OIDC_CLIENT_ID", "").strip() or None
+CREDITPRO_NAFORE_OIDC_REDIRECT_URI = os.environ.get("CREDITPRO_NAFORE_OIDC_REDIRECT_URI", "").strip() or None
+
+if CREDITPRO_NAFORE_OIDC_ENABLED:
+    from credit.nafore_oidc.configuration import parametres_fournisseur
+
+    OAUTH2_PROVIDER = parametres_fournisseur(
+        _Path(required_env("CREDITPRO_NAFORE_OIDC_RSA_KEY_FILE")).read_text(encoding="utf-8"),
+        NAFORE_OIDC_ISSUER,
+    )
+else:
+    OAUTH2_PROVIDER = {}
+
+
+# ==================================================
+# MA BOUTIQUE - BOUTON VERS NAFORE (ETEINT PAR DEFAUT)
+# ==================================================
+
+CREDITPRO_MA_BOUTIQUE_PREPARATION_ACTIVE = (
+    _lire_booleen_environnement("CREDITPRO_MA_BOUTIQUE_PREPARATION_ACTIVE", defaut=False) is True
+)
+CREDITPRO_MA_BOUTIQUE_PROPRIETAIRE_ID = _entier_positif_env("CREDITPRO_MA_BOUTIQUE_PROPRIETAIRE_ID")
+CREDITPRO_MA_BOUTIQUE_SSO_URL = os.environ.get("CREDITPRO_MA_BOUTIQUE_SSO_URL", "").strip() or None

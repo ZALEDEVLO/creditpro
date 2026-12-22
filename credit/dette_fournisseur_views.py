@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
+from .echeance_services import CHOIX_ECHEANCE, filtrer_echeance
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -10,7 +11,7 @@ from django.views.decorators.http import (
     require_http_methods,
 )
 
-from .abonnement_acces_services import exiger_ecriture_metier
+from .abonnement_acces_services import ecriture_metier_autorisee, exiger_ecriture_metier
 from .dette_fournisseur_forms import DetteFournisseurForm
 from .justificatif_fournisseur_services import (
     generer_fiche_dette_fournisseur_word,
@@ -48,6 +49,9 @@ def dette_fournisseur_liste(request):
     proprietaire = _proprietaire_de_la_requete(request)
 
     recherche = request.GET.get("q", "").strip()
+    vue = request.GET.get("vue", "en_cours")
+    if vue not in ("en_cours", "comptabilisees"):
+        vue = "en_cours"
 
     # Les dettes des fournisseurs inactifs restent consultables.
     dettes = (
@@ -56,6 +60,8 @@ def dette_fournisseur_liste(request):
         )
         .select_related("fournisseur")
     )
+
+    dettes = dettes.filter(comptabilisee_le__isnull=(vue == "en_cours"))
 
     if recherche:
         criteres = (
@@ -78,6 +84,10 @@ def dette_fournisseur_liste(request):
 
         dettes = dettes.filter(criteres)
 
+    filtre_echeance = request.GET.get("echeance", "") if vue == "en_cours" else ""
+    if filtre_echeance not in dict(CHOIX_ECHEANCE):
+        filtre_echeance = ""
+    dettes = filtrer_echeance(dettes, filtre_echeance)
     dettes = dettes.order_by("-date", "-pk")
 
     page_obj = Paginator(dettes, 20).get_page(
@@ -91,6 +101,10 @@ def dette_fournisseur_liste(request):
             "proprietaire": proprietaire,
             "page_obj": page_obj,
             "recherche": recherche,
+            "vue": vue,
+            "filtre_echeance": filtre_echeance,
+            "choix_echeance": CHOIX_ECHEANCE,
+            "ecritures_autorisees": ecriture_metier_autorisee(proprietaire),
         },
     )
 
@@ -188,6 +202,7 @@ def dette_fournisseur_detail(request, pk):
         {
             "proprietaire": proprietaire,
             "dette": dette,
+            "ecritures_autorisees": ecriture_metier_autorisee(proprietaire),
             "fournisseur_metier": dette.fournisseur,
             "mouvements": mouvements,
         },

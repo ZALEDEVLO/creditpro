@@ -8,18 +8,19 @@
         rel="stylesheet"
         href="{% static 'credit/css/dettes.css' %}"
     >
+    <link rel="stylesheet" href="{% static 'credit/css/echeances.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="dettes-page">
     <header class="page-heading">
-        <h1>Dettes clients</h1>
-        <p>
-            Consultez les dettes de vos clients et leur solde.
-        </p>
+        <h1>{% if vue == "comptabilisees" %}Dettes comptabilisées{% else %}Dettes clients{% endif %}</h1>
+
     </header>
 
     <div class="dettes-toolbar">
+        <a class="dettes-button dettes-button-secondary" href="{% url 'credit:dette_liste' %}?vue=en_cours">Dettes courantes</a>
+        <a class="dettes-button dettes-button-secondary" href="{% url 'credit:dette_liste' %}?vue=comptabilisees">Dettes comptabilisées</a>
         <a
             class="dettes-button"
             href="{% url 'credit:dette_creer' %}"
@@ -43,6 +44,18 @@
             method="get"
             action="{% url 'credit:dette_liste' %}"
         >
+            <input type="hidden" name="vue" value="{{ vue }}">
+            {% if vue == "en_cours" %}
+            <div class="dettes-field">
+                <label for="filtre-echeance">Échéance (soldes positifs)</label>
+                <select class="form-control" name="echeance" id="filtre-echeance">
+                    {% for code, libelle in choix_echeance %}
+                    <option value="{{ code }}" {% if code == filtre_echeance %}selected{% endif %}>{{ libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
             <div class="dettes-field">
                 <label for="recherche-dette">
                     Client, téléphone, description ou numéro de dette
@@ -62,10 +75,10 @@
                 Rechercher
             </button>
 
-            {% if recherche %}
+            {% if recherche or filtre_echeance %}
                 <a
                     class="dettes-button dettes-button-secondary"
-                    href="{% url 'credit:dette_liste' %}"
+                    href="{% url 'credit:dette_liste' %}?vue={{ vue }}"
                 >
                     Réinitialiser
                 </a>
@@ -79,7 +92,7 @@
                 {% if recherche %}
                     Résultats de recherche
                 {% else %}
-                    Toutes les dettes clients
+                    {% if vue == "comptabilisees" %}Dettes comptabilisées{% else %}Dettes courantes{% endif %}
                 {% endif %}
             </h2>
 
@@ -95,6 +108,7 @@
                     <tr>
                         <th scope="col">Numéro</th>
                         <th scope="col">Date</th>
+                        <th scope="col">Échéance</th>
                         <th scope="col">Client</th>
                         <th scope="col">Montant initial</th>
                         <th scope="col">Reçu</th>
@@ -116,6 +130,7 @@
                             <td class="dettes-nowrap">
                                 {{ dette.date|date:"d/m/Y" }}
                             </td>
+                            <td class="dettes-nowrap">{% include "credit/dettes/echeance_badge.html" %}</td>
 
                             <td>
                                 <a href="{% url 'credit:client_detail' dette.client.pk %}">
@@ -158,18 +173,20 @@
                             </td>
 
                             <td>
-                                <a
-                                    class="dettes-detail-link"
-                                    href="{% url 'credit:dette_detail' dette.pk %}"
-                                    aria-label="Voir la dette {{ dette.numero }}"
-                                >
-                                    Voir
-                                </a>
+                                <label class="dettes-note" for="actions-dette-{{ dette.pk }}">Actions</label>
+                                <select id="actions-dette-{{ dette.pk }}" class="dettes-action-select"
+                                    aria-label="Choisir une action pour la dette {{ dette.numero }}">
+                                    <option value="" selected>Actions…</option>
+                                    <option value="{% url 'credit:dette_detail' dette.pk %}">Voir</option>
+                                    <option value="{% url 'credit:dette_comptabiliser' dette.pk %}"
+                                        {% if not dette.est_soldee or dette.comptabilisee_le or not ecritures_autorisees %}disabled{% endif %}>Comptabiliser</option>
+                                </select>
+                                <noscript><a href="{% url 'credit:dette_detail' dette.pk %}">Voir la dette</a></noscript>
                             </td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="8" class="dettes-empty">
+                            <td colspan="9" class="dettes-empty">
                                 {% if recherche %}
                                     Aucune dette ne correspond à votre recherche.
                                 {% else %}
@@ -182,12 +199,6 @@
             </table>
         </div>
 
-        <p class="dettes-note">
-            Les montants reçus comprennent uniquement les
-            encaissements validés. Les dettes des clients
-            inactifs restent consultables.
-        </p>
-
         {% if page_obj.has_other_pages %}
             <nav
                 class="dettes-pagination"
@@ -196,7 +207,7 @@
                 {% if page_obj.has_previous %}
                     <a
                         class="dettes-button dettes-button-secondary"
-                        href="?page={{ page_obj.previous_page_number }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                        href="?page={{ page_obj.previous_page_number }}&amp;vue={{ vue }}&amp;echeance={{ filtre_echeance|urlencode }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
                     >
                         Précédente
                     </a>
@@ -210,7 +221,7 @@
                 {% if page_obj.has_next %}
                     <a
                         class="dettes-button dettes-button-secondary"
-                        href="?page={{ page_obj.next_page_number }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
+                        href="?page={{ page_obj.next_page_number }}&amp;vue={{ vue }}&amp;echeance={{ filtre_echeance|urlencode }}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}"
                     >
                         Suivante
                     </a>
@@ -219,4 +230,8 @@
         {% endif %}
     </section>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'credit/js/dettes_actions.js' %}" defer></script>
 {% endblock %}

@@ -12,13 +12,11 @@
 
 {% block content %}
 <div class="fournisseurs-page fournisseurs-section">
+    <!-- listes_principales_actives_v1 -->
+
     <header class="page-heading">
         <h1>Fournisseurs</h1>
 
-        <p>
-            Consultez les coordonnées de vos fournisseurs
-            et leur situation financière.
-        </p>
     </header>
 
     <div class="fournisseurs-toolbar">
@@ -56,40 +54,11 @@
                     name="q"
                     value="{{ recherche }}"
                     placeholder="Exemple : Diop ou numéro de téléphone"
+                    autocomplete="off"
+                    list="suggestions-fournisseurs"
+                    data-suggestions-url="{% url 'credit:fournisseur_suggestions' %}"
                 >
-            </div>
-
-            <div class="fournisseurs-field fournisseurs-search-status">
-                <label for="statut-fournisseur">
-                    Statut
-                </label>
-
-                <select
-                    id="statut-fournisseur"
-                    class="form-control"
-                    name="statut"
-                >
-                    <option
-                        value="tous"
-                        {% if statut == "tous" %}selected{% endif %}
-                    >
-                        Tous
-                    </option>
-
-                    <option
-                        value="actifs"
-                        {% if statut == "actifs" %}selected{% endif %}
-                    >
-                        Actifs
-                    </option>
-
-                    <option
-                        value="inactifs"
-                        {% if statut == "inactifs" %}selected{% endif %}
-                    >
-                        Inactifs
-                    </option>
-                </select>
+                <datalist id="suggestions-fournisseurs"></datalist>
             </div>
 
             <button
@@ -99,7 +68,7 @@
                 Rechercher
             </button>
 
-            {% if recherche or statut != "tous" %}
+            {% if recherche %}
                 <a
                     class="fournisseurs-button fournisseurs-button-secondary"
                     href="{% url 'credit:fournisseur_liste' %}"
@@ -117,15 +86,7 @@
     >
         <header class="fournisseurs-panel-header">
             <h2 id="titre-liste">
-                {% if recherche %}
-                    Résultats de recherche
-                {% elif statut == "actifs" %}
-                    Fournisseurs actifs
-                {% elif statut == "inactifs" %}
-                    Fournisseurs inactifs
-                {% else %}
-                    Liste des fournisseurs
-                {% endif %}
+                {% if recherche %}Résultats de recherche{% else %}Fournisseurs actifs{% endif %}
             </h2>
 
             <p class="fournisseurs-result-count">
@@ -236,17 +197,6 @@
             </table>
         </div>
 
-        <p class="fournisseurs-note">
-            Si toutes les colonnes ne sont pas visibles,
-            faites défiler le tableau horizontalement
-            pour consulter les informations à droite.
-        </p>
-
-        <p class="fournisseurs-note">
-            Le total versé comprend uniquement les règlements validés.
-            Les règlements annulés ne sont pas inclus dans ce total.
-        </p>
-
         <!-- Pagination : conservation de la recherche et du statut -->
         {% if page_obj.has_other_pages %}
             <nav
@@ -281,4 +231,11 @@
         {% endif %}
     </section>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script
+        src="{% static 'credit/js/fournisseurs_recherche.js' %}"
+        defer
+    ></script>
 {% endblock %}

@@ -12,13 +12,10 @@
 
 {% block content %}
 <div class="fournisseurs-page">
+    {% if prevision_planification %}<p>Prévision {{ prevision_planification.numero }} — reste prévu : {{ prevision_planification.reste_prevu|floatformat:"0g" }} FCFA</p>{% endif %}
     <header class="page-heading">
         <h1>{{ titre }}</h1>
 
-        <p>
-            Enregistrez un montant versé à un fournisseur
-            pour régler tout ou partie d’une dette.
-        </p>
     </header>
 
     <div class="fournisseurs-toolbar">
@@ -63,16 +60,14 @@
                 </div>
             </div>
         {% else %}
-            <p class="fournisseurs-note">
-                Les champs marqués d’un astérisque (*) sont obligatoires.
-            </p>
 
             <form
                 class="fournisseurs-form"
                 method="post"
-                action="{% url 'credit:reglement_fournisseur_creer' %}"
+                action="{% if action_planification %}{{ action_planification }}{% else %}{% url 'credit:reglement_fournisseur_creer' %}{% endif %}"
             >
                 {% csrf_token %}
+                {% if jeton_planification %}<input type="hidden" name="jeton_planification" value="{{ jeton_planification }}">{% endif %}
 
                 {% if form.errors %}
                     <div class="fournisseurs-form-errors" role="alert">
@@ -93,13 +88,6 @@
                     {{ form.dette }}
                     {{ form.dette.errors }}
 
-                    <p class="fournisseurs-field-help">
-                        Seules les dettes de votre espace sont proposées.
-                        Une dette reste payable même si la fiche
-                        fournisseur est inactive.
-                        Les dettes sans solde positif ne peuvent pas
-                        recevoir de nouveau règlement.
-                    </p>
                 </div>
 
                 <div class="fournisseurs-field">
@@ -119,12 +107,6 @@
                     {{ form.montant }}
                     {{ form.montant.errors }}
 
-                    <p class="fournisseurs-field-help">
-                        Montant en FCFA, sans décimales,
-                        au minimum 1 FCFA.
-                        Le montant versé ne doit pas dépasser
-                        le solde restant de la dette.
-                    </p>
                 </div>
 
                 <div class="fournisseurs-field">
@@ -144,11 +126,6 @@
                     {{ form.reference }}
                     {{ form.reference.errors }}
 
-                    <p class="fournisseurs-field-help">
-                        Référence facultative du virement,
-                        du paiement mobile, du chèque
-                        ou d’un autre justificatif.
-                    </p>
                 </div>
 
                 <div class="fournisseurs-field">
@@ -159,17 +136,7 @@
                     {{ form.note_interne }}
                     {{ form.note_interne.errors }}
 
-                    <p class="fournisseurs-field-help">
-                        Informations internes facultatives.
-                    </p>
                 </div>
-
-                <p class="fournisseurs-note">
-                    Ce formulaire enregistre un règlement validé
-                    sur la dette sélectionnée.
-                    Il ne crée ni nouvelle fiche fournisseur
-                    ni nouvelle dette.
-                </p>
 
                 <div class="fournisseurs-form-actions">
                     <button

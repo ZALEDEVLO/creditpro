@@ -12,13 +12,10 @@
 
 {% block content %}
 <div class="paiements-page">
+    {% if prevision_planification %}<p>Prévision {{ prevision_planification.numero }} — reste prévu : {{ prevision_planification.reste_prevu|floatformat:"0g" }} FCFA</p>{% endif %}
     <header class="page-heading">
         <h1>{{ titre }}</h1>
 
-        <p>
-            Enregistrez un paiement reçu pour une dette client
-            de votre espace.
-        </p>
     </header>
 
     <div class="paiements-toolbar">
@@ -87,16 +84,14 @@
                 </a>
             </div>
         {% else %}
-            <p class="paiements-note">
-                Les champs marqués d’un astérisque (*) sont obligatoires.
-            </p>
 
             <form
                 class="paiements-form"
                 method="post"
-                action="{% url 'credit:paiement_creer' %}"
+                action="{% if action_planification %}{{ action_planification }}{% else %}{% url 'credit:paiement_creer' %}{% endif %}"
             >
                 {% csrf_token %}
+                {% if jeton_planification %}<input type="hidden" name="jeton_planification" value="{{ jeton_planification }}">{% endif %}
 
                 {% for hidden in form.hidden_fields %}
                     {{ hidden }}
@@ -111,13 +106,6 @@
                     {{ form.dette }}
                     {{ form.dette.errors }}
 
-                    <p class="paiements-field-help">
-                        Sélectionnez la dette à laquelle rattacher
-                        ce paiement. Une dette soldée ne peut pas
-                        recevoir de nouvel encaissement.
-                        Les dettes des clients inactifs restent payables
-                        lorsqu’un solde reste à encaisser.
-                    </p>
                 </div>
 
                 <div class="paiements-form-grid">
@@ -130,9 +118,6 @@
                         {{ form.date_paiement }}
                         {{ form.date_paiement.errors }}
 
-                        <p class="paiements-field-help">
-                            Date à laquelle le paiement a été reçu.
-                        </p>
                     </div>
 
                     <div class="paiements-field">
@@ -144,11 +129,6 @@
                         {{ form.montant }}
                         {{ form.montant.errors }}
 
-                        <p class="paiements-field-help">
-                            Montant en FCFA, sans décimales,
-                            au minimum 1 FCFA et sans dépasser
-                            le solde restant de la dette.
-                        </p>
                     </div>
                 </div>
 
@@ -172,10 +152,6 @@
                         {{ form.reference }}
                         {{ form.reference.errors }}
 
-                        <p class="paiements-field-help">
-                            Référence de transaction, de virement
-                            ou de chèque, si disponible.
-                        </p>
                     </div>
                 </div>
 
@@ -188,9 +164,6 @@
                     {{ form.note_interne }}
                     {{ form.note_interne.errors }}
 
-                    <p class="paiements-field-help">
-                        Informations internes facultatives.
-                    </p>
                 </div>
 
                 <div class="paiements-notice">

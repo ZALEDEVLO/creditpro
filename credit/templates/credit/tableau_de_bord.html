@@ -8,6 +8,8 @@
         rel="stylesheet"
         href="{% static 'credit/css/tableau_de_bord.css' %}"
     >
+    <link rel="stylesheet" href="{% static 'credit/css/echeances.css' %}">
+    <link rel="stylesheet" href="{% static 'credit/css/planification.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -64,12 +66,6 @@
     <header class="page-heading">
         <h1>Tableau de bord</h1>
 
-        <p>Vue d’ensemble des dettes et des paiements.</p>
-
-        <p class="dashboard-intro">
-            Bienvenue, {{ proprietaire.nom }}.
-        </p>
-
         <div class="dashboard-counts">
             <span class="dashboard-count">
                 Clients : {{ nombre_clients }}
@@ -104,9 +100,6 @@
                 <span class="currency">FCFA</span>
             </p>
 
-            <p class="stat-description">
-                Dettes clients moins encaissements validés.
-            </p>
         </article>
 
         <article class="stat-card orange">
@@ -130,9 +123,6 @@
                 <span class="currency">FCFA</span>
             </p>
 
-            <p class="stat-description">
-                Dettes fournisseurs moins règlements validés.
-            </p>
         </article>
 
         <article class="stat-card">
@@ -156,9 +146,7 @@
                 <span class="currency">FCFA</span>
             </p>
 
-            <p class="stat-description">
-                {{ mois_reference|date:"F Y" }} — mouvements validés.
-            </p>
+            <p class="stat-description">{{ mois_reference|date:"F Y" }}</p>
         </article>
 
         <article class="stat-card orange">
@@ -182,9 +170,7 @@
                 <span class="currency">FCFA</span>
             </p>
 
-            <p class="stat-description">
-                {{ mois_reference|date:"F Y" }} — mouvements validés.
-            </p>
+            <p class="stat-description">{{ mois_reference|date:"F Y" }}</p>
         </article>
     </section>
 
@@ -215,9 +201,6 @@
                         Encaisser un paiement
                     </span>
 
-                    <span class="action-status">
-                        Enregistrer un encaissement client
-                    </span>
                 </span>
             </a>
 
@@ -245,9 +228,6 @@
                         Régler un fournisseur
                     </span>
 
-                    <span class="action-status">
-                        Enregistrer un règlement fournisseur
-                    </span>
                 </span>
             </a>
         </section>
@@ -266,6 +246,9 @@
             </p>
         </div>
     {% endif %}
+
+    {% include "credit/echeances_tableau.html" %}
+    {% include "credit/planification/tableau.html" %}
 
     <!-- Derniers mouvements validés -->
     <div class="recent-grid">
@@ -332,9 +315,6 @@
                 </table>
             </div>
 
-            <p class="panel-note">
-                Jusqu’à cinq mouvements validés, toutes périodes confondues.
-            </p>
         </section>
 
         <section class="panel" aria-labelledby="titre-reglements">
@@ -377,7 +357,9 @@
                                 </td>
 
                                 <td class="movement-name">
-                                    {{ reglement.dette.fournisseur.nom }}
+                                    <a href="{% url 'credit:fournisseur_detail' reglement.dette.fournisseur.pk %}">
+                                        {{ reglement.dette.fournisseur.nom }}
+                                    </a>
                                 </td>
 
                                 <td class="amount orange">
@@ -396,9 +378,6 @@
                 </table>
             </div>
 
-            <p class="panel-note">
-                Jusqu’à cinq mouvements validés, toutes périodes confondues.
-            </p>
         </section>
     </div>
 </div>

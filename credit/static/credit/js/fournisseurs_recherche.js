@@ -1,7 +1,7 @@
 (() => {
-    const champ = document.getElementById("recherche");
+    const champ = document.getElementById("recherche-fournisseur");
     const liste = document.getElementById("suggestions-fournisseurs");
-    const statut = document.getElementById("statut");
+    const statut = document.getElementById("statut-fournisseur");
 
     if (!champ || !liste || !champ.dataset.suggestionsUrl) {
         return;

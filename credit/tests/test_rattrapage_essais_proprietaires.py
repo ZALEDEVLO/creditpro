@@ -155,7 +155,7 @@ class RattrapageEssaisProprietairesTests(TestCase):
             proprietaires_avant,
         )
 
-    def test_inscription_ancienne_cree_periode_deja_expiree(self):
+    def test_inscription_ancienne_cree_periode_deja_expiree_ecriture_autorisee(self):
         inscription = (
             self.maintenant - timedelta(days=40)
         )
@@ -180,7 +180,7 @@ class RattrapageEssaisProprietairesTests(TestCase):
             ),
             "expire",
         )
-        self.assertFalse(
+        self.assertTrue(
             ecriture_metier_autorisee(
                 self.proprietaire,
                 maintenant=self.maintenant,

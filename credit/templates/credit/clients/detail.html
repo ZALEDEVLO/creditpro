@@ -8,15 +8,15 @@
         rel="stylesheet"
         href="{% static 'credit/css/clients.css' %}"
     >
+    <link rel="stylesheet" href="{% static 'credit/css/echeances.css' %}">
+    <link rel="stylesheet" href="{% static 'credit/css/planification.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="clients-page">
     <header class="page-heading">
         <h1>{{ client_metier.nom }}</h1>
-        <p>
-            Coordonnées, situation financière et historique du client.
-        </p>
+
     </header>
 
     <div class="clients-toolbar">
@@ -123,39 +123,30 @@
             <h2>Total des dettes</h2>
 
             <p class="clients-summary-value">
-                {{ client_metier.total_dettes|floatformat:"0g" }}
+                {{ total_dettes_courantes|floatformat:"0g" }}
                 <span>FCFA</span>
             </p>
 
-            <p class="clients-note">
-                Somme des montants initiaux.
-            </p>
         </article>
 
         <article class="clients-summary-card">
             <h2>Total reçu</h2>
 
             <p class="clients-summary-value">
-                {{ client_metier.total_recu|floatformat:"0g" }}
+                {{ total_mouvements_courants|floatformat:"0g" }}
                 <span>FCFA</span>
             </p>
 
-            <p class="clients-note">
-                Encaissements validés uniquement.
-            </p>
         </article>
 
         <article class="clients-summary-card">
             <h2>Reste à recevoir</h2>
 
             <p class="clients-summary-value">
-                {{ client_metier.reste_a_recevoir|floatformat:"0g" }}
+                {{ reste_courant|floatformat:"0g" }}
                 <span>FCFA</span>
             </p>
 
-            <p class="clients-note">
-                Total des dettes moins total reçu.
-            </p>
         </article>
     </section>
 
@@ -165,7 +156,7 @@
         aria-labelledby="titre-dettes-client"
     >
         <header class="clients-panel-header">
-            <h2 id="titre-dettes-client">Dettes du client</h2>
+            <h2 id="titre-dettes-client">Dettes à recevoir</h2>
 
             {% if client_metier.actif %}
                 <a
@@ -183,6 +174,7 @@
                     <tr>
                         <th scope="col">Numéro</th>
                         <th scope="col">Date</th>
+                        <th scope="col">Échéance</th>
                         <th scope="col">Montant initial</th>
                         <th scope="col">Reçu</th>
                         <th scope="col">Solde</th>
@@ -203,33 +195,22 @@
                             <td class="clients-nowrap">
                                 {{ dette.date|date:"d/m/Y" }}
                             </td>
+                            <td>{% include "credit/dettes/echeance_badge.html" %}</td>
 
                             <td class="clients-amount">
                                 {{ dette.montant|floatformat:"0g" }} FCFA
                             </td>
 
                             <td class="clients-amount">
-                                {{ dette.total_paye|floatformat:"0g" }} FCFA
+                                {{ dette.montant_valide_courant|floatformat:"0g" }} FCFA
                             </td>
 
                             <td class="clients-amount">
-                                {{ dette.solde|floatformat:"0g" }} FCFA
+                                {{ dette.solde_fiche_courant|floatformat:"0g" }} FCFA
                             </td>
 
                             <td>
-                                {% if dette.est_soldee %}
-                                    <span class="clients-badge clients-badge-active">
-                                        Soldée
-                                    </span>
-                                {% elif dette.solde < 0 %}
-                                    <span class="clients-badge clients-badge-alert">
-                                        Trop-perçu
-                                    </span>
-                                {% else %}
-                                    <span class="clients-badge clients-badge-open">
-                                        À recevoir
-                                    </span>
-                                {% endif %}
+                                <span class="clients-badge clients-badge-open">À recevoir</span>
                             </td>
 
                             <td>
@@ -240,12 +221,13 @@
                                 >
                                     Voir
                                 </a>
+                                {% if ecritures_autorisees %}<a class="clients-detail-link" href="{% url 'credit:prevision_creer' 'client' dette.pk %}">Planifier</a>{% endif %}
                             </td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="7" class="clients-empty">
-                                Aucune dette enregistrée pour ce client.
+                            <td colspan="8" class="clients-empty">
+                                Aucune dette courante avec un solde à recevoir.
                             </td>
                         </tr>
                     {% endfor %}
@@ -254,6 +236,8 @@
         </div>
     </section>
 
+    {% include "credit/planification/fiche.html" %}
+
     <!-- Historique des encaissements -->
     <section
         class="clients-panel"
@@ -261,7 +245,7 @@
     >
         <header class="clients-panel-header">
             <h2 id="titre-encaissements-client">
-                Historique des encaissements
+                Historique des encaissements des dettes courantes
             </h2>
         </header>
 
@@ -339,7 +323,7 @@
                     {% empty %}
                         <tr>
                             <td colspan="7" class="clients-empty">
-                                Aucun encaissement enregistré pour ce client.
+                                Aucun encaissement rattaché aux dettes courantes de ce client.
                             </td>
                         </tr>
                     {% endfor %}
@@ -347,10 +331,6 @@
             </table>
         </div>
 
-        <p class="clients-note">
-            Les encaissements annulés restent visibles dans
-            l’historique, mais ne sont pas inclus dans le total reçu.
-        </p>
     </section>
 </div>
 {% endblock %}

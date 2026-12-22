@@ -12,6 +12,8 @@ from django.views.decorators.http import (
 
 from .abonnement_acces_services import exiger_ecriture_metier
 from .client_forms import ClientForm
+from .fiche_courante_services import contexte_fiche_courante
+from .planification_services import contexte_planning_fiche
 from .models import Client, Paiement
 from .views import _proprietaire_de_la_requete
 
@@ -48,14 +50,8 @@ def _ajouter_erreurs_validation(form, erreur):
 
 
 def _statut_recherche(request):
-    """Normalise le filtre de statut."""
-
-    statut = request.GET.get("statut", "tous")
-
-    if statut not in ("tous", "actifs", "inactifs"):
-        return "tous"
-
-    return statut
+    """Les listes principales et suggestions ne proposent que les fiches actives."""
+    return "actifs"
 
 
 def _filtrer_statut(clients, statut):
@@ -186,8 +182,8 @@ def client_detail(request, pk):
         {
             "proprietaire": proprietaire,
             "client_metier": client_metier,
-            "dettes": dettes,
-            "mouvements": mouvements,
+            **contexte_fiche_courante(dettes, mouvements),
+            **contexte_planning_fiche(proprietaire, "client", client_metier),
         },
     )
 

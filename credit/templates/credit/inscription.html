@@ -23,7 +23,6 @@
             class="auth-card auth-card--wide"
             aria-labelledby="titre-inscription"
         >
-            <!-- Marque -->
             <div class="auth-brand">
                 <span class="auth-brand-mark" aria-hidden="true">CP</span>
 
@@ -33,7 +32,6 @@
                 </div>
             </div>
 
-            <!-- Présentation du parcours d'inscription -->
             <header class="auth-header">
                 <h2 id="titre-inscription">
                     Créer mon compte propriétaire
@@ -58,7 +56,6 @@
                     </div>
                 {% endif %}
 
-                <!-- Conservation de tous les champs du formulaire -->
                 {% for field in form %}
                     {% if field.is_hidden %}
                         {{ field }}
@@ -104,6 +101,22 @@
                     Me connecter
                 </a>
             </p>
+
+            <p class="auth-footer">
+                <a href="{% url 'credit:accueil_public' %}">
+                    Retour à l’accueil
+                </a>
+            </p>
+
+            <div class="auth-footer">
+                <p>
+                    Consultez les informations sur CréditPro.
+                    Les documents juridiques sont actuellement
+                    en préparation.
+                </p>
+
+                {% include "credit/public/liens_juridiques.html" %}
+            </div>
         </section>
     </main>
 </body>
